@@ -42,16 +42,19 @@ fige aucune hauteur.
                 <a
                     class='button highlighted monthly-plan-data'
                     href='#/portal/signup/{{id}}/monthly'
+                    data-portal='signup/{{id}}/monthly'
                 >Soutenir le blog</a>
                 <a
                     class='button highlighted yearly-plan-data'
                     href='#/portal/signup/{{id}}/yearly'
+                    data-portal='signup/{{id}}/yearly'
                 >Soutenir le blog</a>
                 <p class='notices'>Tu peux arrêter en un clic à tout moment.</p>
             {{else}}
                 <a
                     class='button'
                     href='#/portal/signup/free'
+                    data-portal='signup/free'
                 >Créer un compte gratuit</a>
                 <p class='notices'>Aucun spam. Tu te désinscris en un clic.</p>
             {{/if}}
