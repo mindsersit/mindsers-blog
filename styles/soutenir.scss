@@ -1,7 +1,9 @@
-@import 'colors';
-@import 'fonts';
-@import 'global';
-@import 'content';
+/*
+ * La page de soutien est une page : elle reprend les styles de pages.scss,
+ * qui porte l'en-tête de page (titre centré, chapô) en plus du contenu.
+ * pages.scss importe déjà colors, fonts, global et content.
+ */
+@import 'pages';
 @import 'plans';
 
 .mds-plans {
