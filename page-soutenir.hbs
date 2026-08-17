@@ -61,13 +61,13 @@ Les partenaires viennent des pages taggées #partner.
         </div>
     </section>
 
-    {{#get 'pages' filter='tag:hash-partner' limit='all'}}
-        {{#if pages}}
+    {{#get 'posts' filter='tag:hash-partner' limit='all'}}
+        {{#if posts}}
         <section class='mds-partners'>
             <div class='mds-container'>
                 <h2>Les partenaires du blog</h2>
                 <ul>
-                    {{#foreach pages}}
+                    {{#foreach posts}}
                     <li>
                         <a
                             href='{{#if canonical_url}}{{canonical_url}}{{else}}{{url}}{{/if}}'

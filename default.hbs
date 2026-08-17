@@ -232,12 +232,12 @@
                     </div> --}}
                 </nav>
 
-                {{#get "pages" filter="tag:hash-partner" limit="all"}}
-                    {{#if pages}}
+                {{#get "posts" filter="tag:hash-partner" limit="all"}}
+                    {{#if posts}}
                     <div class='mds-foot-partners'>
                         <h2>Partenaires</h2>
                         <ul>
-                            {{#foreach pages}}
+                            {{#foreach posts}}
                             <li>
                                 <a
                                     href='{{#if canonical_url}}{{canonical_url}}{{else}}{{url}}{{/if}}'
