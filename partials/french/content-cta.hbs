@@ -1,14 +1,14 @@
-{{!
+{{!--
 Bloc de conversion affiché par Ghost à la place du contenu restant lorsque
 le lecteur n'a pas accès (helper {{content}}, access = false).
 
 Trois branches selon ce qui est fermé (article public tronqué / bonus de fin
 d'article / article entièrement fermé), croisées avec l'état du lecteur
 (visiteur, membre gratuit, membre qui soutient le blog).
-}}
+--}}
 <div class='upgrade-cta' lang='fr'>
     {{#has visibility='public'}}
-        {{! Article public dont la fin est fermée par une carte paywall }}
+        {{!-- Article public dont la fin est fermée par une carte paywall --}}
         {{#unless @member}}
             <h2>La suite de cet article demande un compte</h2>
             <p>
@@ -32,7 +32,7 @@ d'article / article entièrement fermé), croisées avec l'état du lecteur
         {{/unless}}
     {{else}}
         {{#has tag='#additional-content'}}
-            {{! Bonus de fin d'article — le cas principal }}
+            {{!-- Bonus de fin d'article — le cas principal --}}
             {{#unless @member}}
                 <h2>Cet article a un bonus</h2>
                 <p>
@@ -70,7 +70,7 @@ d'article / article entièrement fermé), croisées avec l'état du lecteur
                 {{/unless}}
             {{/unless}}
         {{else}}
-            {{! Article ou numéro de newsletter entièrement fermé }}
+            {{!-- Article ou numéro de newsletter entièrement fermé --}}
             {{#unless @member}}
                 <h2>
                     {{#has tag='#issue'}}

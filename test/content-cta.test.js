@@ -65,6 +65,46 @@ function linksOf(html) {
   return [...html.matchAll(/href='([^']+)'/g)].map((m) => m[1])
 }
 
+/*
+ * --- Commentaires Handlebars ---
+ *
+ * La forme courte {{! ... }} se ferme au PREMIER }} rencontré. Un commentaire
+ * qui cite du markup, par exemple « rendu par {{content}} », se termine donc
+ * au milieu et le reste de la phrase part dans le HTML rendu. La syntaxe reste
+ * valide, gscan ne voit rien, et le texte s'affiche en production.
+ * Tout commentaire citant du markup doit utiliser la forme longue {{!-- --}}.
+ */
+const TEMPLATES = [
+  ...fs.readdirSync(path.join(__dirname, '..')).filter((f) => f.endsWith('.hbs'))
+    .map((f) => path.join(__dirname, '..', f)),
+  ...walk(PARTIALS),
+]
+
+function walk(dir) {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const full = path.join(dir, entry.name)
+    if (entry.isDirectory()) return walk(full)
+    return entry.name.endsWith('.hbs') ? [full] : []
+  })
+}
+
+for (const file of TEMPLATES) {
+  const source = fs.readFileSync(file, 'utf8')
+  const short = /\{\{!(?!--)([\s\S]*?)\}\}/g
+  let match
+
+  while ((match = short.exec(source)) !== null) {
+    /* {{!< layout}} est la déclaration de layout de Ghost, pas un commentaire. */
+    if (match[1].startsWith('<')) continue
+
+    check(
+      !match[1].includes('{{'),
+      `${path.relative(path.join(__dirname, '..'), file)} : commentaire court ` +
+        `citant du markup, il fuite dans le HTML — utiliser {{!-- --}}`
+    )
+  }
+}
+
 /* --- Bloc de conversion de fin d'article --- */
 for (const lang of ['french', 'english']) {
   const file = path.join(PARTIALS, lang, 'content-cta.hbs')
@@ -79,6 +119,13 @@ for (const lang of ['french', 'english']) {
 
       check(title, `${where} : aucun titre, le cas n'est pas couvert`)
       check(links.length > 0, `${where} : aucun appel à l'action`)
+
+      /* Rien ne doit s'afficher hors du bloc : texte de commentaire qui fuite,
+       * balise mal fermée. Le rendu commence et finit sur le div du bloc. */
+      check(
+        html.trim().startsWith('<div class=') && html.trim().endsWith('</div>'),
+        `${where} : du contenu s'affiche hors du bloc`
+      )
       check(
         !/courses\.mindsers\.blog/.test(html),
         `${where} : lien résiduel vers courses.mindsers.blog`

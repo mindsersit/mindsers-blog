@@ -1,14 +1,14 @@
-{{!
+{{!--
 Conversion block rendered by Ghost in place of the remaining content when
 the reader has no access (the {{content}} helper, access = false).
 
 Three branches depending on what is locked (truncated public post / end of
 post bonus / fully locked post), crossed with the reader state (visitor,
 free member, member supporting the blog).
-}}
+--}}
 <div class='upgrade-cta' lang='en'>
     {{#has visibility='public'}}
-        {{! Public post truncated by a paywall card }}
+        {{!-- Public post truncated by a paywall card --}}
         {{#unless @member}}
             <h2>The rest of this post needs an account</h2>
             <p>
@@ -32,7 +32,7 @@ free member, member supporting the blog).
         {{/unless}}
     {{else}}
         {{#has tag='#additional-content'}}
-            {{! End of post bonus — the main case }}
+            {{!-- End of post bonus — the main case --}}
             {{#unless @member}}
                 <h2>This post comes with a bonus</h2>
                 <p>
@@ -70,7 +70,7 @@ free member, member supporting the blog).
                 {{/unless}}
             {{/unless}}
         {{else}}
-            {{! Fully locked post or newsletter issue }}
+            {{!-- Fully locked post or newsletter issue --}}
             {{#unless @member}}
                 <h2>
                     {{#has tag='#issue'}}
