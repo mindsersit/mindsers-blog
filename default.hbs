@@ -60,13 +60,13 @@
                                     </div>
                                 </div>
                             </li>
-                            <li><a href="https://nathanaelcherrier.dev/">Mes services</a></li>
-                            <li><a href="https://courses.mindsers.blog/">Les formations</a>
+                            <li><a href="{{@custom.services_url}}">Mes services</a></li>
+                            <li><a href="{{@custom.courses_url}}">Les formations</a>
                                 <div class="mds-main-submenu">
                                     <div class="mds-submenu-column mds-submenu-links">
                                         <ul>
-                                            <li><a href="https://courses.mindsers.blog">Cours &amp; Formation</a></li>
-                                            <li><a href="https://nathanaelcherrier.dev/fr/mentor/">Mentorat</a></li>
+                                            <li><a href="{{@custom.courses_url}}">Cours &amp; Formation</a></li>
+                                            <li><a href="{{concat @custom.services_url 'fr/mentor/'}}">Mentorat</a></li>
                                         </ul>
                                         <ul class="more-links">
                                         </ul>
@@ -144,7 +144,7 @@
                                 </a>
                             </li>
                             <li>
-                                <a href="https://courses.mindsers.blog/">
+                                <a href="{{@custom.courses_url}}">
                                     Accèder à l'espace de formation
                                 </a>
                             </li>
@@ -171,12 +171,12 @@
                         <h2>Partenaires</h2>
                         <ul>
                             <li>
-                                <a href='https://nathanaelcherrier.dev/fr/influencer/'>
+                                <a href='{{concat @custom.services_url "fr/influencer/"}}'>
                                     Promouvoir sur nos media
                                 </a>
                             </li>
                             <li>
-                                <a href='https://nathanaelcherrier.dev/fr/developer/'>
+                                <a href='{{concat @custom.services_url "fr/developer/"}}'>
                                     Embaucher notre développeur
                                 </a>
                             </li>
@@ -229,7 +229,7 @@
                     </div> --}}
                 </nav>
                 <div class='mds-foot-meta'>
-                    Codé avec amour par <a href='https://nathanaelcherrier.dev/en/'>Nathanaël
+                    Codé avec amour par <a href='{{concat @custom.services_url "en/"}}'>Nathanaël
                         Cherrier</a>. &copy;2014-{{date format='YYYY'}}
                     <a href='https://mindsers.it/'>MindsersIT</a>. Tous droits réservés.<br />
                     <a href='/legal-notices/'>

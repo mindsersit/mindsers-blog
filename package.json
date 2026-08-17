@@ -45,6 +45,18 @@
             }
         },
         "custom": {
+            "courses_url": {
+                "type": "text",
+                "default": "https://courses.mindsers.blog/"
+            },
+            "services_url": {
+                "type": "text",
+                "default": "https://nathanaelcherrier.dev/"
+            },
+            "booking_url": {
+                "type": "text",
+                "default": "https://cal.com/nathanael-cherrier/coaching"
+            },
             "global_cta_url": {
                 "type": "text",
                 "group": "homepage"
