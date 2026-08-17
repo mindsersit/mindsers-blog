@@ -144,46 +144,49 @@
                                 </a>
                             </li>
                             <li>
-                                <a href="{{@custom.courses_url}}">
-                                    Accèder à l'espace de formation
+                                <a href='/soutenir/'>
+                                    Soutenir le blog
                                 </a>
                             </li>
-                            {{#unless @member.paid}}
-                            <li>
-                                <a href='#/portal/signup'>
-                                    S'abonner pour soutenir le blog
-                                </a>
-                            </li>
-                            {{/unless}}
                             <li>
                                 <a href='#/portal/support'>
-                                    Soutenir le blog en faisant un don
+                                    Faire un don ponctuel
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{@custom.courses_url}}">
+                                    Accéder à l'espace de formation
                                 </a>
                             </li>
                             <li>
                                 <a href='https://climate.stripe.com/DbPcGa'>
-                                    Nos efforts pour la planète
+                                    Mon engagement écologique
                                 </a>
                             </li>
                         </ul>
                     </div>
                     <div class='menu-list'>
-                        <h2>Partenaires</h2>
+                        <h2>Travailler avec moi</h2>
                         <ul>
                             <li>
                                 <a href='{{concat @custom.services_url "fr/influencer/"}}'>
-                                    Promouvoir sur nos media
+                                    Sponsoriser le blog
                                 </a>
                             </li>
                             <li>
                                 <a href='{{concat @custom.services_url "fr/developer/"}}'>
-                                    Embaucher notre développeur
+                                    Me recruter comme développeur
+                                </a>
+                            </li>
+                            <li>
+                                <a href='{{concat @custom.services_url "fr/mentor/"}}'>
+                                    Être accompagné en mentorat
                                 </a>
                             </li>
                         </ul>
                     </div>
                     <div class='menu-list'>
-                        <h2>Informations légale</h2>
+                        <h2>Informations légales</h2>
                         <ul>
                             <li>
                                 <a href='/community-guidelines/'>
@@ -228,9 +231,40 @@
                         </ul>
                     </div> --}}
                 </nav>
+
+                {{#get "pages" filter="tag:hash-partner" limit="all"}}
+                    {{#if pages}}
+                    <div class='mds-foot-partners'>
+                        <h2>Partenaires</h2>
+                        <ul>
+                            {{#foreach pages}}
+                            <li>
+                                <a
+                                    href='{{#if canonical_url}}{{canonical_url}}{{else}}{{url}}{{/if}}'
+                                    title='{{title}}'
+                                    target='_blank'
+                                    rel='noopener noreferrer'
+                                >
+                                    {{#if feature_image}}
+                                    <img
+                                        src='{{img_url feature_image size="s"}}'
+                                        alt='{{title}}'
+                                        loading='lazy'
+                                    />
+                                    {{else}}
+                                    {{title}}
+                                    {{/if}}
+                                </a>
+                            </li>
+                            {{/foreach}}
+                        </ul>
+                    </div>
+                    {{/if}}
+                {{/get}}
+
                 <div class='mds-foot-meta'>
                     Codé avec amour par <a href='{{concat @custom.services_url "en/"}}'>Nathanaël
-                        Cherrier</a>. &copy;2014-{{date format='YYYY'}}
+                        Cherrier</a>. &copy;2011-{{date format='YYYY'}}
                     <a href='https://mindsers.it/'>MindsersIT</a>. Tous droits réservés.<br />
                     <a href='/legal-notices/'>
                         Mentions Légales
