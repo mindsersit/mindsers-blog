@@ -29,11 +29,20 @@ Handlebars.registerHelper('has', function (options) {
   return matches ? options.fn(this) : options.inverse(this)
 })
 
+/*
+ * freeAccountUnlocks dit si un compte gratuit débloque réellement ce contenu.
+ * Quand il ne débloque rien, proposer l'inscription gratuite envoie le lecteur
+ * sur le même mur une fois inscrit : le bloc ne doit alors jamais l'offrir.
+ * Un bonus de fin d'article n'apparaît que sur un article réservé aux soutiens
+ * payants, donc un compte gratuit n'y donne jamais accès.
+ */
 const CONTENT_STATES = [
-  { label: 'article public tronqué', visibility: 'public', tags: [] },
-  { label: 'bonus de fin', visibility: 'members', tags: ['#additional-content'] },
-  { label: 'article fermé', visibility: 'paid', tags: [] },
-  { label: 'numéro fermé', visibility: 'paid', tags: ['#issue'] },
+  { label: 'article public tronqué', visibility: 'public', tags: [], freeAccountUnlocks: true },
+  { label: 'article réservé aux membres', visibility: 'members', tags: [], freeAccountUnlocks: true },
+  { label: 'numéro réservé aux membres', visibility: 'members', tags: ['#issue'], freeAccountUnlocks: true },
+  { label: 'bonus de fin', visibility: 'paid', tags: ['#additional-content'], freeAccountUnlocks: false },
+  { label: 'article réservé aux soutiens', visibility: 'paid', tags: [], freeAccountUnlocks: false },
+  { label: 'numéro réservé aux soutiens', visibility: 'paid', tags: ['#issue'], freeAccountUnlocks: false },
 ]
 
 const READER_STATES = [
@@ -139,11 +148,31 @@ for (const lang of ['french', 'english']) {
         )
       }
 
-      /* Un visiteur doit toujours pouvoir créer un compte gratuit. */
       if (!reader.member) {
+        if (content.freeAccountUnlocks) {
+          /* Le compte gratuit débloque : il doit être proposé. */
+          check(
+            links.some((l) => l.includes('/portal/signup')),
+            `${where} : n'offre pas la création de compte gratuit alors ` +
+              `qu'un compte gratuit débloque ce contenu`
+          )
+        } else {
+          /* Le compte gratuit ne débloque rien : ne pas l'offrir, et
+           * renvoyer vers le soutien. */
+          check(
+            !links.some((l) => l.includes('/portal/signup')),
+            `${where} : propose un compte gratuit alors qu'il ne débloque rien`
+          )
+          check(
+            links.includes('/soutenir/'),
+            `${where} : ne renvoie pas vers /soutenir/`
+          )
+        }
+
+        /* Un visiteur qui soutient déjà doit pouvoir se connecter. */
         check(
-          links.some((l) => l.includes('/portal/signup')),
-          `${where} : n'offre pas la création de compte gratuit`
+          links.some((l) => l.includes('/portal/signin')),
+          `${where} : n'offre pas la connexion à un visiteur`
         )
       }
 

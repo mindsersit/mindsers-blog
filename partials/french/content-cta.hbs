@@ -2,13 +2,19 @@
 Bloc de conversion affiché par Ghost à la place du contenu restant lorsque
 le lecteur n'a pas accès (helper {{content}}, access = false).
 
-Trois branches selon ce qui est fermé (article public tronqué / bonus de fin
-d'article / article entièrement fermé), croisées avec l'état du lecteur
-(visiteur, membre gratuit, membre qui soutient le blog).
+Règle : on ne propose la création d'un compte gratuit que lorsqu'un compte
+gratuit débloque réellement le contenu fermé. C'est le cas d'un article
+public tronqué par une carte paywall et d'un article réservé aux membres.
+Ce n'est jamais le cas d'un bonus de fin d'article ni d'un article réservé
+aux soutiens payants : proposer l'inscription gratuite y enverrait le
+lecteur sur un mur identique une fois inscrit.
+
+Le lien de connexion reste offert aux visiteurs : quelqu'un qui soutient
+déjà le blog sans être connecté voit ce bloc.
 --}}
 <div class='upgrade-cta' lang='fr'>
     {{#has visibility='public'}}
-        {{!-- Article public dont la fin est fermée par une carte paywall --}}
+        {{!-- Article public tronqué : un compte gratuit suffit --}}
         {{#unless @member}}
             <h2>La suite de cet article demande un compte</h2>
             <p>
@@ -32,25 +38,28 @@ d'article / article entièrement fermé), croisées avec l'état du lecteur
         {{/unless}}
     {{else}}
         {{#has tag='#additional-content'}}
-            {{!-- Bonus de fin d'article — le cas principal --}}
+            {{!--
+            Bonus de fin d'article. Ce bloc n'apparaît que sur un article
+            réservé aux soutiens payants : aucune inscription gratuite ici,
+            elle ne débloquerait rien.
+            --}}
             {{#unless @member}}
                 <h2>Cet article a un bonus</h2>
                 <p>
                     Fichiers d'exemple, aide-mémoire, aller-plus-loin : le
-                    bonus prolonge l'article que tu viens de lire. Crée un
-                    compte gratuit pour les bonus d'introduction, ou soutiens
-                    le blog pour débloquer tous les bonus — celui-ci, ceux des
-                    articles déjà publiés et de tous les suivants.
+                    bonus prolonge l'article que tu viens de lire. En soutenant
+                    le blog, tu débloques tous les bonus — celui-ci, ceux des
+                    articles déjà publiés et de tous les suivants — et tu lis
+                    chaque nouvel article 48 h en avance.
                 </p>
                 <p class='cta-actions'>
-                    <a href='#/portal/signup' class='button'>Créer un compte gratuit</a>
-                    <a href='/soutenir/' class='plan-link'>Soutenir le blog</a>
+                    <a href='/soutenir/' class='button'>Soutenir le blog</a>
+                    <a href='#/portal/signin' class='plan-link'>Je soutiens déjà, je me connecte</a>
                 </p>
             {{else}}
                 {{#unless @member.paid}}
                     <h2>Ce bonus est débloqué par le soutien</h2>
                     <p>
-                        Ton compte gratuit te donne les bonus d'introduction.
                         En soutenant le blog, tu débloques tous les bonus, ceux
                         des articles déjà publiés comme ceux à venir, et tu lis
                         chaque nouvel article 48 h en avance.
@@ -70,26 +79,38 @@ d'article / article entièrement fermé), croisées avec l'état du lecteur
                 {{/unless}}
             {{/unless}}
         {{else}}
-            {{!-- Article ou numéro de newsletter entièrement fermé --}}
-            {{#unless @member}}
-                <h2>
-                    {{#has tag='#issue'}}
-                        Ce numéro de la newsletter se lit avec un compte
-                    {{else}}
-                        Cet article se lit avec un compte
-                    {{/has}}
-                </h2>
-                <p>
-                    Crée un compte gratuit pour lire, ou soutiens le blog pour
-                    accéder à tout : les bonus de chaque article et la lecture
-                    48 h en avance.
-                </p>
-                <p class='cta-actions'>
-                    <a href='#/portal/signup' class='button'>Créer un compte gratuit</a>
-                    <a href='/soutenir/' class='plan-link'>Soutenir le blog</a>
-                </p>
+            {{#has visibility='members'}}
+                {{!-- Article réservé aux membres : un compte gratuit suffit --}}
+                {{#unless @member}}
+                    <h2>
+                        {{#has tag='#issue'}}
+                            Ce numéro de la newsletter se lit avec un compte
+                        {{else}}
+                            Cet article se lit avec un compte
+                        {{/has}}
+                    </h2>
+                    <p>
+                        Le compte est gratuit et te donne aussi la newsletter,
+                        les bonus d'introduction et les commentaires. Aucun
+                        spam, et tu te désinscris en un clic.
+                    </p>
+                    <p class='cta-actions'>
+                        <a href='#/portal/signup' class='button'>Créer un compte gratuit</a>
+                        <a href='#/portal/signin' class='plan-link'>J'ai déjà un compte</a>
+                    </p>
+                {{else}}
+                    <h2>Ce contenu n'est pas accessible avec ton compte</h2>
+                    <p>
+                        Tu es bien connecté, mais ce contenu demande une formule
+                        différente.
+                    </p>
+                    <p class='cta-actions'>
+                        <a href='/soutenir/' class='button'>Voir les formules</a>
+                    </p>
+                {{/unless}}
             {{else}}
-                {{#unless @member.paid}}
+                {{!-- Réservé aux soutiens payants : pas d'inscription gratuite --}}
+                {{#unless @member}}
                     <h2>
                         {{#has tag='#issue'}}
                             Ce numéro est réservé à celles et ceux qui soutiennent le blog
@@ -103,18 +124,36 @@ d'article / article entièrement fermé), croisées avec l'état du lecteur
                     </p>
                     <p class='cta-actions'>
                         <a href='/soutenir/' class='button'>Soutenir le blog</a>
+                        <a href='#/portal/signin' class='plan-link'>Je soutiens déjà, je me connecte</a>
                     </p>
                 {{else}}
-                    <h2>Ce contenu n'est pas inclus dans ta formule</h2>
-                    <p>
-                        Merci de soutenir le blog. Ce contenu demande une autre
-                        formule que la tienne.
-                    </p>
-                    <p class='cta-actions'>
-                        <a href='/soutenir/' class='button'>Voir les formules</a>
-                    </p>
+                    {{#unless @member.paid}}
+                        <h2>
+                            {{#has tag='#issue'}}
+                                Ce numéro est réservé à celles et ceux qui soutiennent le blog
+                            {{else}}
+                                Cet article est réservé à celles et ceux qui soutiennent le blog
+                            {{/has}}
+                        </h2>
+                        <p>
+                            En soutenant le blog, tu débloques cet article, tous
+                            les bonus, et la lecture 48 h en avance.
+                        </p>
+                        <p class='cta-actions'>
+                            <a href='/soutenir/' class='button'>Soutenir le blog</a>
+                        </p>
+                    {{else}}
+                        <h2>Ce contenu n'est pas inclus dans ta formule</h2>
+                        <p>
+                            Merci de soutenir le blog. Ce contenu demande une
+                            autre formule que la tienne.
+                        </p>
+                        <p class='cta-actions'>
+                            <a href='/soutenir/' class='button'>Voir les formules</a>
+                        </p>
+                    {{/unless}}
                 {{/unless}}
-            {{/unless}}
+            {{/has}}
         {{/has}}
     {{/has}}
 </div>
