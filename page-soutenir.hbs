@@ -1,0 +1,147 @@
+{{!< default}}
+
+{{!
+Gabarit de la page de soutien (slug « soutenir »).
+
+Le contenu rédactionnel vient de la page elle-même, via {{content}}.
+Les formules viennent des tiers configurés dans l'admin Ghost : le gabarit
+n'en code aucune en dur, ni nom, ni prix, ni avantage.
+Les partenaires viennent des pages taggées #partner.
+}}
+
+{{#contentFor 'htmlLang'}}fr{{/contentFor}}
+
+{{#contentFor 'styles'}}
+    <link rel='stylesheet' type='text/css' href='{{asset 'css/soutenir.css'}}' />
+{{/contentFor}}
+
+{{#contentFor 'title'}}{{meta_title}} - {{@site.title}}{{/contentFor}}
+
+{{#post}}
+<article class='mds-page' lang='fr'>
+
+    <header class='mds-header mds-canvas'>
+        <h1 class='mds-title'>{{title}}</h1>
+        {{#if custom_excerpt}}
+        <p class='mds-excerpt'>{{custom_excerpt}}</p>
+        {{/if}}
+    </header>
+
+    <div class='mds-content mds-canvas'>
+        {{content}}
+    </div>
+</article>
+{{/post}}
+
+<div class='mds-plans' lang='fr'>
+
+    {{#if @member.paid}}
+    <p class='mds-current-plan'>
+        Tu soutiens déjà le blog, merci. Tu peux changer de formule ou gérer
+        ton abonnement depuis <a href='#/portal/account'>ton compte</a>.
+    </p>
+    {{/if}}
+
+    <input type='checkbox' id='plan-period' class='plan-period-switch' />
+    <div class='mds-plan-switch'>
+        <label for='plan-period'>
+            <span class='option option-monthly'>Mensuel</span>
+            <span class='mds-toggle'><span class='mds-toggle-handle'></span></span>
+            <span class='option option-yearly'>Annuel</span>
+        </label>
+    </div>
+
+    <section class='mds-plan-grid'>
+        <div class='mds-container grid'>
+            {{#get 'tiers' include='monthly_price,yearly_price,benefits' limit='all'}}
+                {{#foreach tiers}}
+                <div class='plan-container {{#if monthly_price}}highlighted{{/if}}'>
+                    <div class='plan-bg'>
+                        <header>
+                            <h2>{{name}}</h2>
+
+                            {{#if monthly_price}}
+                                <span class='monthly-plan-data'>
+                                    {{price monthly_price currency=currency}}
+                                    <span class='period'>/ mois</span>
+                                </span>
+                                <span class='yearly-plan-data'>
+                                    {{price yearly_price currency=currency}}
+                                    <span class='period'>/ an</span>
+                                </span>
+                            {{else}}
+                                <span class='monthly-plan-data'>Gratuit</span>
+                                <span class='yearly-plan-data'>Gratuit</span>
+                            {{/if}}
+
+                            {{#if description}}
+                            <p class='plan-description'>{{description}}</p>
+                            {{/if}}
+                        </header>
+
+                        <section class='plan-body'>
+                            <ul>
+                                {{#foreach benefits as |benefit|}}
+                                <li><span class='icon'>✓</span> {{benefit}}</li>
+                                {{/foreach}}
+                            </ul>
+                        </section>
+
+                        <section class='plan-price'>
+                            {{#if monthly_price}}
+                                <a
+                                    class='button highlighted monthly-plan-data'
+                                    href='#/portal/signup/{{id}}/monthly'
+                                >Soutenir le blog</a>
+                                <a
+                                    class='button highlighted yearly-plan-data'
+                                    href='#/portal/signup/{{id}}/yearly'
+                                >Soutenir le blog</a>
+                                <p class='notices'>Tu peux arrêter en un clic à tout moment.</p>
+                            {{else}}
+                                <a
+                                    class='button'
+                                    href='#/portal/signup/free'
+                                >Créer un compte gratuit</a>
+                                <p class='notices'>Aucun spam. Tu te désinscris en un clic.</p>
+                            {{/if}}
+                        </section>
+                    </div>
+                </div>
+                {{/foreach}}
+            {{/get}}
+        </div>
+    </section>
+
+    {{#get 'pages' filter='tag:hash-partner' limit='all'}}
+        {{#if pages}}
+        <section class='mds-partners'>
+            <div class='mds-container'>
+                <h2>Les partenaires du blog</h2>
+                <ul>
+                    {{#foreach pages}}
+                    <li>
+                        <a
+                            href='{{#if canonical_url}}{{canonical_url}}{{else}}{{url}}{{/if}}'
+                            title='{{title}}'
+                            target='_blank'
+                            rel='noopener noreferrer'
+                        >
+                            {{#if feature_image}}
+                            <img
+                                src='{{img_url feature_image size="m"}}'
+                                alt='{{title}}'
+                                loading='lazy'
+                            />
+                            {{else}}
+                            {{title}}
+                            {{/if}}
+                        </a>
+                    </li>
+                    {{/foreach}}
+                </ul>
+            </div>
+        </section>
+        {{/if}}
+    {{/get}}
+</div>
