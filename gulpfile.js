@@ -66,7 +66,15 @@ function zipper(done) {
 
   pump(
     [
-      src(['**', '!node_modules', '!node_modules/**', '!dist', '!dist/**']),
+      src([
+        '**',
+        '!node_modules',
+        '!node_modules/**',
+        '!dist',
+        '!dist/**',
+        '!test',
+        '!test/**',
+      ]),
       zip(filename),
       dest(targetDir),
     ],

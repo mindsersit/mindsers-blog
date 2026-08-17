@@ -11,8 +11,8 @@
         "build:dev": "gulp",
         "build:prod": "gulp build",
         "build:zip": "gulp zip",
-        "test": "gscan .",
-        "test:ci": "gscan --fatal --verbose ."
+        "test": "gscan . && node test/content-cta.test.js",
+        "test:ci": "gscan --fatal --verbose . && node test/content-cta.test.js"
     },
     "author": {
         "name": "Nathanaël CHERRIER",
@@ -85,6 +85,7 @@
         "gulp-uglify": "3.0.2",
         "gulp-watch": "5.0.1",
         "gulp-zip": "5.1.0",
+        "handlebars": "4.7.8",
         "postcss": "8.4.29",
         "postcss-color-mod-function": "3.0.3",
         "postcss-easy-import": "4.0.0",
