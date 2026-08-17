@@ -38,6 +38,17 @@
                 <p>
                     <a class="button" href="/issues/">Voir les numéros en anglais</a>
                 </p>
+            {{else is "bonus"}}
+                {{#contentFor 'title'}}Les articles avec un bonus - {{meta_title}}{{/contentFor}}
+                <h1 class="mds-title">Les articles avec un bonus</h1>
+                <p>
+                    Fichiers d'exemple, aide-mémoire, aller-plus-loin : ces
+                    articles se prolongent par un bonus.
+                    {{#unless @member.paid}}
+                    <a href="/soutenir/">Soutiens le blog</a> pour les débloquer
+                    tous.
+                    {{/unless}}
+                </p>
             {{else is "emails"}}
                 {{#contentFor 'title'}}Archives d'emails - {{meta_title}}{{/contentFor}}
                 <h1 class="mds-title">Archives d'emails</h1>

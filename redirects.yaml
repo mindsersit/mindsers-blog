@@ -35,14 +35,14 @@
     ^/page/(.+)$: /fr/posts/page/$1
 
     # pages
-    /membership/exclusive-content/: https://courses.mindsers.blog
+    /membership/exclusive-content/: /soutenir/
     /topic/c/: /topic/c-language/
     /topic/encvid/: /topic/portfolio/
     /reviews/test-le-kitchen-cafe-lyon/: /review/test-le-kitchen-cafe-lyon/
-    /en/pricing/: https://courses.mindsers.blog
-    /fr/pricing/: https://courses.mindsers.blog
-    /fr/membership/: https://courses.mindsers.blog
-    /en/membership/: https://courses.mindsers.blog
+    /en/pricing/: /soutenir/
+    /fr/pricing/: /soutenir/
+    /fr/membership/: /soutenir/
+    /en/membership/: /soutenir/
     /to-be-read/: /readings/
     /fr/uses/: /uses/
 

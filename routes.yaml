@@ -11,6 +11,10 @@ routes:
     /en/uses/:
         template: page
         data: page.en-uses
+    /bonus/:
+        controller: channel
+        template: index
+        filter: tag:hash-additional-content
 
 collections:
     /fr/issues/:
