@@ -1,8 +1,9 @@
 /*
  * Vérifie la logique des blocs membres, que l'œil ne peut pas couvrir.
  *
- * Le bloc de conversion de fin d'article croise six formes de contenu fermé
- * avec trois états de lecteur, soit dix-huit combinaisons, en deux langues.
+ * Le bloc de conversion de fin d'article croise sept formes de contenu fermé
+ * avec trois états de lecteur, soit vingt-et-une combinaisons, en deux
+ * langues.
  * Une erreur de niveau dans les {{#unless}} imbriqués donne un bloc qui
  * s'affiche mais avec le mauvais message, ce qui ne se voit pas sans se
  * connecter successivement avec trois comptes différents.
@@ -33,19 +34,22 @@ Handlebars.registerHelper('has', function (options) {
 })
 
 /*
+ * Les états d'article réellement utilisés sur le blog. Un article public
+ * n'est jamais muré, il n'a donc pas d'état ici. Un article à bonus est
+ * toujours réservé aux payants, seul son bonus étant fermé.
+ *
  * freeAccountUnlocks dit si un compte gratuit débloque réellement ce contenu.
  * Quand il ne débloque rien, proposer l'inscription gratuite envoie le lecteur
  * sur le même mur une fois inscrit : le bloc ne doit alors jamais l'offrir.
- * Un bonus de fin d'article n'apparaît que sur un article réservé aux soutiens
- * payants, donc un compte gratuit n'y donne jamais accès.
  */
 const CONTENT_STATES = [
-  { label: 'article public tronqué', visibility: 'public', tags: [], freeAccountUnlocks: true },
-  { label: 'article réservé aux membres', visibility: 'members', tags: [], freeAccountUnlocks: true },
+  { label: 'réservé aux membres', visibility: 'members', tags: [], freeAccountUnlocks: true },
   { label: 'numéro réservé aux membres', visibility: 'members', tags: ['#issue'], freeAccountUnlocks: true },
-  { label: 'bonus de fin', visibility: 'paid', tags: ['#additional-content'], freeAccountUnlocks: false },
-  { label: 'article réservé aux soutiens', visibility: 'paid', tags: [], freeAccountUnlocks: false },
-  { label: 'numéro réservé aux soutiens', visibility: 'paid', tags: ['#issue'], freeAccountUnlocks: false },
+  { label: 'avec un bonus', visibility: 'paid', tags: ['#additional-content'], freeAccountUnlocks: false },
+  { label: 'réservé aux payants', visibility: 'paid', tags: [], freeAccountUnlocks: false },
+  { label: 'numéro réservé aux payants', visibility: 'paid', tags: ['#issue'], freeAccountUnlocks: false },
+  { label: 'réservé à un tier', visibility: 'tiers', tags: [], freeAccountUnlocks: false },
+  { label: 'numéro réservé à un tier', visibility: 'tiers', tags: ['#issue'], freeAccountUnlocks: false },
 ]
 
 const READER_STATES = [
@@ -222,10 +226,10 @@ for (const lang of ['french', 'english']) {
 /* --- Badges des cartes d'article --- */
 const CARD_STATES = [
   { label: 'public', visibility: 'public', tags: [], expected: [] },
-  { label: 'public avec bonus', visibility: 'public', tags: ['#additional-content'], expected: ['Bonus'] },
-  { label: 'payant avec bonus', visibility: 'paid', tags: ['#additional-content'], expected: ['Bonus'] },
+  { label: 'avec un bonus', visibility: 'paid', tags: ['#additional-content'], expected: ['Bonus'] },
   { label: 'réservé aux membres', visibility: 'members', tags: [], expected: ['Réservé aux membres'] },
-  { label: 'réservé aux soutiens', visibility: 'paid', tags: [], expected: ['Réservé aux soutiens du blog'] },
+  { label: 'réservé aux payants', visibility: 'paid', tags: [], expected: ['Réservé aux soutiens du blog'] },
+  { label: 'réservé à un tier', visibility: 'tiers', tags: [], expected: ['Réservé aux soutiens du blog'] },
 ]
 
 const ALL_BADGES = ['Bonus', 'Réservé aux membres', 'Réservé aux soutiens du blog']

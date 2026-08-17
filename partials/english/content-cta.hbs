@@ -2,155 +2,130 @@
 Conversion block rendered by Ghost in place of the remaining content when
 the reader has no access (the {{content}} helper, access = false).
 
-Rule: a free account is only offered when a free account actually unlocks
-the locked content. That is the case for a public post truncated by a
-paywall card and for a members-only post. It is never the case for an end
-of post bonus nor for a post reserved to paying supporters: offering a free
-signup there would send the reader to the very same wall once signed up.
+It follows the post states actually used on the blog:
 
-The sign in link stays available to visitors: someone who already supports
-the blog but isn't signed in sees this block.
+  - public              never walled, this block does not render
+  - members only        a free account unlocks it
+  - paid members only   only supporting the blog unlocks it
+  - with a bonus        the post itself is readable, only the bonus is
+                        locked, and it is always paid members only
+  - specific tiers      a given plan unlocks it
+
+A free account is only offered when a free account actually unlocks the
+content, otherwise the reader hits the very same wall once signed up. The
+sign in link is offered to visitors: someone who already supports the blog
+but isn't signed in sees this block.
 --}}
 <div class='upgrade-cta' lang='en'>
-    {{#has visibility='public'}}
-        {{!-- Truncated public post: a free account is enough --}}
-        {{#unless @member}}
-            <h2>The rest of this post needs an account</h2>
+    {{#has tag='#additional-content'}}
+        {{!-- End of post bonus, always paid members only --}}
+        {{#if @member.paid}}
+            <h2>This bonus isn't part of your plan</h2>
             <p>
-                The account is free and also gets you the newsletter, the
-                introduction bonuses and the comments. No spam, and you can
-                unsubscribe in a single click.
-            </p>
-            <p class='cta-actions'>
-                <a href='#/portal/signup' class='button'>Create a free account</a>
-                <a href='#/portal/signin' class='plan-link'>I already have an account</a>
-            </p>
-        {{else}}
-            <h2>This section isn't available with your account</h2>
-            <p>
-                You are signed in, but this part of the post requires a
-                different plan.
+                Thank you for supporting the blog. This bonus requires a
+                different plan than yours.
             </p>
             <p class='cta-actions'>
                 <a href='/soutenir/' class='button'>See the plans</a>
             </p>
-        {{/unless}}
-    {{else}}
-        {{#has tag='#additional-content'}}
-            {{!--
-            End of post bonus. This block only shows on a post reserved to
-            paying supporters: no free signup here, it would unlock nothing.
-            --}}
-            {{#unless @member}}
+        {{else}}
+            {{#if @member}}
+                <h2>This bonus is unlocked by supporting the blog</h2>
+            {{else}}
                 <h2>This post comes with a bonus</h2>
+            {{/if}}
+            <p>
+                Sample files, cheat sheets, deeper dives: the bonus extends the
+                post you just read. Supporting the blog unlocks every bonus —
+                this one, the ones from posts already published and from every
+                post to come — and gets you each new post 48 hours early.
+            </p>
+            <p class='cta-actions'>
+                <a href='/soutenir/' class='button'>Support the blog</a>
+                {{#unless @member}}
+                <a href='#/portal/signin' class='plan-link'>I already support, sign me in</a>
+                {{/unless}}
+            </p>
+        {{/if}}
+    {{else}}
+        {{#has visibility='members'}}
+            {{!-- Members only: a free account unlocks it --}}
+            {{#unless @member}}
+                <h2>
+                    {{#has tag='#issue'}}This newsletter issue{{else}}This post{{/has}}
+                    needs an account
+                </h2>
                 <p>
-                    Sample files, cheat sheets, deeper dives: the bonus extends
-                    the post you just read. Supporting the blog unlocks every
-                    bonus — this one, the ones from posts already published and
-                    from every post to come — and gets you each new post 48
-                    hours early.
+                    The account is free and also gets you the newsletter, the
+                    introduction bonuses and the comments. No spam, and you can
+                    unsubscribe in a single click.
                 </p>
                 <p class='cta-actions'>
-                    <a href='/soutenir/' class='button'>Support the blog</a>
-                    <a href='#/portal/signin' class='plan-link'>I already support, sign me in</a>
+                    <a href='#/portal/signup' class='button'>Create a free account</a>
+                    <a href='#/portal/signin' class='plan-link'>I already have an account</a>
                 </p>
             {{else}}
-                {{#unless @member.paid}}
-                    <h2>This bonus is unlocked by supporting the blog</h2>
+                <h2>This content isn't available with your account</h2>
+                <p>
+                    You are signed in, but this content requires a different
+                    plan.
+                </p>
+                <p class='cta-actions'>
+                    <a href='/soutenir/' class='button'>See the plans</a>
+                </p>
+            {{/unless}}
+        {{else}}
+            {{#has visibility='tiers'}}
+                {{!-- Reserved to one or more specific plans --}}
+                {{#if @member.paid}}
+                    <h2>This content isn't part of your plan</h2>
                     <p>
-                        Supporting the blog unlocks every bonus, from posts
-                        already published as well as the ones to come, and gets
-                        you every new post 48 hours early.
-                    </p>
-                    <p class='cta-actions'>
-                        <a href='/soutenir/' class='button'>Support the blog</a>
+                        Thank you for supporting the blog. This content requires
+                        a different plan than yours.
                     </p>
                 {{else}}
-                    <h2>This bonus isn't part of your plan</h2>
+                    <h2>
+                        {{#has tag='#issue'}}This issue{{else}}This post{{/has}}
+                        is reserved to a specific plan
+                    </h2>
                     <p>
-                        Thank you for supporting the blog. This bonus requires
+                        Have a look at the plans to see which one unlocks this
+                        content.
+                    </p>
+                {{/if}}
+                <p class='cta-actions'>
+                    <a href='/soutenir/' class='button'>See the plans</a>
+                    {{#unless @member}}
+                    <a href='#/portal/signin' class='plan-link'>I already support, sign me in</a>
+                    {{/unless}}
+                </p>
+            {{else}}
+                {{!-- Paid members only --}}
+                {{#if @member.paid}}
+                    <h2>This content isn't part of your plan</h2>
+                    <p>
+                        Thank you for supporting the blog. This content requires
                         a different plan than yours.
                     </p>
                     <p class='cta-actions'>
                         <a href='/soutenir/' class='button'>See the plans</a>
                     </p>
-                {{/unless}}
-            {{/unless}}
-        {{else}}
-            {{#has visibility='members'}}
-                {{!-- Members-only post: a free account is enough --}}
-                {{#unless @member}}
-                    <h2>
-                        {{#has tag='#issue'}}
-                            This newsletter issue needs an account
-                        {{else}}
-                            This post needs an account
-                        {{/has}}
-                    </h2>
-                    <p>
-                        The account is free and also gets you the newsletter,
-                        the introduction bonuses and the comments. No spam, and
-                        you can unsubscribe in a single click.
-                    </p>
-                    <p class='cta-actions'>
-                        <a href='#/portal/signup' class='button'>Create a free account</a>
-                        <a href='#/portal/signin' class='plan-link'>I already have an account</a>
-                    </p>
                 {{else}}
-                    <h2>This content isn't available with your account</h2>
-                    <p>
-                        You are signed in, but this content requires a
-                        different plan.
-                    </p>
-                    <p class='cta-actions'>
-                        <a href='/soutenir/' class='button'>See the plans</a>
-                    </p>
-                {{/unless}}
-            {{else}}
-                {{!-- Reserved to paying supporters: no free signup --}}
-                {{#unless @member}}
                     <h2>
-                        {{#has tag='#issue'}}
-                            This issue is for the people supporting the blog
-                        {{else}}
-                            This post is for the people supporting the blog
-                        {{/has}}
+                        {{#has tag='#issue'}}This issue{{else}}This post{{/has}}
+                        is for the people supporting the blog
                     </h2>
                     <p>
-                        Supporting the blog unlocks this post, every bonus, and
-                        each new post 48 hours early.
+                        Supporting the blog unlocks this content, every bonus,
+                        and each new post 48 hours early.
                     </p>
                     <p class='cta-actions'>
                         <a href='/soutenir/' class='button'>Support the blog</a>
+                        {{#unless @member}}
                         <a href='#/portal/signin' class='plan-link'>I already support, sign me in</a>
+                        {{/unless}}
                     </p>
-                {{else}}
-                    {{#unless @member.paid}}
-                        <h2>
-                            {{#has tag='#issue'}}
-                                This issue is for the people supporting the blog
-                            {{else}}
-                                This post is for the people supporting the blog
-                            {{/has}}
-                        </h2>
-                        <p>
-                            Supporting the blog unlocks this post, every bonus,
-                            and each new post 48 hours early.
-                        </p>
-                        <p class='cta-actions'>
-                            <a href='/soutenir/' class='button'>Support the blog</a>
-                        </p>
-                    {{else}}
-                        <h2>This content isn't part of your plan</h2>
-                        <p>
-                            Thank you for supporting the blog. This content
-                            requires a different plan than yours.
-                        </p>
-                        <p class='cta-actions'>
-                            <a href='/soutenir/' class='button'>See the plans</a>
-                        </p>
-                    {{/unless}}
-                {{/unless}}
+                {{/if}}
             {{/has}}
         {{/has}}
     {{/has}}
