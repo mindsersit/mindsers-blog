@@ -33,7 +33,14 @@ Les partenaires viennent des pages taggées #partner.
 </article>
 {{/post}}
 
-<div class='mds-plans' lang='fr'>
+<div class='mds-plans' lang='fr' id='formules'>
+
+    {{!--
+    Le titre des formules appartient au gabarit et non au contenu de la page :
+    la grille est rendue après {{content}}, elle arriverait sinon sans titre à
+    la suite du dernier paragraphe rédactionnel.
+    --}}
+    <h2 class='mds-plans-title'>Les formules</h2>
 
     {{#if @member.paid}}
     <p class='mds-current-plan'>
