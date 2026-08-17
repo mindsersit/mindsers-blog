@@ -129,6 +129,12 @@
                 }
             }
 
+            &.kg-product-card {
+                .kg-product-card-image {
+                    width: 100%;;
+                }
+            }
+
             &.kg-image-card {
                 display: flex;
                 flex-direction: column;

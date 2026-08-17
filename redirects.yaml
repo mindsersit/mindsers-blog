@@ -21,8 +21,8 @@
     ^/email/$: /emails/
 
     # new posts
-    ^/en(?!/post|/issue|/review)/(.+)$: /en/post/$1
-    ^/fr(?!/post|/issue|/review)/(.+)$: /fr/post/$1
+    ^/en(?!/post|/issue|/review|/readings|/uses)/(.+)$: /en/post/$1
+    ^/fr(?!/post|/issue|/review|/readings|/uses)/(.+)$: /fr/post/$1
     ^/tag/(.+)$: /topic/$1
     ^/post/(.+)$: /en/post/$1
     ^/review/(.+)$: /en/review/$1
@@ -59,6 +59,7 @@
     /topic/devtravel/: /topic/travel/
 
     # old content
+    ^/201[5-7]/\d{2}/\d{2}/(.+)$: /fr/post/$1
     /fr/post/9-projets-entrainer-: /fr/post/9-projets-entrainer-coder/
     /posts/learn-javascript-variables/#the-const-keyword: /en/post/learn-javascript-variables/#the-const-keyword
     /fr/post/travel-dev-life-budapest/: /fr/post/coder-digital-nomad-travel-budapest/
