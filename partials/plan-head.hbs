@@ -1,84 +1,60 @@
-<div class='plan-container highlighted plan-head'>
+{{!
+Carte d'une formule, rendue dans une boucle {{#foreach tiers}}.
+
+Tout vient du tier configuré dans l'admin Ghost : nom, description, prix,
+avantages. Le nombre d'avantages varie d'une formule à l'autre, la carte ne
+fige aucune hauteur.
+}}
+<div class='plan-container {{#if monthly_price}}highlighted{{/if}}'>
     <div class='plan-bg'>
         <header>
             <h2>{{name}}</h2>
+
             {{#if monthly_price}}
                 <span class='monthly-plan-data'>
                     {{price monthly_price currency=currency}}
-                    <span class='period'>/ month</span></span>
-            {{/if}}
-            {{#if yearly_price}}
+                    <span class='period'>/ mois</span>
+                </span>
                 <span class='yearly-plan-data'>
-                    <span
-                        class='monthly-calculation'
-                        data-cost-yearly='{{price yearly_price}}'
-                        data-cost-monthly='{{price monthly_price}}'
-                    ></span>
-                    <span class='period'>/ month</span></span>
-                <p class='discount'>
-                    <span
-                        class='discount-calculation'
-                        data-cost-yearly='{{price yearly_price}}'
-                        data-cost-monthly='{{price monthly_price}}'
-                    ></span>
-                    off monthly plan. Billed
                     {{price yearly_price currency=currency}}
-                    yearly.
-                </p>
+                    <span class='period'>/ an</span>
+                </span>
+            {{else}}
+                <span class='monthly-plan-data'>Gratuit</span>
+                <span class='yearly-plan-data'>Gratuit</span>
+            {{/if}}
+
+            {{#if description}}
+            <p class='plan-description'>{{description}}</p>
             {{/if}}
         </header>
 
         <section class='plan-body'>
             <ul>
-                {{#if benefits}}
-                    {{#foreach benefits as |benefit|}}
-                        <li>✓ {{benefit}}</li>
-                    {{/foreach}}
-                {{/if}}
-                {{#if monthly_price}}
-                    <li>✓ No advertising on the website</li>
-                    <li class='eco'>✓
-                        <strong>We give back 1.5% of your subscription to help
-                            removing CO₂ from the atmosphere.</strong></li>
-                {{/if}}
-                {{#if yearly_price}}
-                    <li class='yearly-plan-data'>✓
-                        <strong>Pay 1 quick payment instead of 12!</strong></li>
-                    <li class='yearly-plan-data'>✓
-                        <strong>Get an extra
-                            <span
-                                class='discount-calculation'
-                                data-cost-yearly='{{price yearly_price}}'
-                                data-cost-monthly='{{price monthly_price}}'
-                            ></span>
-                            discount</strong></li>
-                {{/if}}
+                {{#foreach benefits as |benefit|}}
+                <li><span class='icon'>✓</span> {{benefit}}</li>
+                {{/foreach}}
             </ul>
         </section>
 
         <section class='plan-price'>
             {{#if monthly_price}}
                 <a
-                    href='javascript:'
                     class='button highlighted monthly-plan-data'
-                    data-portal='signup/{{id}}/monthly'
-                    data-members-cancel='/membership/'
-                >
-                    Join the club now!
-                </a>
-            {{/if}}
-            {{#if yearly_price}}
+                    href='#/portal/signup/{{id}}/monthly'
+                >Soutenir le blog</a>
                 <a
-                    href='javascript:'
                     class='button highlighted yearly-plan-data'
-                    data-portal='signup/{{id}}/yearly'
-                    data-members-cancel='/membership/'
-                >
-                    Join the club now!
-                </a>
+                    href='#/portal/signup/{{id}}/yearly'
+                >Soutenir le blog</a>
+                <p class='notices'>Tu peux arrêter en un clic à tout moment.</p>
+            {{else}}
+                <a
+                    class='button'
+                    href='#/portal/signup/free'
+                >Créer un compte gratuit</a>
+                <p class='notices'>Aucun spam. Tu te désinscris en un clic.</p>
             {{/if}}
-            <p class='notices'>No spam ever. Unsubscribe in a single click at
-                any time.</p>
         </section>
     </div>
 </div>
