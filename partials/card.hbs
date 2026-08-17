@@ -26,14 +26,17 @@ Re-usable card for linking to posts
                 <span class='sponsored-label'>Sponsorisé</span>
                 {{/has}}
 
+                {{#has tag='#additional-content'}}
+                <span class='bull'>&bull;</span>
+                <span class='premium-label'>Bonus</span>
+                {{/has}}
+
                 {{^has visibility='public'}}
                     <span class='bull'>&bull;</span>
-                    {{#has tag="#additional-content"}}
-                    <span class='premium-label'>Contenu Additionnel</span>
-                    {{else has visibility="members"}}
+                    {{#has visibility='members'}}
                     <span class='member-label'>Réservé aux membres</span>
                     {{else}}
-                    <span class='premium-label'>Réservé au élèves</span>
+                    <span class='premium-label'>Réservé aux soutiens du blog</span>
                     {{/has}}
                 {{/has}}
             </span>
