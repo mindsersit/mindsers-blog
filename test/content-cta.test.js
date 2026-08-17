@@ -1,11 +1,14 @@
 /*
  * Vérifie la logique des blocs membres, que l'œil ne peut pas couvrir.
  *
- * Le bloc de conversion de fin d'article croise quatre formes de contenu
- * fermé avec trois états de lecteur, soit douze combinaisons, en deux
- * langues. Une erreur de niveau dans les {{#unless}} imbriqués donne un
- * bloc qui s'affiche mais avec le mauvais message, ce qui ne se voit pas
- * sans se connecter successivement avec trois comptes différents.
+ * Le bloc de conversion de fin d'article croise six formes de contenu fermé
+ * avec trois états de lecteur, soit dix-huit combinaisons, en deux langues.
+ * Une erreur de niveau dans les {{#unless}} imbriqués donne un bloc qui
+ * s'affiche mais avec le mauvais message, ce qui ne se voit pas sans se
+ * connecter successivement avec trois comptes différents.
+ *
+ * Les badges des cartes d'article sont vérifiés ici aussi : ils décrivent
+ * le même modèle d'accès et doivent rester cohérents avec le mur.
  *
  * Les helpers de Ghost employés par ces partials sont simulés ici. La
  * simulation reste volontairement minimale : elle ne reproduit que le
@@ -214,6 +217,33 @@ for (const lang of ['french', 'english']) {
 
     console.log(`  ${post.label.padEnd(36)} ${links.join('  ')}`)
   }
+}
+
+/* --- Badges des cartes d'article --- */
+const CARD_STATES = [
+  { label: 'public', visibility: 'public', tags: [], expected: [] },
+  { label: 'public avec bonus', visibility: 'public', tags: ['#additional-content'], expected: ['Bonus'] },
+  { label: 'payant avec bonus', visibility: 'paid', tags: ['#additional-content'], expected: ['Bonus'] },
+  { label: 'réservé aux membres', visibility: 'members', tags: [], expected: ['Réservé aux membres'] },
+  { label: 'réservé aux soutiens', visibility: 'paid', tags: [], expected: ['Réservé aux soutiens du blog'] },
+]
+
+const ALL_BADGES = ['Bonus', 'Réservé aux membres', 'Réservé aux soutiens du blog']
+
+console.log('\ncard.hbs')
+
+for (const state of CARD_STATES) {
+  const post = { ...state, url: '/x/', title: 'x', excerpt: 'x' }
+  const html = render(path.join(PARTIALS, 'card.hbs'), post, null)
+  const shown = ALL_BADGES.filter((b) => html.includes(`>${b}<`))
+
+  check(
+    JSON.stringify(shown) === JSON.stringify(state.expected),
+    `card · ${state.label} : badges ${JSON.stringify(shown)} au lieu de ` +
+      `${JSON.stringify(state.expected)}`
+  )
+
+  console.log(`  ${state.label.padEnd(36)} ${shown.join(' + ') || '(aucun)'}`)
 }
 
 console.log('')

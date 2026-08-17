@@ -26,17 +26,23 @@ Re-usable card for linking to posts
                 <span class='sponsored-label'>Sponsorisé</span>
                 {{/has}}
 
+                {{!--
+                Un article à bonus est réservé aux soutiens, mais seul le
+                bonus est derrière le mur : l'article lui-même se lit
+                intégralement. Afficher « Réservé aux soutiens du blog » sur
+                sa carte serait faux, d'où l'exclusion entre les deux badges.
+                --}}
                 {{#has tag='#additional-content'}}
-                <span class='bull'>&bull;</span>
-                <span class='premium-label'>Bonus</span>
-                {{/has}}
-
-                {{^has visibility='public'}}
                     <span class='bull'>&bull;</span>
-                    {{#has visibility='members'}}
-                    <span class='member-label'>Réservé aux membres</span>
-                    {{else}}
-                    <span class='premium-label'>Réservé aux soutiens du blog</span>
+                    <span class='premium-label'>Bonus</span>
+                {{else}}
+                    {{^has visibility='public'}}
+                        <span class='bull'>&bull;</span>
+                        {{#has visibility='members'}}
+                        <span class='member-label'>Réservé aux membres</span>
+                        {{else}}
+                        <span class='premium-label'>Réservé aux soutiens du blog</span>
+                        {{/has}}
                     {{/has}}
                 {{/has}}
             </span>
