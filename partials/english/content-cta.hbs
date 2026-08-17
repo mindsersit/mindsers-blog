@@ -1,69 +1,120 @@
+{{!
+Conversion block rendered by Ghost in place of the remaining content when
+the reader has no access (the {{content}} helper, access = false).
+
+Three branches depending on what is locked (truncated public post / end of
+post bonus / fully locked post), crossed with the reader state (visitor,
+free member, member supporting the blog).
+}}
 <div class='upgrade-cta' lang='en'>
     {{#has visibility='public'}}
-        <h2>
-            This post is for newsletter subscribers only
-        </h2>
-        <p>
-            Join the
-            {{total_members}}
-            developers of our community and get access to this post.
-        </p>
-
-        <a href='/signup/' class='button'>Subscribe to our newsletter</a>
+        {{! Public post truncated by a paywall card }}
+        {{#unless @member}}
+            <h2>The rest of this post needs an account</h2>
+            <p>
+                The account is free and also gets you the newsletter, the
+                introduction bonuses and the comments. No spam, and you can
+                unsubscribe in a single click.
+            </p>
+            <p class='cta-actions'>
+                <a href='#/portal/signup' class='button'>Create a free account</a>
+                <a href='#/portal/signin' class='plan-link'>I already have an account</a>
+            </p>
+        {{else}}
+            <h2>This section isn't available with your account</h2>
+            <p>
+                You are signed in, but this part of the post requires a
+                different plan.
+            </p>
+            <p class='cta-actions'>
+                <a href='/soutenir/' class='button'>See the plans</a>
+            </p>
+        {{/unless}}
     {{else}}
         {{#has tag='#additional-content'}}
-            <h2>
-                This free post contains additional content for
-                {{#has visibility='tiers'}}
-                    Mindsers Courses
-                {{else}}
-                    premuim
-                {{/has}}
-                members only
-            </h2>
-        {{else}}
-            <h2>
-                This
-                {{#has tag='#issue'}}
-                    newsletter issue
-                {{else}}
-                    outstanding post
-                {{/has}}
-                is for
-                {{#has visibility='tiers'}}
-                    Mindsers Courses
-                {{else}}
-                    premuim
-                {{/has}}
-                members only
-            </h2>
-        {{/has}}
-        <p>
-            Join the
-            {{total_members}}
-            developers of our community and get full access to our library of
-            posts and any additional content available.
-        </p>
-
-        {{#has visibility='tiers'}}
-            <a href='https://courses.mindsers.blog/' class='button'>Join our
-                courses!</a>
-        {{else}}
-            {{#has tag='#issue'}}
-                <a href='/newsletter/' class='plan-link'>See newsletter plans</a>
+            {{! End of post bonus — the main case }}
+            {{#unless @member}}
+                <h2>This post comes with a bonus</h2>
+                <p>
+                    Sample files, cheat sheets, deeper dives: the bonus extends
+                    the post you just read. Create a free account for the
+                    introduction bonuses, or support the blog to unlock every
+                    bonus — this one, the ones from posts already published and
+                    from every post to come.
+                </p>
+                <p class='cta-actions'>
+                    <a href='#/portal/signup' class='button'>Create a free account</a>
+                    <a href='/soutenir/' class='plan-link'>Support the blog</a>
+                </p>
             {{else}}
-                <a href='https://courses.mindsers.blog/' class='plan-link'>See
-                    other plans</a>
-            {{/has}}
-
-            <a href='javascript:' data-portal='signup/monthly' class='button'>
-                Subscribe now!
-            </a>
+                {{#unless @member.paid}}
+                    <h2>This bonus is unlocked by supporting the blog</h2>
+                    <p>
+                        Your free account gets you the introduction bonuses.
+                        Supporting the blog unlocks every bonus, from posts
+                        already published as well as the ones to come, and gets
+                        you every new post 48 hours early.
+                    </p>
+                    <p class='cta-actions'>
+                        <a href='/soutenir/' class='button'>Support the blog</a>
+                    </p>
+                {{else}}
+                    <h2>This bonus isn't part of your plan</h2>
+                    <p>
+                        Thank you for supporting the blog. This bonus requires
+                        a different plan than yours.
+                    </p>
+                    <p class='cta-actions'>
+                        <a href='/soutenir/' class='button'>See the plans</a>
+                    </p>
+                {{/unless}}
+            {{/unless}}
+        {{else}}
+            {{! Fully locked post or newsletter issue }}
+            {{#unless @member}}
+                <h2>
+                    {{#has tag='#issue'}}
+                        This newsletter issue needs an account
+                    {{else}}
+                        This post needs an account
+                    {{/has}}
+                </h2>
+                <p>
+                    Create a free account to read it, or support the blog to
+                    get everything: the bonus of every post and each new post
+                    48 hours early.
+                </p>
+                <p class='cta-actions'>
+                    <a href='#/portal/signup' class='button'>Create a free account</a>
+                    <a href='/soutenir/' class='plan-link'>Support the blog</a>
+                </p>
+            {{else}}
+                {{#unless @member.paid}}
+                    <h2>
+                        {{#has tag='#issue'}}
+                            This issue is for the people supporting the blog
+                        {{else}}
+                            This post is for the people supporting the blog
+                        {{/has}}
+                    </h2>
+                    <p>
+                        Supporting the blog unlocks this post, every bonus, and
+                        each new post 48 hours early.
+                    </p>
+                    <p class='cta-actions'>
+                        <a href='/soutenir/' class='button'>Support the blog</a>
+                    </p>
+                {{else}}
+                    <h2>This content isn't part of your plan</h2>
+                    <p>
+                        Thank you for supporting the blog. This content
+                        requires a different plan than yours.
+                    </p>
+                    <p class='cta-actions'>
+                        <a href='/soutenir/' class='button'>See the plans</a>
+                    </p>
+                {{/unless}}
+            {{/unless}}
         {{/has}}
     {{/has}}
-    {{!
-    <p class='switch'>
-        Already a member?
-        <a href='/login/'>Log in</a>
-    </p> }}
 </div>

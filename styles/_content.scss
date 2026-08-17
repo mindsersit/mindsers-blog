@@ -405,6 +405,18 @@
                 font-size: 0.9em;
             }
 
+            .cta-actions {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: center;
+                gap: 15px;
+
+                .plan-link {
+                    margin-right: 0;
+                }
+            }
+
             p {
                 margin: 30px 80px;
 
