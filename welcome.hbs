@@ -1,6 +1,6 @@
 {{!< default}}
 
-{{#contentFor 'htmlLang'}}{{@site.locale}}{{/contentFor}}
+{{#contentFor 'htmlLang'}}fr{{/contentFor}}
 
 {{#contentFor 'meta'}}
     <meta name="robots" content="noindex, nofollow">
@@ -10,42 +10,50 @@
     <link rel='stylesheet' type='text/css' href='{{asset 'css/welcome.css'}}' />
 {{/contentFor}}
 
-{{#contentFor 'title'}}Welcome!! - {{meta_title}}{{/contentFor}}
+{{#contentFor 'title'}}Bienvenue ! - {{meta_title}}{{/contentFor}}
 
-<div class='mds-welcome'>
+<div class='mds-welcome' lang='fr'>
     <div class='mds-container'>
         {{#if @member}}
             <header class='mds-header'>
                 <div>
-                    <h1>Welcome in the community!</h1>
+                    <h1>Ton compte est créé !</h1>
                 </div>
             </header>
 
             <section class='mds-welcome-content'>
                 {{> "images/community"}}
                 <p class='mds-welcome-description'>
-                    I'm really happy to see you join our little community of developers
-                    and entrepreneurs learning together. You will now receive a
-                    notification email each week with the new content as promised.
+                    Merci de me lire. À partir de maintenant, tu reçois mes
+                    nouveaux articles directement dans ta boite mail, toutes les
+                    une à deux semaines.
                 </p>
                 <p class='mds-welcome-description'>
-                    Please note that, by default, you will receive all the emails in English.
-                    If you prefer to switch to French, check your profile page or <a href="#/portal/account/newsletters">click here</a> direclty.
+                    Ton compte gratuit t'ouvre <strong>tous les articles du blog
+                    sans exception</strong>, les bonus d'introduction et la
+                    section commentaires.
                 </p>
                 <p class='mds-welcome-description'>
-                    Also, if you like the content here or have any idea to improve the blog
-                    <strong>can you please send me your feedbacks?</strong>(Use <a
-                            href='mailto:hello@mindsers.blog'
-                            title='Contact support team'
-                            rel='nofollow noreferrer'
-                        >hello@mindsers.blog</a>) I would love to read them!
+                    J'écris en français et en anglais. Tu peux choisir les
+                    langues dans lesquelles tu veux recevoir les emails depuis
+                    ta page de profil ou
+                    <a href="#/portal/account/newsletters">directement ici</a>.
+                </p>
+                <p class='mds-welcome-description'>
+                    Et si tu as une idée pour améliorer le blog,
+                    <strong>écris-moi</strong> à
+                    <a
+                        href='mailto:hello@mindsers.blog'
+                        title='Envoyer un retour sur le blog'
+                        rel='nofollow noreferrer'
+                    >hello@mindsers.blog</a>. Je lis tout.
                 </p>
                 <p class='mds-welcome-link'>
-                    <a class='button' href='/posts/'>
-                        Read blog posts
+                    <a class='button' href='/fr/posts/'>
+                        Découvrir les articles
                     </a>
-                    <a class='button highlighted' href='https://courses.mindsers.blog/'>
-                        Browse our courses!
+                    <a class='button highlighted' href='/soutenir/'>
+                        Soutenir le blog
                     </a>
                 </p>
 

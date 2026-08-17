@@ -1,6 +1,6 @@
 {{!< default}}
 
-{{#contentFor 'htmlLang'}}{{@site.locale}}{{/contentFor}}
+{{#contentFor 'htmlLang'}}fr{{/contentFor}}
 
 {{#contentFor 'meta'}}
     <meta name="robots" content="noindex, nofollow">
@@ -10,42 +10,52 @@
     <link rel='stylesheet' type='text/css' href='{{asset 'css/welcome.css'}}' />
 {{/contentFor}}
 
-{{#contentFor 'title'}}Welcome!! - {{meta_title}}{{/contentFor}}
+{{#contentFor 'title'}}Merci ! - {{meta_title}}{{/contentFor}}
 
-<div class='mds-welcome'>
+<div class='mds-welcome' lang='fr'>
     <div class='mds-container'>
         {{#if @member}}
             <header class='mds-header'>
                 <div>
-                    <h1>Welcome in the community!</h1>
+                    <h1>Merci pour ton soutien !</h1>
                 </div>
             </header>
 
             <section class='mds-welcome-content'>
                 {{> "images/community"}}
                 <p class='mds-welcome-description'>
-                    I'm really happy to see you join our little community of developers
-                    and entrepreneurs learning together. You will now receive a
-                    notification email each week with the new content as promised.
+                    Ce blog est indépendant, sans publicité, et il le reste
+                    grâce à des gens comme toi. Concrètement, ça change ce que
+                    j'y publie : je peux prendre le temps d'écrire des articles
+                    longs plutôt que de vendre quelque chose à la fin de chacun.
                 </p>
                 <p class='mds-welcome-description'>
-                    Please note that, by default, you will receive all the emails in English.
-                    If you prefer to switch to French, check your profile page or <a href="#/portal/account/newsletters">click here</a> direclty.
+                    Ton accès est actif dès maintenant :
+                    <strong>tous les bonus de chaque article</strong>, ceux des
+                    articles déjà publiés comme ceux de tous les suivants, et la
+                    lecture de chaque nouvel article
+                    <strong>48 h avant tout le monde</strong>.
                 </p>
                 <p class='mds-welcome-description'>
-                    Also, if you like the content here or have any idea to improve the blog
-                    <strong>can you please send me your feedbacks?</strong>(Use <a
-                            href='mailto:hello@mindsers.blog'
-                            title='Contact support team'
-                            rel='nofollow noreferrer'
-                        >hello@mindsers.blog</a>) I would love to read them!
+                    Tu peux gérer ton abonnement, tes factures et tes
+                    préférences d'email à tout moment depuis
+                    <a href="#/portal/account">ton compte</a>.
+                </p>
+                <p class='mds-welcome-description'>
+                    Une question, une remarque, une idée d'article ?
+                    <strong>Écris-moi</strong> à
+                    <a
+                        href='mailto:hello@mindsers.blog'
+                        title='Contacter Nathanaël'
+                        rel='nofollow noreferrer'
+                    >hello@mindsers.blog</a>. Je réponds.
                 </p>
                 <p class='mds-welcome-link'>
-                    <a class='button' href='/posts/'>
-                        Read blog posts
+                    <a class='button highlighted' href='/bonus/'>
+                        Accéder aux bonus
                     </a>
-                    <a class='button highlighted' href='https://courses.mindsers.blog/'>
-                        Browse our courses!
+                    <a class='button' href='#/portal/account'>
+                        Gérer mon compte
                     </a>
                 </p>
 
