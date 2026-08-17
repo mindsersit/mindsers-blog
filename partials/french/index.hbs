@@ -9,23 +9,23 @@
         <header class="mds-header">
             <h1 class="mds-title">
                 Articles pour développeurs
-                <a class="icon" href="{{@site.url}}/fr/posts/rss/" title="Follow our French posts using a RSS reader">{{> "icons/rss"}}</a>
+                <a class="icon" href="{{@site.url}}/fr/posts/rss/" title="Suis mes articles en français avec un lecteur RSS">{{> "icons/rss"}}</a>
             </h1>
             <p>
-                Au fil des années, nous avons publié énormément d'articles pour partager nos connaissances et nos expériences avec les autres développeurs.
+                Au fil des années, j'ai publié énormément d'articles pour partager mes connaissances et mon expérience avec les autres développeurs.
                 Cette page répertorie tous les articles écrit en français.
             </p>
             <p>
-                Ces publications sont gratuites pour tous grâce à
+                Ces articles sont gratuits pour tout le monde grâce à
                 {{#unless @member.paid}}
-                tous les membres du Mindsers Courses. Rejois-les pour lire les articles avant tout le monde !
+                celles et ceux qui <a href="/soutenir/">soutiennent le blog</a>.
                 {{else}}
-                toi en tant que membre du Mindsers Courses.
+                toi, qui soutiens le blog.
                 {{/unless}}
             </p>
             <p>
                 {{#unless @member.paid}}
-                    <a class="button highlighted" href="{{@custom.courses_url}}">Découvre nos formations !</a>
+                    <a class="button highlighted" href="{{@custom.courses_url}}">Découvre mes formations !</a>
                 {{/unless}}
                 <a class="button" href="/posts/">Voir les articles en anglais</a>
             </p>

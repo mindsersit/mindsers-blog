@@ -19,15 +19,15 @@
     <header class="mds-header">
         <div class="mds-container">
             <div class="presentation">
-                <h1 class="mds-title">{{@site.description}}</h1>
+                <h1 class="mds-title">Code. Business. Café. Le blog d'un dev qui construit.</h1>
                 <p>
-                    Prêt à explorer l'aventure tech avec style ? Rejoins-nous, et ensemble, faisons de chaque ligne de code une expérience inoubliable !
+                    Je suis Nathanaël — développeur, CTO et fondateur. Je partage ici ce que j'apprends en construisant : du code, du business, de la finance perso, et beaucoup de café.
                 </p>
                 {{#if @member}}
                     {{#unless @member.paid}}
                     <a href="{{@custom.global_cta_url}}" class="button highlighted">{{@custom.global_cta_text}}</a>
                     {{else}}
-                    <a href="/fr/posts/" class="button">Découvre nos articles</a>
+                    <a href="/fr/posts/" class="button">Découvre mes articles</a>
                     {{/unless}}
                 {{else}}
                 <p>
@@ -61,7 +61,7 @@
             <h2 class="section-title">
                 Les derniers articles
                 <a class="icon" href="{{@site.url}}/fr/posts/rss/"
-                    title="Suis nos articles en utilisant un lecteur RSS">{{> "icons/rss"}}</a>
+                    title="Suis mes articles avec un lecteur RSS">{{> "icons/rss"}}</a>
             </h2>
             <div class="mds-postfeed">
                 {{#get "posts" filter="tag:hash-fr+tag:-[hash-email,hash-newsletter-issue]" limit="5"}}
@@ -82,20 +82,20 @@
         <div class="mds-container">
             {{#if @member}}
             <h2 class="section-title">
-                Tu peux aller encore plus loins dans l'experience avec les cours et le mentorat du Mindsers Blog
+                Tu peux aller plus loin avec mes cours et mon mentorat
             </h2>
             <p>
-                <a href="{{@custom.courses_url}}" class="button">En savoir plus sur nos cours</a>
+                <a href="{{@custom.courses_url}}" class="button">En savoir plus sur mes cours</a>
                 <a href="{{@custom.booking_url}}" class="button">En savoir plus sur le mentorat</a>
             </p>
             {{else}}
             <h2 id="newsletter-signup" class="section-title">
-                Rejoins les {{total_members}} membres de notre liste de diffusion et reçois les articles de blog directement dans ta boite mail
+                Rejoins les {{total_members}} personnes qui reçoivent mes articles directement dans leur boite mail
             </h2>
             <p>
                 <a href="#/portal/signup" class="button {{#unless @custom.global_cta_url}}primary{{/unless}}">Inscris-toi gratuitement !</a>
             </p>
-            <p>Aucun spam. Tu peux te désincrire en un click à tout moment.</p>
+            <p>Aucun spam. Tu peux te désinscrire en un clic à tout moment.</p>
             {{/if}}
         </div>
     </section>

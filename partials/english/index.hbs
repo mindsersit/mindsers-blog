@@ -9,22 +9,22 @@
         <header class="mds-header">
             <h1 class="mds-title">
                 Posts for coders
-                <a class="icon" href="{{@site.url}}/en/posts/rss/" title="Follow our English posts using a RSS reader">{{> "icons/rss"}}</a>
+                <a class="icon" href="{{@site.url}}/en/posts/rss/" title="Follow my English posts with a RSS reader">{{> "icons/rss"}}</a>
             </h1>
             <p>
-                We published several blog posts through years to share our knowledge and our experiences with other coders. This page lists all the English ones.
+                I've published a lot of posts over the years to share what I know and what I've learned with other coders. This page lists all the English ones.
             </p>
             <p>
-                Those posts are free for all thanks to
+                Those posts are free for everyone thanks to
                 {{#unless @member.paid}}
-                the Mindsers Courses members. Join them to get prime acces to new posts.
+                the people who <a href="/soutenir/">support the blog</a>.
                 {{else}}
-                you as a Mindsers Courses member.
+                you, who support the blog.
                 {{/unless}}
             </p>
             <p>
                 {{#unless @member.paid}}
-                    <a class="button highlighted" href="{{@custom.courses_url}}">Join our courses !</a>
+                    <a class="button highlighted" href="{{@custom.courses_url}}">Browse my courses!</a>
                 {{/unless}}
                 <a class="button" href="/fr/posts/">See French posts</a>
             </p>
