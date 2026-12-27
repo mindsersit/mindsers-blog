@@ -1,38 +1,80 @@
 @use 'pages';
+
+.support-actions:not(:has(a)) { display: none; }
+.support-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 1.25rem 1.75rem;
+    margin-block: 1.75rem 3rem;
+    .primary .arrow { transform: rotate(90deg); }
+}
 .mds-plans { margin: 0 auto 5rem; scroll-margin-top: 2rem; }
+.mds-plans:has(.mds-plans-title) { padding-top: 1rem; }
+.mds-plans:not(:has(> *)) { display: none; }
+.mds-plans-title + .mds-plan-grid { margin-top: 2rem; }
+.plan-container:only-child { width: min(100%, 520px); justify-self: center; }
 .mds-plans-title, .mds-current-plan { text-align: center; padding-inline: var(--gutter); }
-.mds-plans-title { font: 550 2.8rem/1.1 var(--serif); }
+.mds-plans-title { font: 550 clamp(2.4rem, 4vw, 3.6rem)/1.1 var(--display); }
 .plan-period-switch { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
 .mds-plan-switch {
     margin: 1.5rem auto 2.2rem;
+    .option { color: var(--muted); }
     text-align: center;
     label { cursor: pointer; display: inline-flex; gap: .75rem; align-items: center; font-weight: 650; }
-    .mds-toggle { background: var(--action); padding: 4px; display: flex; width: 52px; border-radius: 30px; }
-    .mds-toggle-handle { width: 22px; height: 22px; background: white; border-radius: 50%; }
+    .mds-toggle { background: var(--accent); padding: 4px; display: flex; width: 52px; outline: 1px solid var(--line); border-radius: 30px; }
+    .mds-toggle-handle { width: 22px; height: 22px; background: var(--on-accent); border-radius: 50%; }
 }
+.plan-period-switch:not(:checked) ~ .mds-plan-switch .option-monthly,
+.plan-period-switch:checked ~ .mds-plan-switch .option-yearly { color: var(--accent-ink); }
 .plan-period-switch:checked ~ .mds-plan-switch .mds-toggle { justify-content: flex-end; }
-.plan-period-switch:focus-visible ~ .mds-plan-switch label { outline: 3px solid var(--blue); outline-offset: 6px; }
+.plan-period-switch:focus-visible ~ .mds-plan-switch label { outline: 3px solid var(--accent-ink); outline-offset: 6px; }
 .plan-period-switch:not(:checked) ~ .mds-plan-grid .yearly-plan-data,
 .plan-period-switch:checked ~ .mds-plan-grid .monthly-plan-data { display: none; }
 .mds-plan-grid .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
-    gap: 1.4rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 255px), 1fr));
+    gap: clamp(1rem, 1.7vw, 1.4rem);
+    @media (max-width: 895px) { grid-template-columns: minmax(0, 520px); justify-content: center; }
 }
 .plan-container {
+    display: flex;
+    flex-direction: column;
+    // Keep the dividers and buttons aligned despite different descriptions and benefit counts.
+    @supports (grid-template-rows: subgrid) {
+        display: grid;
+        grid-row: span 3;
+        grid-template-rows: subgrid;
+        row-gap: 1.35rem;
+    }
+    overflow-wrap: anywhere;
     border: 1px solid var(--line);
     border-radius: 1rem;
     padding: clamp(1.3rem, 2.4vw, 2.2rem);
-    &.highlighted { border-color: var(--blue); }
-    .plan-bg { display: flex; flex-direction: column; height: 100%; }
-    h2 { font-size: 1.2rem; margin-bottom: 1.5rem; color: var(--blue); }
-    header > span { font: 550 2.7rem/1 var(--serif); }
-    .period { font: 1rem var(--sans); }
+    &.highlighted {
+        border-color: color-mix(in srgb, var(--accent-ink) 40%, var(--line));
+        background: color-mix(in srgb, var(--accent-ink) 3%, var(--paper));
+        h3 { color: var(--accent-ink); }
+    }
+    .plan-title { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .8rem; margin-bottom: 1.15rem; }
+    h3 { font-size: 1.35rem; }
+    header > span { font: 550 3rem/1 var(--display); }
+    .period { font: 1rem var(--body-font); }
     .plan-description, .notices { color: var(--muted); margin: .8rem 0 0; }
-    ul { list-style: none; padding: 1rem 0; border-top: 1px solid var(--line); }
+    ul { list-style: none; margin: 0; padding: 1rem 0 0; border-top: 1px solid var(--line); }
     li { display: flex; gap: .65rem; margin-block: .5rem; }
-    .icon { color: var(--blue); }
-    .plan-price { margin-top: auto; text-align: center; }
-    .button { width: 100%; }
+    .icon { color: var(--accent-ink); font-weight: 700; }
+    .plan-price { text-align: center; }
+    .button { width: 100%; padding-inline: .75rem; }
     .notices { font-size: .86rem; }
 }
+.current-plan-label { display: block; color: var(--accent-ink); margin-bottom: .65rem; font-size: .95rem; }
+.plan-container .current-plan-label {
+    margin: 0;
+    padding: .2rem .55rem;
+    border-radius: .4rem;
+    background: color-mix(in srgb, var(--accent-ink) 9%, transparent);
+    font-size: .82rem;
+}
+.plan-container:has(.current-plan-label) { border-color: var(--accent-ink); }

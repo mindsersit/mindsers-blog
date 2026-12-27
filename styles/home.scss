@@ -1,12 +1,21 @@
 @use 'card';
+.card-copy { display: contents; }
+.mds-postfeed {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3.25rem clamp(1.25rem, 2.3vw, 2rem);
+    @media (max-width: 960px) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media (max-width: 640px) { grid-template-columns: 1fr; gap: 2.5rem; }
+}
+
 .hero {
     display: grid;
     grid-template-columns: 1.06fr 1fr;
     align-items: center;
     gap: 3%;
-    padding-block: clamp(3rem, 5.3vw, 5rem);
+    padding-block: clamp(2.6rem, 4.1vw, 4rem);
     h1 { font-size: clamp(3rem, 6.52vw, 5.55rem); line-height: .98; font-weight: 560; }
-    em { font-weight: 480; color: var(--blue); }
+    em { font-weight: 480; color: var(--accent-ink); }
     p {
         font-size: clamp(1.06rem, 1.34vw, 1.2rem);
         color: var(--muted);
@@ -16,13 +25,14 @@
         text-wrap: pretty;
     }
     .text-link { color: var(--ink); }
-    .text-link:hover { color: var(--blue); }
+    .text-link:hover { color: var(--accent-ink); }
     .primary .arrow { transform: rotate(90deg); }
     .illustration { width: 100%; }
+    .publication-cover { border-radius: .9rem; max-height: 430px; object-fit: cover; }
 }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 1rem 1.6rem; align-items: center; }
 .home-section {
-    padding-block: clamp(2rem, 3.6vw, 3rem) clamp(3rem, 5.6vw, 5rem);
+    padding-block: clamp(1.75rem, 3vw, 2.6rem) clamp(3rem, 5.6vw, 5rem);
     border-top: 1px solid var(--line);
 }
 .section-head {
@@ -36,29 +46,62 @@
 .featured-posts .mds-postfeed { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6%; }
 .featured-posts .mds-card-title { font-size: clamp(1.6rem, 2.6vw, 2.2rem); }
 .newsletter {
-    background: var(--action);
-    color: white;
+    background: var(--accent);
+    color: var(--on-accent);
     .mds-container { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem; padding-block: 4rem; }
     .mds-container > :first-child { flex: 1 1 60%; }
     p { margin: .7rem 0 0; }
-    .button { background: white; color: #141928; }
-    .button:hover { background: #e3ebff; }
-    .text-link { color: white; }
-    a:focus-visible { outline-color: white; }
+    .button { background: var(--on-accent); color: var(--accent); }
+    .text-link { color: inherit; }
+    :focus-visible { outline-color: var(--on-accent); }
+    .mds-container:has(form) > :first-child { flex-basis: 21rem; }
+}
+.newsletter-form {
+    min-width: 0;
+    flex: 1 1 26rem;
+    .signup-fields { display: flex; flex-wrap: wrap; gap: .6rem; }
+    input:not([type="checkbox"]) {
+        flex: 1 1 13rem;
+        min-width: 0;
+        padding: .8rem 1rem;
+        background: var(--paper);
+        color: var(--ink);
+        border: 1px solid var(--line);
+        border-radius: .55rem;
+        font: inherit;
+        &::placeholder { color: var(--muted); }
+    }
+    input[type="checkbox"] { margin: 0; width: 1.1rem; height: 1.1rem; accent-color: var(--ink); }
+    .button { flex: 1 0 auto; }
+    fieldset { border: 0; margin: 0 0 1rem; padding: 0; min-width: 0; }
+    legend { padding: 0; font-weight: 650; }
+    label { display: inline-flex; gap: .5rem; align-items: center; margin: .4rem 1rem 0 0; cursor: pointer; overflow-wrap: anywhere; }
+    .signup-error a { color: inherit; }
+    .sending, .sent, .signup-error, &.success .signup-fields, &.success fieldset { display: none; }
+    &.loading .sending, &.success .sent, &.error .signup-error { display: block; }
+    &.loading button { pointer-events: none; opacity: .7; }
 }
 .mds-testimonials .mds-container {
     margin-block: 4rem;
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 2rem 5%;
     h2 { grid-column: 1 / -1; }
-    .stars { color: var(--blue); letter-spacing: .15em; }
-    blockquote { margin: .7rem 0; font: 400 1.3rem/1.5 var(--serif); }
+    .testimonial { position: relative; padding-left: 2.8rem; }
+    .testimonial::before {
+        content: '“';
+        position: absolute;
+        left: 0;
+        top: .1em;
+        color: var(--accent-ink);
+        font: 550 4rem/1 var(--display);
+    }
+    blockquote { margin: 0 0 .7rem; font: 400 1.3rem/1.5 var(--prose); }
     .author { margin: 0; font-weight: 600; }
 }
 @media (min-width: 641px) and (max-width: 960px) {
     // When the third story has a row to itself, put its text beside the cover.
-    #articles .mds-card:nth-child(3) {
+    #articles .mds-card:nth-child(3):has(.card-image) {
         grid-column: 1 / -1;
         .mds-card-link {
             display: grid;
@@ -72,22 +115,33 @@
 }
 @media (max-width: 900px) {
     .hero { grid-template-columns: 1.18fr 1fr; }
+}
+@media (max-width: 1010px) {
+    .hero-actions { column-gap: 1rem; }
     .hero-actions .text-link { font-size: .9rem; }
+    .hero-actions .long-label { display: none; }
+    .hero-actions .primary > span::first-letter { text-transform: uppercase; }
 }
 @media (max-width: 740px) {
-    .hero { grid-template-columns: 1fr; gap: 2rem; padding-block: 2.8rem 2rem; }
+    .hero { grid-template-columns: 1fr; gap: 1.65rem; padding-block: 2.35rem 1.6rem; }
     .hero h1 { font-size: clamp(2.7rem, 13.4vw, 5rem); }
-    .hero p { margin-block: 1rem 1.4rem; }
-    .hero .illustration { width: min(83%, 360px); justify-self: center; }
+    .hero p { margin-block: .8rem 1.2rem; }
+    .hero .illustration { width: min(75%, 330px); justify-self: center; }
     .hero-actions { gap: .85rem 1rem; }
     .hero-actions .button { font-size: .9rem; }
     .hero-actions .text-link { font-size: .87rem; }
     .section-head { margin-bottom: 1.4rem; gap: .45rem; }
-    .featured-posts .mds-postfeed, .mds-testimonials .mds-container { grid-template-columns: 1fr; gap: 2rem; }
+    .featured-posts .mds-postfeed, .mds-testimonials .mds-container { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+    .mds-testimonials .mds-container blockquote { font-size: 1.16rem; }
     .newsletter .mds-container { padding-block: 3rem; }
 }
 
 @media (max-width: 470px) {
-    .section-head .text-link { font-size: .87rem; }
+    .hero-actions { column-gap: .75rem; }
+    .hero-actions .button { padding-inline: .95rem; }
+    .hero-actions .text-link { font-size: .82rem; gap: .3rem; text-align: left; }
+    .section-head .section-title { font-size: clamp(1.55rem, 7.6vw, 2rem); }
+    .section-head .text-link { font-size: .84rem; gap: .35em; }
+    .section-head { align-items: center; margin-bottom: 1.1rem; }
     .hero p { font-size: 1rem; }
 }

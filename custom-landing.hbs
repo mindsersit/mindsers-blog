@@ -1,0 +1,24 @@
+{{!< default}}
+
+{{#contentFor 'htmlLang'}}{{@site.locale}}{{/contentFor}}
+
+{{#contentFor 'styles'}}
+    <link rel='stylesheet' type='text/css' href='{{asset 'css/pages.css'}}' />
+{{/contentFor}}
+
+{{#contentFor 'title'}}{{meta_title}} - {{@site.title}}{{/contentFor}}
+
+{{#post}}
+<article class="mds-page mds-landing {{post_class}}" {{#has tag="#lang-fr"}}lang="fr"{{else has tag="#lang-en"}}lang="en"{{/has}}>
+
+    {{> "page-header"}}
+
+    <div class="mds-content mds-canvas" {{#has tag="#lang-fr"}}lang="fr"{{/has}}>
+        {{content}}
+    </div>
+</article>
+{{/post}}
+
+{{#contentFor "scripts"}}
+    <script type="module" src="{{asset 'js/post.js'}}"></script>
+{{/contentFor}}

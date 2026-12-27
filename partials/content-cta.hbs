@@ -6,8 +6,19 @@
     </p>
 {{/if}}
 
-{{#has tag='#lang-fr'}}
+{{#unless @site.allow_self_signup}}
+    <div class="upgrade-cta">
+        <h2>{{#has tag="#lang-fr"}}Contenu réservé{{else}}Restricted content{{/has}}</h2>
+        {{#if @site.members_enabled}}
+            {{#if @member}}
+                <a class="button" href="#/portal/account">{{#has tag="#lang-fr"}}Mon compte{{else}}My account{{/has}}</a>
+            {{else}}
+                <a class="button" href="#/portal/signin">{{#has tag="#lang-fr"}}Se connecter{{else}}Sign in{{/has}}</a>
+            {{/if}}
+        {{/if}}
+    </div>
+{{else has tag='#lang-fr'}}
     {{> "french/content-cta"}}
 {{else}}
     {{> "english/content-cta"}}
-{{/has}}
+{{/unless}}

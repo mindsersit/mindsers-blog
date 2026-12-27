@@ -1,0 +1,16 @@
+<dl class="coffee-details">
+    {{#foreach tags visibility="internal"}}
+        {{#match name "~^" "#place:"}}
+            <div><dt>{{#if ../french}}Adresse{{else}}Location{{/if}}</dt><dd>{{#split name separator=":"}}{{this.[1]}}{{/split}}</dd></div>
+        {{/match}}
+        {{#match name "~^" "#wifi:"}}
+            <div><dt>Wi-Fi</dt><dd>{{#split name separator=":"}}{{this.[1]}}{{/split}}</dd></div>
+        {{/match}}
+        {{#match name "~^" "#power:"}}
+            <div><dt>{{#if ../french}}Prises{{else}}Power outlets{{/if}}</dt><dd>{{#split name separator=":"}}{{this.[1]}}{{/split}}</dd></div>
+        {{/match}}
+        {{#match name "~^" "#noise:"}}
+            <div><dt>{{#if ../french}}Ambiance{{else}}Noise level{{/if}}</dt><dd>{{#split name separator=":"}}{{this.[1]}}{{/split}}</dd></div>
+        {{/match}}
+    {{/foreach}}
+</dl>

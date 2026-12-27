@@ -1,0 +1,9 @@
+{{#contentFor 'styles'}}
+<link rel='stylesheet' type='text/css' href='{{asset 'css/post.css'}}' />
+{{/contentFor}}
+
+{{#contentFor 'title'}}{{meta_title}} - {{@site.title}}{{/contentFor}}
+
+{{#contentFor "scripts"}}
+<script type="module" src="{{asset 'js/post.js'}}"></script>
+{{/contentFor}}

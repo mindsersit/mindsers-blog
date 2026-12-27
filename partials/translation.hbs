@@ -1,0 +1,16 @@
+{{!-- Only link explicitly paired posts. A second result makes a pairing ambiguous. --}}
+{{#foreach tags visibility="internal"}}
+    {{#match slug "~^" "hash-pair-"}}
+        {{#get "posts" filter=(concat "tag:" slug "+tag:hash-" ../other "+tag:-[" ../exclude ",hash-email,hash-partner]+id:-" ../id) limit="2"}}
+            {{#match posts.length 1}}
+                {{#foreach posts}}
+                    {{#if ../../../head}}
+                        <link rel="alternate" hreflang="{{../../../other}}" href="{{url absolute="true"}}">
+                    {{else}}
+                        <a class="translation" href="{{url}}" rel="alternate" hreflang="{{../../../other}}" lang="{{../../../other}}">{{#match ../../../other "en"}}Read in English{{else}}Lire en français{{/match}} {{> "icons/arrow"}}</a>
+                    {{/if}}
+                {{/foreach}}
+            {{/match}}
+        {{/get}}
+    {{/match}}
+{{/foreach}}

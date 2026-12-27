@@ -1,0 +1,3 @@
+{{#get "posts" filter=filter include="tags" limit=count}}
+    {{#foreach posts}}{{> "card" home=true}}{{/foreach}}
+{{/get}}

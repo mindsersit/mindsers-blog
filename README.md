@@ -1,8 +1,56 @@
 # Mindsers Blog
 
-The Ghost 6 theme for [mindsers.blog](https://mindsers.blog/). French and English
+The Ghost 6.81+ theme for [mindsers.blog](https://mindsers.blog/). French and English
 articles, coffee shop reviews and newsletter issues share a layout. Ghost handles
 content access, memberships, payments, search and comments.
+
+## Ghost Admin controls
+
+The theme targets Ghost 6.81 or later for [native sharing](https://docs.ghost.org/themes/share),
+[social accounts](https://docs.ghost.org/themes/helpers/data/social_accounts) and
+[contrast text colors](https://docs.ghost.org/themes/helpers/utility/contrast_text_color).
+Use Ghost’s [theme settings](https://docs.ghost.org/themes/custom-settings) to change
+the design without editing templates.
+
+| Control | Where it appears |
+| --- | --- |
+| [Publication accent](https://docs.ghost.org/themes/helpers/data/site) | Primary actions, newsletter, focus outlines, active links and fallback logo. Link colors adapt to light and dark backgrounds. The illustration retains its original colors. |
+| Heading and body fonts | Headings use the heading font. Prose and controls use the body font. Local fonts fill in when either is unset. |
+| Homepage headline and intro | A blank headline keeps the styled title. A blank intro uses the publication description. |
+| Use publication cover | Replaces the desk illustration when enabled and a cover exists. |
+| [Navigation](https://docs.ghost.org/themes/helpers/data/navigation) | The Articles menu includes primary links. Paid readers see secondary links when configured. The core bilingual routes and service links stay in the theme. |
+| [Tags](https://docs.ghost.org/themes/contexts/tag) | Each tag can have a cover, description and accent. The first public tag supplies the article label. |
+| [Page visibility](https://docs.ghost.org/themes/helpers/data/page) | The editor’s title and feature-image switch applies to pages and the support template. Page and post covers include alt text and captions. |
+| Membership and recommendations | Closed signups switch the home newsletter prompt to RSS. Paid plans and one-time donations follow their separate Ghost settings. Enabled recommendations open in Portal from the footer. |
+| Newsletters | The homepage uses the [Ghost signup form](https://docs.ghost.org/themes/members) for visitors, with available member newsletters and their default selections. Portal handles signup whenever terms, required consent or missing newsletter data prevent inline signup. |
+| Publication language | Shared navigation, footer and cookie controls use `locales/fr.json` or `locales/en.json`. Article and archive copy follows the article tag or route. |
+| Comments | When comments are enabled, readers see nonzero discussion counts on cards they can access. |
+| Social profiles | Publication profiles appear in the footer and individual profiles on author pages. |
+
+## Editorial templates
+
+Select a template in the Ghost editor. Existing posts keep their current layout
+until you select a different one. No route changes are needed.
+
+| Template | How to use it |
+| --- | --- |
+| Tutorial | Write section headings as H2s. The outline opens for one to six sections. Links in paragraphs, quotes and lists become a deduplicated resource list. |
+| Coffee review | Use a custom excerpt for a short verdict and the feature image or Gallery card for photos. Add optional internal tags such as `#place: Lyon`, `#wifi: Rapide`, `#power: Quelques prises` and `#noise: Calme`. Use a single colon per tag. Keep the existing review and language tags for routing. |
+| Essay | Larger type in one column, with fewer interruptions. The contents panel, opening thank-you and newsletter box are omitted. Ghost still controls access. |
+| Series | Give each chapter the same internal tag such as `#series-typescript` with slug `hash-series-typescript`. Use one series tag per chapter. The chapter list displays up to 100 published posts in the same language, oldest first. It appears from the second published chapter onward. |
+| Landing | Select on a page. Use full-width cards and turn off **Show title and feature image** for an edge-to-edge opening. The header keeps the brand and the footer keeps legal links and cookie controls. |
+
+### Translations and related posts
+
+Give the two editions of a story one shared internal tag, for example
+`#pair-recursion` with slug `hash-pair-recursion`. Keep `#lang-fr` on the French
+edition and `#lang-en` on the English edition. A unique published match in the
+other language adds a link under the byline and an alternate link in the page
+head. No matching edition or multiple matches in that language means no link.
+
+The article footer suggests up to three posts in the same language. It starts
+with the first public tag and fills available places with recent posts. Email
+content, newsletter issues, partners and the current post are excluded.
 
 ## Development
 
@@ -38,11 +86,25 @@ The shared layout loads `styles/global.scss` and one stylesheet per template.
 Ghost’s heading and body font settings take precedence over self-hosted Newsreader
 and DM Sans. Font licenses ship in `assets/fonts/`. The article script loads
 Highlight.js locally only for code blocks with a language. Unsupported languages
-keep their original markup.
+keep their original markup. Articles with at least three top-level `h2` elements
+with IDs get a collapsible contents list. The links use the original Ghost IDs.
+Long articles have a reading progress indicator. Each code block includes a
+copy button and a manual selection fallback. Keep the article partial flush
+left in the templates so Handlebars preserves whitespace in code samples.
+
+Cards, article and page covers, tag images and optional publication covers use
+[Ghost image sizes and formats](https://docs.ghost.org/themes/assets) with AVIF,
+WebP and the original format as a fallback.
+
+Archive entries use the first public tag, so language and access tags can come
+first. Keep display names for special slugs in `partials/tag-name.hbs`. The
+archive also works without a cover image.
 
 The homepage features the three most recent French posts followed by up to two
 featured posts. Set both `global_cta_url` and `global_cta_text` for the secondary
-homepage link. Leaving the URL blank links to the author’s introduction.
+homepage link. Enable `show_menu_cta` to also include it in the Articles menu.
+The menu promotion defaults to off. A blank URL points the homepage action
+to the author’s introduction and hides the menu action.
 
 When `cookie_consent` is enabled, mark optional scripts in Ghost code injection
 with `<script type="text/plain" cookie-consent>`. The theme activates these only
@@ -56,7 +118,9 @@ creates a GitHub release using the matching version in `CHANGELOG.md` and
 uploads the tested ZIP to Ghost. A manually published release or manual run of
 **CD Theme** also builds, tests and uploads the theme. The deployment job needs
 `GHOST_ADMIN_API_URL` and `GHOST_ADMIN_API_KEY`. It does not update the site's
-routing configuration.
+routing configuration. After syncing the YAML files, verify that `/bonus/`
+lists bonus articles and that `/fr/pricing/` and `/en/pricing/` redirect to
+`/soutenir/`.
 
 ## What this theme expects from the Ghost admin
 
@@ -66,7 +130,9 @@ The theme reads a few things it cannot create by itself.
     member block links to `/soutenir/`, so without that page they all 404.
 -   **Tiers.** The pricing grid on `/soutenir/` is built entirely from
     `SETTINGS > Tiers`. No name, price or benefit is hardcoded in the theme, so
-    the grid is empty until the tiers exist.
+    the grid is empty until the tiers exist. Readers see their current plan when
+    Ghost provides it. Tier-restricted content lists the plans with access, and
+    the bonus badge reflects each reader’s access.
 -   **Tag names and slugs.** Handlebars checks names while the routes filter
     on slugs. The French tag is `#lang-fr` with slug `hash-fr` and the English
     tag is `#lang-en` with slug `hash-en`. Use one language per article. The

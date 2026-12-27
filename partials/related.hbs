@@ -1,0 +1,19 @@
+<aside class="mds-readmore mds-container">
+    <h2 class="section-title">{{#if french}}À lire aussi{{else}}Further reading{{/if}}</h2>
+    <div class="mds-postfeed">
+        {{#foreach tags visibility="public" limit="1"}}
+            {{#get "posts" filter=(concat ../base "+tag:" slug) include="tags" limit="3"}}
+                {{#foreach posts}}{{> "card" home=true}}{{/foreach}}
+                {{#match posts.length 2}}
+                    {{> "related-recent" filter=(concat ../../base "+tag:-" ../slug) count="1"}}
+                {{else match posts.length 1}}
+                    {{> "related-recent" filter=(concat ../../base "+tag:-" ../slug) count="2"}}
+                {{else match posts.length 0}}
+                    {{> "related-recent" filter=../../base count="3"}}
+                {{/match}}
+            {{/get}}
+        {{else}}
+            {{> "related-recent" filter=base count="3"}}
+        {{/foreach}}
+    </div>
+</aside>

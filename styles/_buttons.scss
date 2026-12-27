@@ -3,7 +3,7 @@
     align-items: center;
     justify-content: center;
     gap: .6em;
-    font: 650 .97rem/1.3 var(--sans);
+    font: 650 .97rem/1.3 var(--body-font);
     text-decoration: none;
     text-align: center;
 }
@@ -13,11 +13,11 @@
     background: var(--button);
     color: var(--on-button);
     border-radius: .55rem;
-    &.primary, &.highlighted { background: var(--action); color: white; }
-    &:hover { background: #1538ac; color: white; }
+    &.primary, &.highlighted, &:hover { background: var(--accent); color: var(--on-accent); }
+    &:hover { box-shadow: inset 0 0 0 2px currentColor; }
 }
 
 .text-link {
-    color: var(--blue);
+    color: var(--accent-ink);
     &:hover { text-decoration: underline; }
 }

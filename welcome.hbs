@@ -58,10 +58,13 @@
 
             </section>
 
-        {{else}}
+        {{else if @site.members_enabled}}
             <h1>Bienvenue !</h1>
             <p>Connecte-toi pour retrouver ton compte.</p>
             <a class="button primary" href="#/portal/signin">Se connecter</a>
+        {{else}}
+            <h1>Bienvenue !</h1>
+            <a class="button primary" href="/fr/posts/">Découvrir les articles</a>
         {{/if}}
     </div>
 </div>

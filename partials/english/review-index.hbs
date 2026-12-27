@@ -1,32 +1,11 @@
-{{#contentFor 'title'}}Coffee shop review for remote coders - {{meta_title}}{{/contentFor}}
-
+{{#contentFor 'title'}}Coffee shop reviews for remote developers - {{meta_title}}{{/contentFor}}
 {{#contentFor 'meta'}}
-    <link rel="alternate" type="application/rss+xml" title="Mindsers Blog - All coffee shop reviews in English" href="{{@site.url}}/en/reviews/rss/">
+    <link rel="alternate" type="application/rss+xml" title="Coffee shop reviews for remote developers" href="{{@site.url}}/en/reviews/rss/">
 {{/contentFor}}
 
-<div class="mds-page" lang='en'>
-    <div class="mds-container">
-        <header class="mds-header">
-            <h1 class="mds-title">
-                Coffee shop reviews
-                <a class="icon" href="{{@site.url}}/en/reviews/rss/" title="Follow my coffee shop reviews with a RSS reader">{{> "icons/rss"}}</a>
-            </h1>
-            <p>
-                As a remote developer, I sometimes work from coffee shops. I love it, but I noticed the quality of the working environment varies a lot from one place to another. So I decided to write reviews of the coffee shops I've worked at.
-            </p>
-            <p>
-                <a class="button" href="/fr/reviews/">Read review in French</a>
-            </p>
-        </header>
-
-        <div class="mds-postfeed">
-        {{#foreach posts}}
-            {{> "card"}}
-        {{else}}
-                <p class="no-post">No reviews here</p>
-        {{/foreach}}
-        </div>
-
-        {{pagination}}
-    </div>
+<h1 class="mds-title">Coffee shop reviews</h1>
+<div class="archive-links">
+    <a class="text-link" href="/fr/reviews/" lang="fr">En français {{> "icons/arrow"}}</a>
+    <a class="text-link" href="/en/reviews/rss/">{{> "icons/rss"}} RSS</a>
 </div>
+<p>Where can you get a good coffee and a few hours of coding done? Here are the places I’ve tried.</p>

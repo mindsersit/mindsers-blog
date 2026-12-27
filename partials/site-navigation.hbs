@@ -1,0 +1,9 @@
+{{#if @member.paid}}
+    {{#if @site.secondary_navigation}}
+        {{navigation type="secondary"}}
+    {{else}}
+        {{navigation}}
+    {{/if}}
+{{else}}
+    {{navigation}}
+{{/if}}

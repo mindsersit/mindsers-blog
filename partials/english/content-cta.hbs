@@ -17,7 +17,18 @@ sign in link is offered to visitors: someone who already supports the blog
 but isn't signed in sees this block.
 --}}
 <div class='upgrade-cta' lang='en'>
-    {{#has tag='#additional-content'}}
+    {{#has visibility='tiers'}}
+        <h2>{{#has tag='#additional-content'}}Restricted bonus{{else has tag='#issue'}}Restricted issue{{else}}Restricted post{{/has}}</h2>
+        {{#if this.tiers}}
+            <p>Available with <strong>{{tiers lastSeparator=" or " suffix=""}}</strong>.</p>
+        {{else}}
+            <p>Check which plan includes this content.</p>
+        {{/if}}
+        <p class='cta-actions'>
+            <a href='/soutenir/' class='button'>See the plans</a>
+            {{#unless @member}}<a href='#/portal/signin' class='plan-link'>I already support, sign me in</a>{{/unless}}
+        </p>
+    {{else has tag='#additional-content'}}
         {{!-- End of post bonus, always paid members only --}}
         {{#if @member.paid}}
             <h2>This bonus isn't part of your plan</h2>
@@ -75,58 +86,32 @@ but isn't signed in sees this block.
                 </p>
             {{/unless}}
         {{else}}
-            {{#has visibility='tiers'}}
-                {{!-- Reserved to one or more specific plans --}}
-                {{#if @member.paid}}
-                    <h2>This content isn't part of your plan</h2>
-                    <p>
-                        Thank you for supporting the blog. This content requires
-                        a different plan than yours.
-                    </p>
-                {{else}}
-                    <h2>
-                        {{#has tag='#issue'}}This issue{{else}}This post{{/has}}
-                        is reserved to a specific plan
-                    </h2>
-                    <p>
-                        Have a look at the plans to see which one unlocks this
-                        content.
-                    </p>
-                {{/if}}
+            {{!-- Paid members only --}}
+            {{#if @member.paid}}
+                <h2>This content isn't part of your plan</h2>
+                <p>
+                    Thank you for supporting the blog. This content requires
+                    a different plan than yours.
+                </p>
                 <p class='cta-actions'>
                     <a href='/soutenir/' class='button'>See the plans</a>
+                </p>
+            {{else}}
+                <h2>
+                    {{#has tag='#issue'}}This issue{{else}}This post{{/has}}
+                    is for the people supporting the blog
+                </h2>
+                <p>
+                    Supporting the blog unlocks this content, every bonus,
+                    and each new post 48 hours early.
+                </p>
+                <p class='cta-actions'>
+                    <a href='/soutenir/' class='button'>Support the blog</a>
                     {{#unless @member}}
                     <a href='#/portal/signin' class='plan-link'>I already support, sign me in</a>
                     {{/unless}}
                 </p>
-            {{else}}
-                {{!-- Paid members only --}}
-                {{#if @member.paid}}
-                    <h2>This content isn't part of your plan</h2>
-                    <p>
-                        Thank you for supporting the blog. This content requires
-                        a different plan than yours.
-                    </p>
-                    <p class='cta-actions'>
-                        <a href='/soutenir/' class='button'>See the plans</a>
-                    </p>
-                {{else}}
-                    <h2>
-                        {{#has tag='#issue'}}This issue{{else}}This post{{/has}}
-                        is for the people supporting the blog
-                    </h2>
-                    <p>
-                        Supporting the blog unlocks this content, every bonus,
-                        and each new post 48 hours early.
-                    </p>
-                    <p class='cta-actions'>
-                        <a href='/soutenir/' class='button'>Support the blog</a>
-                        {{#unless @member}}
-                        <a href='#/portal/signin' class='plan-link'>I already support, sign me in</a>
-                        {{/unless}}
-                    </p>
-                {{/if}}
-            {{/has}}
+            {{/if}}
         {{/has}}
     {{/has}}
 </div>

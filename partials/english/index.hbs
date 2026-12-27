@@ -1,43 +1,11 @@
-{{#contentFor 'title'}}Last posts for coders - {{meta_title}}{{/contentFor}}
-
+{{#contentFor 'title'}}Articles for developers - {{meta_title}}{{/contentFor}}
 {{#contentFor 'meta'}}
-    <link rel="alternate" type="application/rss+xml" title="Mindsers Blog - All English posts" href="{{@site.url}}/en/posts/rss/">
+    <link rel="alternate" type="application/rss+xml" title="Articles for developers" href="{{@site.url}}/en/posts/rss/">
 {{/contentFor}}
 
-<div class="mds-page" lang='en'>
-    <div class="mds-container">
-        <header class="mds-header">
-            <h1 class="mds-title">
-                Posts for coders
-                <a class="icon" href="{{@site.url}}/en/posts/rss/" title="Follow my English posts with a RSS reader">{{> "icons/rss"}}</a>
-            </h1>
-            <p>
-                I've published a lot of posts over the years to share what I know and what I've learned with other coders. This page lists all the English ones.
-            </p>
-            <p>
-                This blog exists thanks to
-                {{#unless @member.paid}}
-                the people who <a href="/soutenir/">support the blog</a>.
-                {{else}}
-                you, who support the blog.
-                {{/unless}}
-            </p>
-            <p>
-                {{#unless @member.paid}}
-                    <a class="button highlighted" href="{{@custom.courses_url}}">Browse my courses!</a>
-                {{/unless}}
-                <a class="button" href="/fr/posts/">See French posts</a>
-            </p>
-        </header>
-
-        <div class="mds-postfeed">
-        {{#foreach posts}}
-            {{> "card"}}
-        {{else}}
-                <p class="no-post">No posts here</p>
-        {{/foreach}}
-        </div>
-
-        {{pagination}}
-    </div>
+<h1 class="mds-title">All articles</h1>
+<div class="archive-links">
+    <a class="text-link" href="/fr/posts/" lang="fr">En français {{> "icons/arrow"}}</a>
+    <a class="text-link" href="/en/posts/rss/">{{> "icons/rss"}} RSS</a>
 </div>
+<p>I write about <a href="/topic/coding/">code</a>, <a href="/topic/business/">running a business</a>, <a href="/topic/finance/">personal finance</a> and <a href="/topic/coffee/">coffee</a>.</p>

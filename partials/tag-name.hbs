@@ -1,0 +1,11 @@
+{{#match slug "javascript"~}}
+    JavaScript
+{{~else match slug "coding"~}}
+    Code &amp; tech
+{{~else match slug "best-practices"~}}
+    {{#if french}}Bonnes pratiques{{else}}Best practices{{/if}}
+{{~else match slug "coffee"~}}
+    {{#if french}}Café{{else}}Coffee{{/if}}
+{{~else~}}
+    {{name}}
+{{~/match}}

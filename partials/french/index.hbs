@@ -1,44 +1,11 @@
-{{#contentFor 'title'}}Les derniers articles pour développeurs - {{meta_title}}{{/contentFor}}
-
+{{#contentFor 'title'}}Articles pour développeurs - {{meta_title}}{{/contentFor}}
 {{#contentFor 'meta'}}
-    <link rel="alternate" type="application/rss+xml" title="Mindsers Blog - All French posts" href="{{@site.url}}/fr/posts/rss/">
+    <link rel="alternate" type="application/rss+xml" title="Articles pour développeurs" href="{{@site.url}}/fr/posts/rss/">
 {{/contentFor}}
 
-<div class="mds-page" lang='fr'>
-    <div class="mds-container">
-        <header class="mds-header">
-            <h1 class="mds-title">
-                Articles pour développeurs
-                <a class="icon" href="{{@site.url}}/fr/posts/rss/" title="Suis mes articles en français avec un lecteur RSS">{{> "icons/rss"}}</a>
-            </h1>
-            <p>
-                Au fil des années, j'ai publié énormément d'articles pour partager mes connaissances et mon expérience avec les autres développeurs.
-                Cette page répertorie tous les articles écrits en français.
-            </p>
-            <p>
-                Le blog existe grâce à
-                {{#unless @member.paid}}
-                celles et ceux qui <a href="/soutenir/">soutiennent le blog</a>.
-                {{else}}
-                toi, qui soutiens le blog.
-                {{/unless}}
-            </p>
-            <p>
-                {{#unless @member.paid}}
-                    <a class="button highlighted" href="{{@custom.courses_url}}">Découvre mes formations !</a>
-                {{/unless}}
-                <a class="button" href="/en/posts/">Voir les articles en anglais</a>
-            </p>
-        </header>
-
-        <div class="mds-postfeed">
-        {{#foreach posts}}
-            {{> "card"}}
-        {{else}}
-            <p class="no-post">Aucun article disponible</p>
-        {{/foreach}}
-        </div>
-
-        {{pagination}}
-    </div>
+<h1 class="mds-title">Tous les articles</h1>
+<div class="archive-links">
+    <a class="text-link" href="/en/posts/" lang="en">In English {{> "icons/arrow"}}</a>
+    <a class="text-link" href="/fr/posts/rss/">{{> "icons/rss"}} RSS</a>
 </div>
+<p>J’écris sur le <a href="/topic/coding/">code</a>, la <a href="/topic/business/">vie d’entrepreneur</a>, les <a href="/topic/finance/">finances perso</a> et le <a href="/topic/coffee/">café</a>.</p>

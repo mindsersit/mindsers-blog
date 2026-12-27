@@ -1,43 +1,42 @@
 {{!< default}}
 
-{{#contentFor 'htmlLang'}}{{#is "enposts, enreviews"}}en{{else}}fr{{/is}}{{/contentFor}}
+{{#contentFor 'htmlLang'}}{{#is "enposts, enreviews, enissues"}}en{{else}}fr{{/is}}{{/contentFor}}
 
 {{#contentFor 'styles'}}
     <link rel="stylesheet" type="text/css"  href="{{asset "css/pagination.css"}}" />
 {{/contentFor}}
 
-{{#is "enposts"}}
-    {{> "english/index"}}
-{{else is "frposts"}}
-    {{> "french/index"}}
-{{else is "enreviews"}}
-    {{> "english/review-index"}}
-{{else is "frreviews"}}
-    {{> "french/review-index"}}
-{{else}}
-    {{#contentFor 'meta'}}
-        {{#is "enissues"}}
-            <link rel="alternate" type="application/rss+xml" title="Mindsers Blog Newsletter - All English issues" href="{{@site.url}}/en/issues/rss/">
-        {{else is "frissues"}}
-            <link rel="alternate" type="application/rss+xml" title="Mindsers Blog Newsletter - All French issues" href="{{@site.url}}/fr/issues/rss/">
-        {{/is}}
-    {{/contentFor}}
-
-    <div class="mds-page">
-        <div class="mds-container">
-            <header class="mds-header">
-            {{#is "enissues"}}
-                {{#contentFor 'title'}}Numéro en anglais de la newsletter du Mindsers Blog - {{meta_title}}{{/contentFor}}
-                <h1 class="mds-title">Tous les numéros du Mindsers Blog Insider (anglais)</h1>
-                <p>
-                    <a class="button" href="/fr/issues/">Voir les numéros en français</a>
-                </p>
+<div class="mds-page">
+    <div class="mds-container">
+        <header class="mds-header">
+            {{#is "enposts"}}
+                {{> "english/index"}}
+            {{else is "frposts"}}
+                {{> "french/index"}}
+            {{else is "enreviews"}}
+                {{> "english/review-index"}}
+            {{else is "frreviews"}}
+                {{> "french/review-index"}}
+            {{else is "enissues"}}
+                {{#contentFor 'title'}}Mindsers Blog Insider - {{meta_title}}{{/contentFor}}
+                {{#contentFor 'meta'}}
+                    <link rel="alternate" type="application/rss+xml" title="Mindsers Blog Insider" href="{{@site.url}}/en/issues/rss/">
+                {{/contentFor}}
+                <h1 class="mds-title">Mindsers Blog Insider</h1>
+                <div class="archive-links">
+                    <a class="text-link" href="/fr/issues/" lang="fr">En français {{> "icons/arrow"}}</a>
+                    <a class="text-link" href="/en/issues/rss/">{{> "icons/rss"}} RSS</a>
+                </div>
             {{else is "frissues"}}
-                {{#contentFor 'title'}}Numéro en français de la newsletter du Mindsers Blog - {{meta_title}}{{/contentFor}}
-                <h1 class="mds-title">Tous les numéros du Mindsers Blog Insider (français)</h1>
-                <p>
-                    <a class="button" href="/en/issues/">Voir les numéros en anglais</a>
-                </p>
+                {{#contentFor 'title'}}Mindsers Blog Insider - {{meta_title}}{{/contentFor}}
+                {{#contentFor 'meta'}}
+                    <link rel="alternate" type="application/rss+xml" title="Mindsers Blog Insider" href="{{@site.url}}/fr/issues/rss/">
+                {{/contentFor}}
+                <h1 class="mds-title">Mindsers Blog Insider</h1>
+                <div class="archive-links">
+                    <a class="text-link" href="/en/issues/" lang="en">In English {{> "icons/arrow"}}</a>
+                    <a class="text-link" href="/fr/issues/rss/">{{> "icons/rss"}} RSS</a>
+                </div>
             {{else is "bonus"}}
                 {{#contentFor 'title'}}Les articles avec un bonus - {{meta_title}}{{/contentFor}}
                 <h1 class="mds-title">Les articles avec un bonus</h1>
@@ -56,17 +55,16 @@
                 {{#contentFor 'title'}}Articles - {{meta_title}}{{/contentFor}}
                 <h1 class="mds-title">Articles</h1>
             {{/is}}
-            </header>
+        </header>
 
-            <div class="mds-postfeed">
+        <div class="mds-postfeed">
             {{#foreach posts}}
                 {{> "card"}}
             {{else}}
-                    <p class="no-post">Aucun article ici</p>
+                <p class="no-post">{{#is "enposts, enreviews, enissues"}}No articles yet.{{else}}Aucun article pour le moment.{{/is}}</p>
             {{/foreach}}
-            </div>
-
-            {{pagination}}
         </div>
+
+        {{pagination}}
     </div>
-{{/is}}
+</div>

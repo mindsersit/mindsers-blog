@@ -18,7 +18,18 @@ mur une fois inscrit. Le lien de connexion est offert aux visiteurs :
 quelqu'un qui soutient déjà le blog sans être connecté voit ce bloc.
 --}}
 <div class='upgrade-cta' lang='fr'>
-    {{#has tag='#additional-content'}}
+    {{#has visibility='tiers'}}
+        <h2>{{#has tag='#additional-content'}}Bonus réservé{{else has tag='#issue'}}Numéro réservé{{else}}Article réservé{{/has}}</h2>
+        {{#if this.tiers}}
+            <p>Pour y accéder, il te faut la formule <strong>{{tiers lastSeparator=" ou " suffix=""}}</strong>.</p>
+        {{else}}
+            <p>Consulte les formules pour savoir laquelle donne accès à ce contenu.</p>
+        {{/if}}
+        <p class='cta-actions'>
+            <a href='/soutenir/' class='button'>Voir les formules</a>
+            {{#unless @member}}<a href='#/portal/signin' class='plan-link'>Je soutiens déjà, je me connecte</a>{{/unless}}
+        </p>
+    {{else has tag='#additional-content'}}
         {{!-- Bonus de fin d'article, toujours réservé aux soutiens payants --}}
         {{#if @member.paid}}
             <h2>Ce bonus n'est pas inclus dans ta formule</h2>
@@ -77,58 +88,32 @@ quelqu'un qui soutient déjà le blog sans être connecté voit ce bloc.
                 </p>
             {{/unless}}
         {{else}}
-            {{#has visibility='tiers'}}
-                {{!-- Réservé à une ou plusieurs formules précises --}}
-                {{#if @member.paid}}
-                    <h2>Ce contenu n'est pas inclus dans ta formule</h2>
-                    <p>
-                        Merci de soutenir le blog. Ce contenu demande une autre
-                        formule que la tienne.
-                    </p>
-                {{else}}
-                    <h2>
-                        {{#has tag='#issue'}}Ce numéro{{else}}Cet article{{/has}}
-                        est réservé à une formule précise
-                    </h2>
-                    <p>
-                        Regarde les formules pour savoir laquelle donne accès à
-                        ce contenu.
-                    </p>
-                {{/if}}
+            {{!-- Réservé aux membres payants --}}
+            {{#if @member.paid}}
+                <h2>Ce contenu n'est pas inclus dans ta formule</h2>
+                <p>
+                    Merci de soutenir le blog. Ce contenu demande une autre
+                    formule que la tienne.
+                </p>
                 <p class='cta-actions'>
                     <a href='/soutenir/' class='button'>Voir les formules</a>
+                </p>
+            {{else}}
+                <h2>
+                    {{#has tag='#issue'}}Ce numéro{{else}}Cet article{{/has}}
+                    est réservé à celles et ceux qui soutiennent le blog
+                </h2>
+                <p>
+                    En soutenant le blog, tu débloques ce contenu, tous les
+                    bonus, et la lecture 48 h en avance.
+                </p>
+                <p class='cta-actions'>
+                    <a href='/soutenir/' class='button'>Soutenir le blog</a>
                     {{#unless @member}}
                     <a href='#/portal/signin' class='plan-link'>Je soutiens déjà, je me connecte</a>
                     {{/unless}}
                 </p>
-            {{else}}
-                {{!-- Réservé aux membres payants --}}
-                {{#if @member.paid}}
-                    <h2>Ce contenu n'est pas inclus dans ta formule</h2>
-                    <p>
-                        Merci de soutenir le blog. Ce contenu demande une autre
-                        formule que la tienne.
-                    </p>
-                    <p class='cta-actions'>
-                        <a href='/soutenir/' class='button'>Voir les formules</a>
-                    </p>
-                {{else}}
-                    <h2>
-                        {{#has tag='#issue'}}Ce numéro{{else}}Cet article{{/has}}
-                        est réservé à celles et ceux qui soutiennent le blog
-                    </h2>
-                    <p>
-                        En soutenant le blog, tu débloques ce contenu, tous les
-                        bonus, et la lecture 48 h en avance.
-                    </p>
-                    <p class='cta-actions'>
-                        <a href='/soutenir/' class='button'>Soutenir le blog</a>
-                        {{#unless @member}}
-                        <a href='#/portal/signin' class='plan-link'>Je soutiens déjà, je me connecte</a>
-                        {{/unless}}
-                    </p>
-                {{/if}}
-            {{/has}}
+            {{/if}}
         {{/has}}
     {{/has}}
 </div>

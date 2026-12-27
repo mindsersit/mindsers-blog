@@ -21,7 +21,7 @@
     },
     "private": true,
     "engines": {
-        "ghost": ">=6.0.0"
+        "ghost": ">=6.81.0"
     },
     "config": {
         "posts_per_page": 10,
@@ -58,6 +58,23 @@
                 "type": "text",
                 "default": "https://cal.com/nathanael-cherrier/coaching"
             },
+            "homepage_headline": {
+                "type": "text",
+                "group": "homepage",
+                "description": "Laisser vide pour conserver le titre illustré du blog."
+            },
+            "homepage_intro": {
+                "type": "text",
+                "group": "homepage",
+                "default": "Je suis Nathanaël, développeur, CTO et fondateur. J’écris sur mes projets, la vie d’entrepreneur, les finances perso et mes cafés préférés.",
+                "description": "Laisser vide pour utiliser la description de la publication."
+            },
+            "use_publication_cover": {
+                "type": "boolean",
+                "group": "homepage",
+                "default": false,
+                "description": "Utiliser la couverture de la publication à la place de l’illustration."
+            },
             "global_cta_url": {
                 "type": "text",
                 "group": "homepage"
@@ -66,6 +83,11 @@
                 "type": "text",
                 "default": "Découvre mes formations",
                 "group": "homepage"
+            },
+            "show_menu_cta": {
+                "type": "boolean",
+                "default": false,
+                "description": "Ajouter le lien promotionnel de l’accueil au menu Articles."
             },
             "cookie_consent": {
                 "type": "boolean",

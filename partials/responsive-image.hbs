@@ -1,0 +1,12 @@
+<picture class="responsive-image">
+    {{!-- Keep animations and vector images in their original format. --}}
+    {{#match image "~" ".gif"}}
+    {{else match image "~" ".svg"}}
+    {{else}}
+        <source type="image/avif" srcset="{{> "image-set" format="avif"}}" sizes="{{sizes}}">
+        <source type="image/webp" srcset="{{> "image-set" format="webp"}}" sizes="{{sizes}}">
+    {{/match}}
+    <img class="{{imageClass}}" src="{{img_url image size='m'}}" alt="{{alt}}"
+        srcset="{{> "image-set"}}" sizes="{{sizes}}"
+        {{#if card}}width="600" height="480" loading="lazy"{{else}}fetchpriority="high"{{/if}}>
+</picture>

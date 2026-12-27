@@ -10,10 +10,13 @@
     <link rel="stylesheet" href="{{asset 'css/global.css'}}">
     {{{block 'styles'}}}
     {{ghost_head}}
+    {{#if @site.accent_color}}
+        <style>:root { --ghost-contrast: {{contrast_text_color @site.accent_color}}; }</style>
+    {{/if}}
 </head>
 <body class="{{body_class}}">
-    <a class="skip" href="#main">Aller au contenu</a>
-    <header class="mds-head">
+    <a class="skip" href="#main">{{t "Skip to content"}}</a>
+    <header class="mds-head" lang="{{@site.locale}}">
         <div class="mds-container head-inner">
             <a class="brand" href="{{@site.url}}">
                 {{#if @site.logo}}
@@ -22,43 +25,52 @@
                     {{> "icons/brand"}}{{@site.title}}
                 {{/if}}
             </a>
-            <nav id="menu" aria-label="Navigation principale">
+            <nav id="menu" aria-label="{{t 'Main navigation'}}">
                 <details class="topics">
-                    <summary>Articles <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></summary>
+                    <summary>{{t "Articles"}} <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></summary>
                     <div class="topic-links">
-                        <a href="/fr/posts/">Tous les articles</a>
-                        <a href="/en/posts/" lang="en">Articles in English</a>
-                        <a href="/topic/coding/">Code &amp; tech</a>
-                        <a href="/topic/business/">Business &amp; carrière</a>
-                        <a href="/topic/coffee/">Café</a>
-                        <a href="/topic/finance/">Finance</a>
-                        <a href="/fr/reviews/">Tests de coffee shops</a>
-                        <a href="/bonus/">Articles avec bonus</a>
+                        <a href="/fr/posts/" class="{{link_class for='/fr/posts/'}}">{{t "All articles"}}</a>
+                        <a href="/topic/coding/" class="{{link_class for='/topic/coding/'}}">{{t "Code & tech"}}</a>
+                        <a href="/topic/business/" class="{{link_class for='/topic/business/'}}">{{t "Business & career"}}</a>
+                        <a href="/topic/coffee/" class="{{link_class for='/topic/coffee/'}}">{{t "Coffee"}}</a>
+                        <a href="/topic/finance/" class="{{link_class for='/topic/finance/'}}">{{t "Finance"}}</a>
+                        <div class="topic-resources">
+                            {{> "site-navigation"}}
+                            <a href="/fr/reviews/" class="{{link_class for='/fr/reviews/'}}">{{t "Coffee shop reviews"}}</a>
+                        </div>
+                        {{#if @custom.show_menu_cta}}
+                            {{#if @custom.global_cta_url}}
+                                <a class="menu-cta" href="{{@custom.global_cta_url}}">{{#if @custom.global_cta_text}}{{@custom.global_cta_text}}{{else}}{{t "Learn more"}}{{/if}} {{> "icons/arrow"}}</a>
+                            {{/if}}
+                        {{/if}}
                     </div>
                 </details>
-                <a href="{{@custom.courses_url}}">Formations</a>
-                <a href="{{@custom.services_url}}">Services</a>
-                <a href="/about/">À propos</a>
-                <a href="/soutenir/">Soutenir</a>
+                <a href="{{@custom.courses_url}}">{{t "Courses"}}</a>
+                <a href="{{@custom.services_url}}">{{t "Services"}}</a>
+                <a href="/about/" class="{{link_class for='/about/'}}">{{t "About"}}</a>
+                <a href="/soutenir/" class="{{link_class for='/soutenir/'}}">{{t "Support"}}</a>
                 <div class="mobile-links">
-                    {{#if @member.paid}}{{navigation type="secondary"}}{{else}}{{navigation}}{{/if}}
-                    <a href="{{@custom.booking_url}}">Mentorat</a>
-                    {{#unless @member}}<a href="#/portal/signin">Se connecter</a>{{/unless}}
+                    <a href="{{@custom.booking_url}}">{{t "Mentoring"}}</a>
+                    {{#if @site.allow_self_signup}}
+                        {{#unless @member}}<a href="#/portal/signin">{{t "Sign in"}}</a>{{/unless}}
+                    {{/if}}
                 </div>
             </nav>
             <div class="head-actions">
-                <button class="search-button" type="button" data-ghost-search aria-label="Rechercher">
+                <button class="search-button" type="button" data-ghost-search aria-label="{{t 'Search'}}">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
                 </button>
                 {{#if @member}}
-                    <a class="button" href="#/portal/account">Mon compte</a>
-                {{else}}
+                    <a class="button" href="#/portal/account">{{t "My account"}}</a>
+                {{else if @site.allow_self_signup}}
                     <a class="button" href="#/portal/signup">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4.5" width="20" height="15" rx="2"/><path d="m3 6 9 7 9-7"/></svg>
-                        Newsletter
+                        {{t "Newsletter"}}
                     </a>
+                {{else if @site.members_enabled}}
+                    <a class="button" href="#/portal/signin">{{t "Sign in"}}</a>
                 {{/if}}
-                <button type="button" class="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="menu" hidden>
+                <button type="button" class="menu-toggle" aria-label="{{t 'Menu'}}" aria-expanded="false" aria-controls="menu" hidden>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path class="menu-bars" d="M2 5h20M2 12h20M2 19h20"/><path class="menu-close" d="M4 4 20 20M4 20 20 4"/></svg>
                 </button>
             </div>
@@ -69,10 +81,10 @@
     </main>
     {{> "footer"}}
     {{#if @custom.cookie_consent}}
-        <aside class="cookie-consent" aria-label="Préférences de cookies" hidden>
-            <p>Les cookies facultatifs m’aident à comprendre comment tu utilises le blog. Tu peux modifier ton choix en bas de page.</p>
-            <button type="button" class="button deny-all">Refuser</button>
-            <button type="button" class="button allow-all">Accepter</button>
+        <aside class="cookie-consent" aria-label="{{t 'Cookie preferences'}}" hidden>
+            <p>{{t "Optional cookies help me understand how you use the blog. You can change your choice in the footer."}}</p>
+            <button type="button" class="button deny-all">{{t "Decline"}}</button>
+            <button type="button" class="button allow-all">{{t "Accept"}}</button>
         </aside>
     {{/if}}
     <script type="module" src="{{asset 'js/menu.js'}}"></script>

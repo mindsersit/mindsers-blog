@@ -1,0 +1,8 @@
+{{#if feature_image}}
+    <figure class="mds-cover">
+        {{> "responsive-image" image=feature_image imageClass="mds-feature-image" alt=feature_image_alt}}
+        {{#if feature_image_caption}}
+            <figcaption>{{{feature_image_caption}}}</figcaption>
+        {{/if}}
+    </figure>
+{{/if}}

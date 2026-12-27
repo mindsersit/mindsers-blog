@@ -7,3 +7,21 @@
         p { color: var(--muted); font-size: 1.2rem; }
     }
 }
+.mds-page .mds-cover { margin-top: 2rem; }
+.mds-page:has(> .mds-content:first-child > .kg-width-full:first-child) {
+    margin-top: 0;
+    .mds-content > .kg-width-full:first-child { margin-top: 0; }
+}
+.mds-page:has(> .mds-content > .kg-width-full:last-child:not(.kg-card-hascaption)) {
+    margin-bottom: 0;
+    .mds-content > .kg-width-full:last-child { margin-bottom: 0; }
+}
+
+// Keep the brand, legal links and cookie controls on focused landing pages.
+body:has(.mds-landing) {
+    #menu, .mds-head .head-actions, .mds-foot-menu > div:not(:last-child), .mds-partners { display: none; }
+    .mds-foot-menu { display: block; }
+    .mds-foot-menu > div { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem 1.5rem; }
+    .mds-foot-menu h2 { display: none; }
+    main { min-height: 0; }
+}

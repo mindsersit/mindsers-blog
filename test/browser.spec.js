@@ -90,13 +90,277 @@ test('a language without a grammar does not interrupt later code blocks', async 
   await expect(page.locator('.language-ts .hljs-keyword')).toHaveText('const')
 })
 
+test('a long article links to the original Ghost headings, including encoded IDs', async ({ page }) => {
+  const html = '<h2 id="d%C3%A9but">Début</h2><p>Texte</p>' +
+    '<h2 id="exemple">Un <em>exemple</em></h2><h2 id="fin">Fin</h2>' +
+    '<aside><h2 id="other">Aside</h2></aside>'
+  await open(page, 'post', { post: { ...sample, html } })
+  await page.locator('.contents summary').click()
+  const links = page.locator('.contents a')
+  await expect(links).toHaveText(['Début', 'Un exemple', 'Fin'])
+  await links.first().click()
+  await expect(page.locator('h2:target')).toHaveText('Début')
+})
+
+test('short articles skip the contents list', async ({ page }) => {
+  await open(page, 'post', { post: { ...sample, html: '<h2 id="one">Only heading</h2>' } })
+  await expect(page.locator('.contents')).toBeHidden()
+})
+
+test('navigation fits above the mobile breakpoint and the home links fit a phone', async ({ page }) => {
+  await open(page, 'home', { custom: { global_cta_text: 'Découvre mes formations !', global_cta_url: '/cours/' } })
+  await page.setViewportSize({ width: 961, height: 840 })
+  for (const selector of ['.brand', '#menu a[href="/about/"]']) {
+    const box = await page.locator(selector).boundingBox()
+    expect(box.height).toBeLessThan(40)
+  }
+  await page.setViewportSize({ width: 390, height: 844 })
+  const actions = page.locator('.hero-actions a')
+  const primary = await actions.first().boundingBox()
+  const secondary = await actions.last().boundingBox()
+  expect(secondary.y).toBeLessThan(primary.y + primary.height)
+})
+
+test('the support shortcut reaches aligned plans with different amounts of copy', async ({ page }) => {
+  const tiers = [
+    { id: 'free', name: 'Free', description: 'Un compte', benefits: ['Newsletter'] },
+    { id: 'personal', name: 'Un café', monthly_price: 5, yearly_price: 50, benefits: ['Bonus', 'Newsletter'] },
+    { id: 'pro', name: 'Partenaire', monthly_price: 49, yearly_price: 490,
+      description: 'Une offre pour les entreprises qui souhaitent soutenir le blog',
+      benefits: ['Newsletter', 'Bonus', 'Un lien vers ton site', 'Une mention sur le blog'] },
+  ]
+  await open(page, 'page-soutenir', { tiers, post: { ...sample, html: '<p>FAQ</p>'.repeat(30) } })
+  await page.getByRole('link', { name: 'Voir les formules' }).click()
+  await expect(page.locator('#formules')).toBeInViewport()
+  for (const selector of ['.plan-body', '.plan-price a:visible']) {
+    const tops = await page.locator(selector).evaluateAll(items => items.map(e => e.offsetTop))
+    expect(tops).toHaveLength(3)
+    expect(new Set(tops).size).toBe(1)
+  }
+})
+
 for (const name of ['home', 'index', 'post', 'page-soutenir']) {
   test(name + ' fits narrow and wide screens', async ({ page }) => {
     const post = { ...sample, title: 'Écrire son propre injecteur de dépendances en TypeScript' }
-    await open(page, name, { post, posts: [post, post, post], context: 'frposts' })
+    const illustrated = { ...post, feature_image: '/assets/images/desk.webp' }
+    await open(page, name, { post: illustrated, posts: [illustrated, post, illustrated], context: 'frposts' })
     for (const width of [320, 390, 768, 961, 1440]) {
       await page.setViewportSize({ width, height: 840 })
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
     }
   })
 }
+
+test('Ghost accent controls both the actions and readable links in light and dark themes', async ({ page }) => {
+  await open(page, 'home', { site: { accent_color: '#2779B0' } })
+  await expect(page.locator('.hero .primary')).toHaveCSS('background-color', 'rgb(39, 121, 176)')
+  await expect(page.locator('.newsletter')).toHaveCSS('background-color', 'rgb(39, 121, 176)')
+  for (const colorScheme of ['light', 'dark']) {
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
+    const contrasts = await page.evaluate(() => {
+      // Canvas resolves computed color-mix and relative OKLCH colors to sRGB.
+      const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
+      const luminance = value => {
+        ctx.fillStyle = value
+        ctx.fillRect(0, 0, 1, 1)
+        const [r, g, b] = Array.from(ctx.getImageData(0, 0, 1, 1).data, n => n / 255)
+          .map(c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
+      }
+      const ratio = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
+      const action = getComputedStyle(document.querySelector('.hero .primary'))
+      const link = getComputedStyle(document.querySelector('.section-head .text-link'))
+      const paper = luminance(getComputedStyle(document.body).backgroundColor)
+      return ['#2779B0', '#0b1528', '#ffee00', '#fdfdfd', '#a10445', '#00ff00'].map(color => {
+        document.documentElement.style.setProperty('--ghost-accent-color', color)
+        return { color, link: ratio(paper, luminance(link.color)),
+          button: ratio(luminance(action.color), luminance(action.backgroundColor)) }
+      })
+    })
+    for (const { color, link, button } of contrasts) {
+      expect(link, colorScheme + ' link ' + color).toBeGreaterThanOrEqual(4.5)
+      expect(button, colorScheme + ' button ' + color).toBeGreaterThanOrEqual(4.5)
+    }
+  }
+})
+
+test('custom Ghost fonts distinguish heading and body styles', async ({ page }) => {
+  await open(page, 'post', { post: { ...sample, html: '<h2>Section</h2><p>Body</p>' } })
+  await page.addStyleTag({ content: ':root { --gh-font-heading: Georgia; --gh-font-body: Verdana }' })
+  for (const selector of ['.mds-article h1', '.mds-content > h2']) {
+    await expect(page.locator(selector)).toHaveCSS('font-family', /^Georgia/)
+  }
+  await expect(page.locator('.mds-content > p').first()).toHaveCSS('font-family', /^Verdana/)
+})
+
+test('a title-free page can start and end with adjoining full-width cards', async ({ page }) => {
+  const block = '<figure class="kg-card kg-width-full"><div style="height:300px"></div></figure>'
+  await open(page, 'page', { page: { show_title_and_feature_image: false }, post: { ...sample, html: block + block } })
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 600 })
+    const header = await page.locator('.mds-head').boundingBox()
+    const first = await page.locator('figure').first().boundingBox()
+    const second = await page.locator('figure').last().boundingBox()
+    const footer = await page.locator('.mds-foot').boundingBox()
+    expect(first.width).toBe(width)
+    expect(first.y).toBeCloseTo(header.height)
+    expect(second.y).toBeCloseTo(first.y + first.height)
+    expect(footer.y).toBeCloseTo(second.y + second.height)
+  }
+})
+
+test('the active archive and Ghost menu links are visible on desktop and phones', async ({ page }) => {
+  await open(page, 'index', { currentPath: '/fr/posts/page/2/', context: 'frposts',
+    site: { navigation: [{ url: '/readings/', label: 'My Favourite Books' }, { url: '/uses/', label: 'My Setup' }] } })
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 844 })
+    if (width === 390) await page.locator('.menu-toggle').click()
+    await page.locator('.topics summary').click()
+    await expect(page.locator('.topic-links .nav-current')).toHaveText('Tous les articles')
+    await expect(page.locator('.topic-links a')).toHaveText([
+      'Tous les articles', 'Code & tech', 'Business & carrière', 'Café', 'Finance',
+      'My Favourite Books', 'My Setup', 'Tests de coffee shops',
+    ])
+    await expect(page.locator('.topic-resources a[href="/fr/reviews/"]')).toBeVisible()
+    await expect(page.locator('.mds-foot a[href="/en/posts/"]')).toBeVisible()
+    await expect(page.locator('.mds-foot a[href="/bonus/"]')).toBeVisible()
+    await page.keyboard.press('Escape')
+  }
+})
+
+test('long custom settings and tag-specific colors work on small screens', async ({ page }) => {
+  const post = { ...sample, tags: ['#lang-fr', { name: 'Development', slug: 'development', accent_color: '#A10445' }] }
+  await page.setViewportSize({ width: 320, height: 740 })
+  await open(page, 'home', {
+    site: { accent_color: '#2779B0', cover_image: '/assets/images/desk.webp' },
+    custom: { homepage_headline: 'À propos du développement, du café et des finances',
+      homepage_intro: 'Des conseils pour les développeurs et les développeuses', use_publication_cover: true },
+    posts: [post],
+  })
+  await expect(page.locator('.publication-cover')).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+  const category = page.locator('.category').first()
+  await expect(category).toHaveText('Development')
+  expect(await category.evaluate(el => getComputedStyle(el).getPropertyValue('--accent').trim())).toBe('#A10445')
+})
+
+test('tutorials offer a short outline, safe deduplicated resources and keyboard code copying', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: async text => { window.copied = text } } })
+  })
+  const html = '<h2 id="start">Début</h2><p><a href="#start">Début</a><a href="mailto:test@example.org">Mail</a>' +
+    '<a href="https://example.org/doc">Doc <em>JS</em></a><a href="https://example.org/doc">Encore</a></p>' +
+    '<figure class="kg-card kg-code-card"><pre><code class="language-js">const a = 1 &lt; 2\n</code></pre></figure>'
+  await open(page, 'custom-tutorial', { post: { ...sample, html } })
+  await expect(page.locator('.contents a')).toBeVisible()
+  await expect(page.locator('.tutorial-resources a')).toHaveText(['Doc JS'])
+  await expect(page.locator('.tutorial-resources a')).toHaveAttribute('href', 'https://example.org/doc')
+  const copy = page.getByRole('button', { name: 'Copier le code' })
+  await copy.focus()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('.code-sample button')).toHaveText('Copié !')
+  expect(await page.evaluate(() => window.copied)).toBe('const a = 1 < 2\n')
+})
+
+test('when clipboard access fails the reader can copy the selected source manually', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }))
+  const post = { ...sample, tags: ['#lang-en'], html: '<pre><code>one &amp; two</code></pre>' }
+  await open(page, 'post', { post })
+  await page.getByRole('button', { name: 'Copy code' }).click()
+  await expect(page.locator('.code-sample button')).toHaveText('Code selected, copy manually')
+  expect(await page.evaluate(() => window.getSelection().toString())).toBe('one & two')
+})
+
+test('reading progress tracks long essays and disappears after the prose', async ({ page }) => {
+  const post = { ...sample, html: '<h2 id="article">Le début</h2>' + '<p>La suite</p>'.repeat(65) }
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await open(page, 'custom-essay', { post })
+  await expect(page.locator('.contents, .member-cta, .thanks-cta')).toHaveCount(0)
+  const bar = page.locator('.reading-progress')
+  await expect(bar).toBeHidden()
+  await page.locator('.mds-content').evaluate(el => el.scrollIntoView({ block: 'center' }))
+  await expect(bar).toBeVisible()
+  const box = await bar.boundingBox()
+  expect(box.width / page.viewportSize().width).toBeCloseTo(.5, 1)
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+  await expect(bar).toBeHidden()
+})
+
+test('the newsletter validates a choice and reflects native Ghost form states', async ({ page }) => {
+  const newsletters = [{ visibility: 'members', name: 'Français', subscribe_on_signup: true },
+    { visibility: 'members', name: 'English' }]
+  await page.setViewportSize({ width: 320, height: 780 })
+  await open(page, 'home', { newsletters })
+  const form = page.locator('.newsletter-form')
+  await form.getByRole('textbox').fill('reader@example.org')
+  await form.getByLabel('Français').uncheck()
+  expect(await form.evaluate(el => el.checkValidity())).toBe(false)
+  await form.getByLabel('English').check()
+  expect(await form.evaluate(el => el.checkValidity())).toBe(true)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+  await form.evaluate(el => el.classList.add('loading'))
+  await expect(form.locator('.sending')).toBeVisible()
+  await form.evaluate(el => {
+    el.classList.replace('loading', 'error')
+    el.querySelector('[data-members-error]').textContent = 'Délai dépassé'
+  })
+  await expect(form.getByRole('alert')).toContainText('Délai dépassé')
+  await expect(form.getByRole('link')).toHaveAttribute('href', '#/portal/signup')
+  await form.evaluate(el => el.classList.replace('error', 'success'))
+  await expect(form.locator('.sent')).toBeVisible()
+  await expect(form.getByRole('button')).toHaveCount(0)
+})
+
+test('coffee review details, photos and recommendations fit a phone', async ({ page }) => {
+  const info = ['#place: Lyon', '#wifi: Rapide', '#power: Au fond', '#noise: Calme']
+    .map(name => ({ name, visibility: 'internal' }))
+  const post = { ...sample, tags: [...sample.tags, ...info], feature_image: '/assets/images/desk.webp' }
+  const posts = [1, 2, 3].map(id => ({ ...post, id }))
+  await page.setViewportSize({ width: 320, height: 780 })
+  await open(page, 'custom-coffee-review', { post, posts })
+  await expect(page.locator('.coffee-details dd')).toHaveText(['Lyon', 'Rapide', 'Au fond', 'Calme'])
+  await expect(page.locator('.mds-readmore .mds-card')).toHaveCount(3)
+  expect(await page.locator('.mds-feature-image').evaluate(img => img.currentSrc)).toContain('format=avif')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+})
+
+test('landing pages keep the brand, legal links and cookie settings without competing menus', async ({ page }) => {
+  const post = { ...sample, html: '<div class="kg-card kg-width-full">Hero</div>' }
+  await open(page, 'custom-landing', { post, page: { show_title_and_feature_image: false }, custom: { cookie_consent: true } })
+  await page.getByText('Refuser').click()
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 820 })
+    await expect(page.locator('#menu, .mds-head .head-actions, .menu-toggle').filter({ visible: true })).toHaveCount(0)
+    await expect(page.locator('.brand')).toBeVisible()
+    await expect(page.locator('.mds-landing h1')).toHaveCount(0)
+    await expect(page.locator('.cookie-settings')).toBeVisible()
+    await expect(page.locator('a[href="/legal-notices/"]')).toBeVisible()
+    expect((await page.locator('.kg-width-full').boundingBox()).width).toBe(width)
+  }
+})
+
+test('series chapters expand with the keyboard and lead to the next chapter', async ({ page }) => {
+  const tag = { name: '#series-web', slug: 'hash-series-web', visibility: 'internal' }
+  const post = { ...sample, tags: ['#lang-en', tag], published_at: '2025' }
+  const next = { ...post, id: 'next', url: '/next/', title: 'The web', published_at: '2026' }
+  await open(page, 'custom-series', { post, posts: [next, post] })
+  await page.locator('.chapters summary').focus()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('.chapters [aria-current=page]')).toBeVisible()
+  await expect(page.locator('.chapters summary')).toContainText('Chapter 1 of 2')
+  await expect(page.locator('.next-chapter')).toHaveAttribute('href', '/next/')
+})
+
+test('the current plan is grouped with its title and stays clear of the price', async ({ page }) => {
+  const member = { paid: true, subscriptions: [{ tier: { id: 'coffee', name: 'Un café' }, status: 'active' }] }
+  await open(page, 'page-soutenir', { member })
+  const tier = page.locator('.plan-container.highlighted')
+  await expect(tier.locator('a[href*="signup"]')).toHaveCount(0)
+  for (const width of [320, 1280]) {
+    await page.setViewportSize({ width, height: 820 })
+    const badge = await tier.locator('.current-plan-label').boundingBox()
+    const price = await tier.locator('.monthly-plan-data').boundingBox()
+    expect(badge.y + badge.height).toBeLessThan(price.y)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+  }
+})

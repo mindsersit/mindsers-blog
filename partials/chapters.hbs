@@ -1,0 +1,25 @@
+{{#foreach tags visibility="internal"}}
+    {{#match slug "~^" "hash-series-"}}
+        {{#get "posts" filter=(concat "tag:" slug "+tag:" ../language "+tag:-[" ../exclude ",hash-email,hash-newsletter-issue,hash-partner]") order="published_at asc" limit="100"}}
+            {{#match posts.length ">" 1}}
+                <nav class="chapters mds-canvas" aria-label="{{#if ../../french}}Chapitres{{else}}Chapters{{/if}}">
+                    <details>
+                        <summary>
+                            {{#foreach posts}}
+                                {{#match id ../../../id}}
+                                    {{#if ../../../french}}Chapitre {{@number}} sur {{../posts.length}}{{else}}Chapter {{@number}} of {{../posts.length}}{{/if}}
+                                {{/match}}
+                            {{/foreach}}
+                            <span>{{#if ../../french}}Toute la série{{else}}All chapters{{/if}} {{> "icons/arrow"}}</span>
+                        </summary>
+                        <ol>
+                            {{#foreach posts}}
+                                <li>{{#match id ../../../id}}<strong aria-current="page">{{title}}</strong>{{else}}<a href="{{url}}">{{title}}</a>{{/match}}</li>
+                            {{/foreach}}
+                        </ol>
+                    </details>
+                </nav>
+            {{/match}}
+        {{/get}}
+    {{/match}}
+{{/foreach}}

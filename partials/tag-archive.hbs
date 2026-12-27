@@ -1,0 +1,32 @@
+{{#contentFor 'htmlLang'}}{{@site.locale}}{{/contentFor}}
+{{#contentFor 'title'}}{{meta_title}}{{/contentFor}}
+{{#contentFor 'styles'}}
+    <link rel="stylesheet" href="{{asset 'css/pagination.css'}}">
+{{/contentFor}}
+
+<div class="mds-page">
+    <div class="mds-container">
+        {{#tag}}
+            <header class="mds-header">
+                <div class="tag-intro"{{#if accent_color}} style="--tag-accent: {{accent_color}}"{{/if}}>
+                    <h1 class="mds-title">{{#if ../archiveTitle}}{{../archiveTitle}}{{else}}{{name}}{{/if}}</h1>
+                    {{#if description}}<p>{{description}}</p>{{/if}}
+                    {{#match slug "coffee"}}
+                        <p><a href="/fr/reviews/" lang="fr">Tests de cafés</a> · <a href="/en/reviews/" lang="en">Coffee shop reviews</a></p>
+                    {{/match}}
+                </div>
+                {{#if feature_image}}
+                    {{> "responsive-image" image=feature_image imageClass="tag-cover" sizes="230px" alt=""}}
+                {{/if}}
+            </header>
+        {{/tag}}
+        <div class="mds-postfeed">
+            {{#foreach posts}}
+                {{> "card"}}
+            {{else}}
+                <p class="no-post">Aucun article pour le moment.</p>
+            {{/foreach}}
+        </div>
+        {{pagination}}
+    </div>
+</div>

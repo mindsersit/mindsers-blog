@@ -24,14 +24,9 @@
             <div class="mds-author-meta">
                 <div class="mds-author-links">
                     {{#if website}}
-                        <a aria-label="Site web" href="{{website}}" target="_blank" rel="noopener">{{> "icons/rss"}}</a>
+                        <a class="text-link" href="{{website}}" target="_blank" rel="noopener">Site web {{> "icons/arrow"}}</a>
                     {{/if}}
-                    {{#if twitter}}
-                        <a aria-label="Twitter" href="{{social_url type="twitter"}}" target="_blank" rel="noopener">{{> "icons/twitter"}}</a>
-                    {{/if}}
-                    {{#if facebook}}
-                        <a aria-label="Facebook" href="{{social_url type="facebook"}}" target="_blank" rel="noopener">{{> "icons/facebook"}}</a>
-                    {{/if}}
+                    {{> "social-links" source=this}}
                 </div>
             </div>
 

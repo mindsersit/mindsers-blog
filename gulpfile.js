@@ -48,7 +48,7 @@ function fonts(done) {
 
 function zipper() {
   // Gulp 5 decodes as UTF-8 by default, which would corrupt images and fonts.
-  return src(['*.hbs', 'partials/**/*.hbs', 'assets/**/*', 'package.json', 'robots.txt', 'LICENSE.md'], {
+  return src(['*.hbs', 'partials/**/*.hbs', 'locales/*.json', 'assets/**/*', 'package.json', 'robots.txt', 'LICENSE.md'], {
     base: '.',
     encoding: false,
   })
@@ -60,7 +60,7 @@ function serve() {
   livereload.listen()
   watch('styles/**/*.scss', styles)
   watch('scripts/**/*.js', scripts)
-  watch(['*.hbs', 'partials/**/*.hbs', 'assets/**/*']).on('all', (_, file) => livereload.changed(file))
+  watch(['*.hbs', 'partials/**/*.hbs', 'locales/*.json', 'assets/**/*']).on('all', (_, file) => livereload.changed(file))
 }
 
 const build = parallel(styles, scripts, fonts)

@@ -1,0 +1,11 @@
+{{#if tier.name}}
+    {{#match status "active"}}
+        <strong class="current-plan-label">Formule actuelle{{#unless badge}} · {{tier.name}}{{/unless}}</strong>
+    {{else match status "trialing"}}
+        <strong class="current-plan-label">Essai en cours{{#unless badge}} · {{tier.name}}{{/unless}}</strong>
+    {{else match status "past_due"}}
+        <strong class="current-plan-label">{{#unless badge}}{{tier.name}} · {{/unless}}Paiement à vérifier</strong>
+    {{else match status "unpaid"}}
+        <strong class="current-plan-label">{{#unless badge}}{{tier.name}} · {{/unless}}Paiement à vérifier</strong>
+    {{/match}}
+{{/if}}

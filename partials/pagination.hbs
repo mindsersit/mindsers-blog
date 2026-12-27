@@ -2,15 +2,15 @@
 <nav class="pagination" aria-label="Pagination">
     <div>
         {{#if prev}}
-            <a href="{{page_url 1}}">{{#is "frposts, frreviews, frissues, bonus"}}Début{{else}}First{{/is}}</a>
-            <a href="{{page_url prev}}" rel="prev">‹ {{#is "frposts, frreviews, frissues, bonus"}}Préc.{{else}}Prev{{/is}}</a>
+            <a href="{{page_url 1}}">{{#is "frposts, frreviews, frissues, bonus, tag, author"}}Début{{else}}First{{/is}}</a>
+            <a href="{{page_url prev}}" rel="prev">‹ {{#is "frposts, frreviews, frissues, bonus, tag, author"}}Préc.{{else}}Prev{{/is}}</a>
         {{/if}}
     </div>
     <span>{{page}} / {{pages}}</span>
     <div>
         {{#if next}}
-            <a href="{{page_url next}}" rel="next">{{#is "frposts, frreviews, frissues, bonus"}}Suiv.{{else}}Next{{/is}} ›</a>
-            <a href="{{page_url pages}}">{{#is "frposts, frreviews, frissues, bonus"}}Fin{{else}}Last{{/is}}</a>
+            <a href="{{page_url next}}" rel="next">{{#is "frposts, frreviews, frissues, bonus, tag, author"}}Suiv.{{else}}Next{{/is}} ›</a>
+            <a href="{{page_url pages}}">{{#is "frposts, frreviews, frissues, bonus, tag, author"}}Fin{{else}}Last{{/is}}</a>
         {{/if}}
     </div>
 </nav>

@@ -1,0 +1,39 @@
+{{!-- Portal owns any configured consent and signup requirements. --}}
+{{#if @site.portal_signup_terms_html}}
+    {{> "signup-link"}}
+{{else if @site.portal_signup_checkbox_required}}
+    {{> "signup-link"}}
+{{else}}
+    {{#get "newsletters" filter="visibility:members" limit="100"}}
+        {{#if newsletters}}
+            <form class="newsletter-form" data-members-form="subscribe" method="post" aria-labelledby="newsletter-signup">
+                {{#match newsletters.length ">" 1}}
+                    <fieldset>
+                        <legend>Choisis tes newsletters</legend>
+                        {{#foreach newsletters}}
+                            <label><input type="checkbox" value="{{name}}" data-members-newsletter {{#if subscribe_on_signup}}checked{{/if}}> {{name}}</label>
+                        {{/foreach}}
+                    </fieldset>
+                {{else}}
+                    {{#foreach newsletters}}<input type="hidden" value="{{name}}" data-members-newsletter>{{/foreach}}
+                {{/match}}
+                <div class="signup-fields">
+                    {{#if @site.portal_name}}
+                        <input type="text" data-members-name autocomplete="name" aria-label="Ton nom" placeholder="Ton nom" required>
+                    {{/if}}
+                    <input type="email" data-members-email autocomplete="email" aria-label="Ton adresse e-mail" placeholder="Ton adresse e-mail" required>
+                    <button class="button" type="submit">Je m’inscris {{> "icons/arrow"}}</button>
+                </div>
+                <div role="status">
+                    <p class="sending">Inscription en cours…</p>
+                    <p class="sent">Vérifie ta boîte mail pour confirmer ton inscription.</p>
+                </div>
+                <p class="signup-error" role="alert"><span data-members-error></span> <a href="#/portal/signup">Réessayer avec Portal</a></p>
+            </form>
+        {{else}}
+            {{> "signup-link"}}
+        {{/if}}
+    {{else}}
+        {{> "signup-link"}}
+    {{/get}}
+{{/if}}

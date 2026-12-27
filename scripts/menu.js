@@ -81,3 +81,13 @@ if (banner) {
   if (choice === 'allow-all') enableScripts()
   else if (choice !== 'deny-all') banner.hidden = false
 }
+
+// Keep submission and email verification with Ghost, including the selected newsletters.
+const choices = [...document.querySelectorAll('.newsletter-form input[type="checkbox"][data-members-newsletter]')]
+if (choices.length) {
+  function checkSelection() {
+    choices[0].setCustomValidity(choices.some(input => input.checked) ? '' : 'Choisis au moins une newsletter.')
+  }
+  choices.forEach(input => input.addEventListener('change', checkSelection))
+  checkSelection()
+}

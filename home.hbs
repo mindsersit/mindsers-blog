@@ -13,10 +13,14 @@
 <div class="mds-home">
     <header class="hero mds-container">
         <div class="presentation">
-            <h1>Code, business<br>et <em>café.</em></h1>
-            <p>Je suis Nathanaël, développeur, CTO et fondateur. J’écris sur mes projets, la vie d’entrepreneur, les finances perso et mes cafés préférés.</p>
+            <h1>{{#if @custom.homepage_headline}}{{@custom.homepage_headline}}{{else}}Code, business<br>et <em>café.</em>{{/if}}</h1>
+            {{#if @custom.homepage_intro}}
+                <p>{{@custom.homepage_intro}}</p>
+            {{else if @site.description}}
+                <p>{{@site.description}}</p>
+            {{/if}}
             <div class="hero-actions">
-                <a class="button primary" href="#articles">Lire les articles {{> "icons/arrow"}}</a>
+                <a class="button primary" href="#articles"><span><span class="long-label">Lire les </span>articles</span> {{> "icons/arrow"}}</a>
                 {{#if @custom.global_cta_url}}
                     <a class="text-link" href="{{@custom.global_cta_url}}">{{#if @custom.global_cta_text}}{{@custom.global_cta_text}}{{else}}En savoir plus{{/if}} {{> "icons/arrow"}}</a>
                 {{else}}
@@ -24,18 +28,22 @@
                 {{/if}}
             </div>
         </div>
-        <img class="illustration" src="{{asset 'images/desk.webp'}}" alt="" width="1120" height="747" fetchpriority="high">
+        {{#if @custom.use_publication_cover}}
+            {{> "hero-art" heroImage=@site.cover_image}}
+        {{else}}
+            {{> "hero-art"}}
+        {{/if}}
     </header>
 
     <section id="articles" class="mds-container home-section">
         <div class="section-head">
-            <h2 class="section-title">Les derniers articles</h2>
-            <a class="text-link" href="/fr/posts/">Tous les articles {{> "icons/arrow"}}</a>
+            <h2 class="section-title">Derniers articles</h2>
+            <a class="text-link" href="/fr/posts/" aria-label="Tous les articles">Voir tout {{> "icons/arrow"}}</a>
         </div>
         <div class="mds-postfeed">
             {{#get "posts" filter="tag:hash-fr+tag:-[hash-email,hash-newsletter-issue,hash-partner]" include="tags" limit="3"}}
                 {{#foreach posts}}
-                    {{> "card"}}
+                    {{> "card" home=true}}
                 {{else}}
                     <p>Aucun article pour le moment.</p>
                 {{/foreach}}
@@ -52,7 +60,7 @@
                 </div>
                 <div class="mds-postfeed">
                     {{#foreach posts}}
-                        {{> "card" compact=true}}
+                        {{> "card" home=true compact=true}}
                     {{/foreach}}
                 </div>
             </section>
@@ -65,12 +73,16 @@
                 <h2 class="section-title">Envie d’aller plus loin ?</h2>
                 <a href="{{@custom.courses_url}}" class="button">Mes formations</a>
                 <a href="{{@custom.booking_url}}" class="text-link">Mentorat {{> "icons/arrow"}}</a>
-            {{else}}
+            {{else if @site.allow_self_signup}}
                 <div>
                     <h2 class="section-title" id="newsletter-signup">Le blog dans ta boîte mail</h2>
                     <p>Rejoins les {{total_members}} lecteurs qui reçoivent mes articles. Désinscription en un clic.</p>
                 </div>
-                <a href="#/portal/signup" class="button">Je m’inscris gratuitement {{> "icons/arrow"}}</a>
+                {{> "newsletter"}}
+            {{else}}
+                <h2 class="section-title">Suivre le blog par RSS</h2>
+                <a href="/fr/posts/rss/" class="button">Articles en français {{> "icons/arrow"}}</a>
+                <a href="/en/posts/rss/" class="text-link" lang="en">Articles in English {{> "icons/arrow"}}</a>
             {{/if}}
         </div>
     </section>
@@ -78,19 +90,19 @@
     <section class="mds-testimonials">
         <div class="mds-container">
             <h2 class="section-title">Les mots des lecteurs</h2>
-            {{> "testimonials"
+            {{> "testimonials" language="en"
                 text="I discovered Mindsers on Instagram, and I learned so much since I read his blog (thanks for the C & PHP articles!). The community is the perfect environment to learn new things, come join us !"
                 people="Arthur M."
             }}
-            {{> "testimonials"
+            {{> "testimonials" language="en"
                 text="Mindsers' blog is the perfect place to start when learning how to code! Full of good resources and advice."
                 people="Maëva C."
             }}
-            {{> "testimonials"
+            {{> "testimonials" language="en"
                 text="Thanks for the blog, there are a lot of great content. I completely agree with what I read here especially in the ＂ Best Practices ＂ section. Keep the good work!"
                 people="Yexan"
             }}
-            {{> "testimonials"
+            {{> "testimonials" language="fr"
                 text="Super blog de Nath ! Les articles sont bien rédigés et illustrés. Rapides à lire, ils m’ont beaucoup aidé à démystifier certains sujets qui sont abstraits pour les débutants. Les exemples choisis sont pratiques et expliqués simplement. Je recommande à 100 %."
                 people="Valérie A."
             }}

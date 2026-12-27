@@ -6,62 +6,71 @@ avantages. Le nombre d'avantages varie d'une formule à l'autre, la carte ne
 fige aucune hauteur.
 --}}
 <div class='plan-container {{#if monthly_price}}highlighted{{/if}}'>
-    <div class='plan-bg'>
-        <header>
-            <h2>{{name}}</h2>
-
-            {{#if monthly_price}}
-                <span class='monthly-plan-data'>
-                    {{price monthly_price currency=currency}}
-                    <span class='period'>/ mois</span>
-                </span>
-                <span class='yearly-plan-data'>
-                    {{price yearly_price currency=currency}}
-                    <span class='period'>/ an</span>
-                </span>
-            {{else}}
-                <span class='monthly-plan-data'>Gratuit</span>
-                <span class='yearly-plan-data'>Gratuit</span>
-            {{/if}}
-
-            {{#if description}}
-            <p class='plan-description'>{{description}}</p>
-            {{/if}}
-        </header>
-
-        <section class='plan-body'>
-            <ul>
-                {{#foreach benefits as |benefit|}}
-                <li><span class='icon'>✓</span> {{benefit}}</li>
+    <header>
+        <div class="plan-title">
+            <h3>{{name}}</h3>
+            {{#if @member.paid}}
+                {{#foreach @member.subscriptions}}
+                    {{#match tier.id ../id}}{{> "current-plan" badge=true}}{{/match}}
                 {{/foreach}}
-            </ul>
-        </section>
+            {{else if @member}}
+                {{#unless monthly_price}}<strong class="current-plan-label">Formule actuelle</strong>{{/unless}}
+            {{/if}}
+        </div>
 
-        {{#unless @member.paid}}
-            <section class='plan-price'>
-                {{#if monthly_price}}
-                    <a
-                        class='button highlighted monthly-plan-data'
-                        href='#/portal/signup/{{id}}/monthly'
-                        data-portal='signup/{{id}}/monthly'
-                    >Soutenir le blog</a>
-                    <a
-                        class='button highlighted yearly-plan-data'
-                        href='#/portal/signup/{{id}}/yearly'
-                        data-portal='signup/{{id}}/yearly'
-                    >Soutenir le blog</a>
-                    <p class='notices'>Tu peux arrêter en un clic à tout moment.</p>
-                {{else if @member}}
-                    <a class='button' href='#/portal/account'>Mon compte</a>
-                {{else}}
-                    <a
-                        class='button'
-                        href='#/portal/signup/free'
-                        data-portal='signup/free'
-                    >Créer un compte gratuit</a>
-                    <p class='notices'>Aucun spam. Tu te désinscris en un clic.</p>
-                {{/if}}
-            </section>
-        {{/unless}}
-    </div>
+        {{#if monthly_price}}
+            <span class='monthly-plan-data'>
+                {{price monthly_price currency=currency}}
+                <span class='period'>/ mois</span>
+            </span>
+            <span class='yearly-plan-data'>
+                {{price yearly_price currency=currency}}
+                <span class='period'>/ an</span>
+            </span>
+        {{else}}
+            <span class='monthly-plan-data'>Gratuit</span>
+            <span class='yearly-plan-data'>Gratuit</span>
+        {{/if}}
+
+        {{#if description}}
+        <p class='plan-description'>{{description}}</p>
+        {{/if}}
+    </header>
+
+    <section class='plan-body'>
+        <ul>
+            {{#foreach benefits as |benefit|}}
+            <li><span class='icon'>✓</span> {{benefit}}</li>
+            {{/foreach}}
+        </ul>
+    </section>
+
+    {{#unless @member.paid}}
+        <section class='plan-price'>
+            {{#if monthly_price}}
+                <a
+                    class='button highlighted monthly-plan-data'
+                    href='#/portal/signup/{{id}}/monthly'
+                    data-portal='signup/{{id}}/monthly'
+                    aria-label="Soutenir le blog avec la formule {{name}}"
+                >Soutenir le blog</a>
+                <a
+                    class='button highlighted yearly-plan-data'
+                    href='#/portal/signup/{{id}}/yearly'
+                    data-portal='signup/{{id}}/yearly'
+                    aria-label="Soutenir le blog avec la formule {{name}}"
+                >Soutenir le blog</a>
+                <p class='notices'>Tu peux arrêter en un clic à tout moment.</p>
+            {{else if @member}}
+                <a class='button' href='#/portal/account'>Mon compte</a>
+            {{else}}
+                <a
+                    class='button'
+                    href='#/portal/signup/free'
+                    data-portal='signup/free'
+                >Créer un compte gratuit</a>
+                <p class='notices'>Aucun spam. Tu te désinscris en un clic.</p>
+            {{/if}}
+        </section>
+    {{/unless}}
 </div>

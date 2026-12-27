@@ -2,36 +2,58 @@
     <a class="mds-card-link" href="{{url}}">
         {{#unless compact}}
             {{#if feature_image}}
-                <img class="card-image" src="{{img_url feature_image size='m'}}"
-                    srcset="{{img_url feature_image size='s'}} 300w, {{img_url feature_image size='m'}} 600w, {{img_url feature_image size='l'}} 1000w"
-                    sizes="(max-width: 640px) 92vw, (max-width: 960px) 45vw, 380px"
-                    width="600" height="360" alt="" loading="lazy">
-            {{else}}
-                <div class="card-image no-image" aria-hidden="true">&gt;_</div>
+                {{#if home}}
+                    {{> "responsive-image" image=feature_image imageClass="card-image" card=true sizes="(max-width: 640px) 92vw, (max-width: 960px) 45vw, 380px" alt=""}}
+                {{else}}
+                    {{> "responsive-image" image=feature_image imageClass="card-image" card=true sizes="(max-width: 600px) 28vw, 260px" alt=""}}
+                {{/if}}
             {{/if}}
         {{/unless}}
-        <div class="card-meta">
-            {{#if primary_tag}}<span class="category">{{primary_tag.name}}</span>{{/if}}
-            <time datetime="{{date format='YYYY-MM-DD'}}">{{date format="D MMM YYYY"}}</time>
-            <span>{{#has tag='#lang-fr'}}{{reading_time minute="1 min" minutes="% min"}}{{else}}{{reading_time}}{{/has}}</span>
-            {{#has tag='#sponsored-post'}}
-            <span class='sponsored-label'>{{#has tag="#lang-en"}}Sponsored{{else}}Sponsorisé{{/has}}</span>
-            {{/has}}
+        <div class="card-copy">
+            <div class="card-meta">
+                {{#has tag="#lang-fr"}}{{> "category" french=true}}{{else}}{{> "category"}}{{/has}}
+                {{#is "tag, author, bonus"}}<span class="language">{{#has tag="#lang-fr"}}FR{{else}}EN{{/has}}</span>{{/is}}
+                {{> "published"}}
+                <span class="duration">{{#has tag='#lang-fr'}}{{reading_time minute="1 min" minutes="% min"}}{{else}}{{reading_time}}{{/has}}</span>
+                {{#if @site.comments_enabled}}
+                    {{#if access}}
+                        {{#has tag="#lang-fr"}}
+                            {{comment_count empty="" singular="commentaire" plural="commentaires" class="card-comments"}}
+                        {{else}}
+                            {{comment_count empty="" singular="comment" plural="comments" class="card-comments"}}
+                        {{/has}}
+                    {{/if}}
+                {{/if}}
+                {{#has tag='#sponsored-post'}}
+                    <span class='sponsored-label'>{{#has tag="#lang-en"}}Sponsored{{else}}Sponsorisé{{/has}}</span>
+                {{/has}}
 
-            {{#has tag='#additional-content'}}
-                <span class='premium-label'>Bonus</span>
-            {{else}}
-                {{^has visibility='public'}}
-                    {{#has visibility='members'}}
-                    <span class='member-label'>{{#has tag="#lang-en"}}Members only{{else}}Réservé aux membres{{/has}}</span>
+                {{#has tag='#additional-content'}}
+                    {{#if access}}
+                        <span class='premium-label'>{{#has tag="#lang-en"}}Bonus unlocked{{else}}Bonus débloqué{{/has}}</span>
                     {{else}}
-                    <span class='premium-label'>{{#has tag="#lang-en"}}Supporters only{{else}}Réservé aux soutiens du blog{{/has}}</span>
+                        <span class="premium-label locked-bonus">
+                            <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="8" rx="2"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg>
+                            <span>Bonus</span><span class="visually-hidden">{{#has tag="#lang-en"}} locked{{else}} verrouillé{{/has}}</span>
+                        </span>
+                    {{/if}}
+                {{else}}
+                    {{^has visibility='public'}}
+                        {{#if access}}
+                            <span class='member-label'>{{#has tag="#lang-en"}}Included in your plan{{else}}Inclus dans ta formule{{/has}}</span>
+                        {{else has visibility='members'}}
+                            <span class='member-label'>{{#has tag="#lang-en"}}Members only{{else}}Réservé aux membres{{/has}}</span>
+                        {{else}}
+                            <span class='premium-label'>{{#has tag="#lang-en"}}Supporters only{{else}}Réservé aux soutiens du blog{{/has}}</span>
+                        {{/if}}
                     {{/has}}
                 {{/has}}
-            {{/has}}
+            </div>
+            <h2 class="mds-card-title">{{title}}</h2>
+            <p>{{excerpt}}</p>
         </div>
-        <h2 class="mds-card-title">{{title}}</h2>
-        <p>{{excerpt}}</p>
-        <span class="text-link">{{#has tag='#lang-fr'}}Lire l’article{{else}}Read article{{/has}} {{> "icons/arrow"}}</span>
+        {{#if home}}
+            <span class="text-link">{{#has tag='#lang-fr'}}Lire l’article{{else}}Read article{{/has}} {{> "icons/arrow"}}</span>
+        {{/if}}
     </a>
 </article>

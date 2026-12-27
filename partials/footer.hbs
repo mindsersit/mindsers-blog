@@ -1,44 +1,52 @@
-<footer class="mds-foot">
+<footer class="mds-foot" lang="{{@site.locale}}">
     <div class="mds-container">
-        <nav class="mds-foot-menu" aria-label="Pied de page">
+        <nav class="mds-foot-menu" aria-label="{{t 'Footer'}}">
             <div>
-                <h2>Le blog</h2>
-                <a href="/about/">À propos</a>
-                <a href="/fr/posts/">Articles en français</a>
+                <h2>{{t "The blog"}}</h2>
+                <a href="/about/">{{t "About"}}</a>
+                <a href="/fr/posts/" lang="fr">Articles en français</a>
                 <a href="/en/posts/" lang="en">Articles in English</a>
-                <a href="/readings/">Liste de lecture</a>
-                <a href="/uses/">Mon matériel</a>
-                <a href="/fr/posts/rss/">Flux RSS {{> "icons/rss"}}</a>
-            </div>
-            <div>
-                <h2>Travailler avec moi</h2>
-                <a href="{{@custom.courses_url}}">Mes formations</a>
-                <a href="{{concat @custom.services_url 'fr/mentor/'}}">Mentorat</a>
-                <a href="{{concat @custom.services_url 'fr/developer/'}}">Développement</a>
-                <a href="{{concat @custom.services_url 'fr/influencer/'}}">Sponsoriser le blog</a>
-            </div>
-            <div>
-                <h2>Communauté</h2>
-                <a href="/soutenir/">Soutenir le blog</a>
-                <a href="#/portal/support">Faire un don ponctuel</a>
-                <a href="/bonus/">Les bonus</a>
-                {{#if @member}}
-                    <a href="#/portal/account">Mon compte</a>
-                {{else}}
-                    <a href="#/portal/signin">Se connecter</a>
+                <a href="/readings/">{{t "Reading list"}}</a>
+                <a href="/uses/">{{t "My setup"}}</a>
+                <a href="/fr/posts/rss/">{{t "RSS feed"}} {{> "icons/rss"}}</a>
+                {{#if @site.recommendations_enabled}}
+                    <a href="#/portal/recommendations" data-portal="recommendations">{{t "My recommendations"}}</a>
                 {{/if}}
             </div>
             <div>
-                <h2>Informations</h2>
-                <a href="/community-guidelines/">Charte de la communauté</a>
-                <a href="/legal-notices/">Mentions légales</a>
-                <a href="https://climate.stripe.com/DbPcGa">Mon engagement écologique</a>
-                {{#if @custom.cookie_consent}}<button type="button" class="cookie-settings">Gestion des cookies</button>{{/if}}
+                <h2>{{t "Work with me"}}</h2>
+                <a href="{{@custom.courses_url}}">{{t "My courses"}}</a>
+                <a href="{{concat @custom.services_url 'fr/mentor/'}}">{{t "Mentoring"}}</a>
+                <a href="{{concat @custom.services_url 'fr/developer/'}}">{{t "Development"}}</a>
+                <a href="{{concat @custom.services_url 'fr/influencer/'}}">{{t "Sponsor the blog"}}</a>
+            </div>
+            <div>
+                <h2>{{t "Community"}}</h2>
+                <a href="/soutenir/">{{t "Support the blog"}}</a>
+                {{#if @site.members_enabled}}
+                    {{#if @site.donations_enabled}}
+                        <a href="#/portal/support">{{t "Make a one-time donation"}}</a>
+                    {{/if}}
+                {{/if}}
+                <a href="/bonus/">{{t "Bonus posts"}}</a>
+                {{#if @member}}
+                    <a href="#/portal/account">{{t "My account"}}</a>
+                {{else if @site.members_enabled}}
+                    <a href="#/portal/signin">{{t "Sign in"}}</a>
+                {{/if}}
+            </div>
+            <div>
+                <h2>{{t "Information"}}</h2>
+                <a href="/community-guidelines/">{{t "Community guidelines"}}</a>
+                <a href="/legal-notices/">{{t "Legal notice"}}</a>
+                <a href="https://climate.stripe.com/DbPcGa">{{t "My climate commitment"}}</a>
+                {{#if @custom.cookie_consent}}<button type="button" class="cookie-settings">{{t "Cookie settings"}}</button>{{/if}}
             </div>
         </nav>
         {{> "partners"}}
         <div class="mds-foot-meta">
-            <span>Un blog de <a href="{{concat @custom.services_url 'en/'}}">Nathanaël Cherrier</a></span>
+            <span>{{t "A blog by"}} <a href="{{concat @custom.services_url 'en/'}}">Nathanaël Cherrier</a></span>
+            {{> "social-links" source=@site}}
             <span>© 2011–{{date format="YYYY"}} <a href="https://mindsers.it/">MindsersIT</a></span>
         </div>
     </div>

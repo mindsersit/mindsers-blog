@@ -21,7 +21,11 @@ const path = require('path')
 
 const PARTIALS = path.join(__dirname, '..', 'partials')
 
-Handlebars.registerPartial('icons/arrow', fs.readFileSync(path.join(PARTIALS, 'icons/arrow.hbs'), 'utf8'))
+for (const name of ['icons/arrow', 'category', 'tag-name', 'published']) {
+  Handlebars.registerPartial(name, fs.readFileSync(path.join(PARTIALS, name + '.hbs'), 'utf8'))
+}
+Handlebars.registerHelper('foreach', Handlebars.helpers.each)
+Handlebars.registerHelper('is', (context, options) => options.inverse(this))
 
 /* Simulation de {{#has}} : ne gère que visibility= et tag=, seuls usages ici. */
 Handlebars.registerHelper('has', function (options) {
