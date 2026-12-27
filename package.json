@@ -7,12 +7,13 @@
     ],
     "scripts": {
         "start": "pnpm run build:dev",
-        "build": "pnpm run build:prod && pnpm run build:zip",
+        "build": "gulp zip",
         "build:dev": "gulp",
         "build:prod": "gulp build",
         "build:zip": "gulp zip",
-        "test": "gscan . && node test/content-cta.test.js",
-        "test:ci": "gscan --fatal --verbose . && node test/content-cta.test.js"
+        "test": "gscan . && node test/content-cta.test.js && node --test test/theme.test.js",
+        "test:ci": "pnpm test && gscan dist/mindsers-blog.zip --zip",
+        "test:browser": "playwright test test/browser.spec.js"
     },
     "author": {
         "name": "Nathanaël CHERRIER",
@@ -20,7 +21,7 @@
     },
     "private": true,
     "engines": {
-        "ghost": ">=1.0.0"
+        "ghost": ">=6.0.0"
     },
     "config": {
         "posts_per_page": 10,
@@ -63,7 +64,7 @@
             },
             "global_cta_text": {
                 "type": "text",
-                "default": "Subcribe!",
+                "default": "Découvre mes formations",
                 "group": "homepage"
             },
             "cookie_consent": {
@@ -74,23 +75,29 @@
         "card_assets": true
     },
     "devDependencies": {
-        "autoprefixer": "10.4.15",
-        "cssnano": "6.0.1",
-        "gscan": "4.38.0",
-        "gulp": "4.0.2",
+        "@fontsource-variable/dm-sans": "5.3.1",
+        "@fontsource-variable/newsreader": "5.3.1",
+        "@playwright/test": "1.66.1",
+        "autoprefixer": "^10.4.22",
+        "cssnano": "^7.1.2",
+        "esbuild": "^0.27.0",
+        "gscan": "6.8.0",
+        "gulp": "5.0.1",
         "gulp-livereload": "4.0.2",
-        "gulp-postcss": "9.0.1",
-        "gulp-sass": "^5.1.0",
-        "gulp-sourcemaps": "3.0.0",
-        "gulp-uglify": "3.0.2",
-        "gulp-watch": "5.0.1",
+        "gulp-postcss": "10.0.0",
+        "gulp-sass": "6.0.1",
         "gulp-zip": "5.1.0",
-        "handlebars": "4.7.8",
-        "postcss": "8.4.29",
-        "postcss-color-mod-function": "3.0.3",
-        "postcss-easy-import": "4.0.0",
-        "sass": "^1.66.1",
-        "shiki": "^0.14.4"
+        "handlebars": "4.7.10",
+        "highlight.js": "11.11.1",
+        "postcss": "^8.5.10",
+        "sass": "1.94.2",
+        "yaml": "^2.8.2"
     },
-    "packageManager": "pnpm@10.0.0-alpha.2+sha512.f18a59ca3611002321af7681e6d49234cb3ece8496b05818be5b1081168ec21b8c3d28cbb4351e2fdec66ca95e6516faaf08b95b755013c88cf5174d5029865c"
+    "packageManager": "pnpm@10.34.10",
+    "pnpm": {
+        "ignoredBuiltDependencies": ["@parcel/watcher"],
+        "onlyBuiltDependencies": [
+            "esbuild"
+        ]
+    }
 }

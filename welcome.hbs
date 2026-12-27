@@ -29,9 +29,8 @@
                     une à deux semaines.
                 </p>
                 <p class='mds-welcome-description'>
-                    Ton compte gratuit t'ouvre <strong>tous les articles du blog
-                    sans exception</strong>, les bonus d'introduction et la
-                    section commentaires.
+                    Ton compte te donne accès aux articles réservés aux membres
+                    et à la section commentaires.
                 </p>
                 <p class='mds-welcome-description'>
                     J'écris en français et en anglais. Tu peux choisir les
@@ -60,8 +59,9 @@
             </section>
 
         {{else}}
-            {{! Not logged in: Redirect to signin }}
-            <script>window.location = '{{@site.url}}/login/';</script>
+            <h1>Bienvenue !</h1>
+            <p>Connecte-toi pour retrouver ton compte.</p>
+            <a class="button primary" href="#/portal/signin">Se connecter</a>
         {{/if}}
     </div>
 </div>

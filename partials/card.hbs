@@ -1,56 +1,37 @@
-{{!
-Re-usable card for linking to posts
-}}
+<article class="mds-card {{post_class}}" lang="{{#has tag='#lang-fr'}}fr{{else}}en{{/has}}">
+    <a class="mds-card-link" href="{{url}}">
+        {{#unless compact}}
+            {{#if feature_image}}
+                <img class="card-image" src="{{img_url feature_image size='m'}}"
+                    srcset="{{img_url feature_image size='s'}} 300w, {{img_url feature_image size='m'}} 600w, {{img_url feature_image size='l'}} 1000w"
+                    sizes="(max-width: 640px) 92vw, (max-width: 960px) 45vw, 380px"
+                    width="600" height="360" alt="" loading="lazy">
+            {{else}}
+                <div class="card-image no-image" aria-hidden="true">&gt;_</div>
+            {{/if}}
+        {{/unless}}
+        <div class="card-meta">
+            {{#if primary_tag}}<span class="category">{{primary_tag.name}}</span>{{/if}}
+            <time datetime="{{date format='YYYY-MM-DD'}}">{{date format="D MMM YYYY"}}</time>
+            <span>{{#has tag='#lang-fr'}}{{reading_time minute="1 min" minutes="% min"}}{{else}}{{reading_time}}{{/has}}</span>
+            {{#has tag='#sponsored-post'}}
+            <span class='sponsored-label'>{{#has tag="#lang-en"}}Sponsored{{else}}Sponsorisé{{/has}}</span>
+            {{/has}}
 
-<article class='mds-card {{post_class}}'>
-    <a class='mds-card-link' href='{{url}}'>
-        <div class='mds-card-content'>
-            <span class='mds-card-meta'>
-                <time datetime='{{date format='YYYY-MM-DD'}}'>
-                    {{date format='D MMM YYYY'}}
-                </time>
-
-                <span class='bull'>&bull;</span>
-                {{reading_time}}
-
-                {{#has tag="#lang-fr"}}
-                <span class='bull'>&bull;</span>
-                <span>🇫🇷</span>
-                {{else}}
-                <span class='bull'>&bull;</span>
-                <span>🇬🇧</span>
-                {{/has}}
-
-                {{#has tag='#sponsored-post'}}
-                <span class='bull'>&bull;</span>
-                <span class='sponsored-label'>Sponsorisé</span>
-                {{/has}}
-
-                {{!--
-                Un article à bonus est réservé aux soutiens, mais seul le
-                bonus est derrière le mur : l'article lui-même se lit
-                intégralement. Afficher « Réservé aux soutiens du blog » sur
-                sa carte serait faux, d'où l'exclusion entre les deux badges.
-                --}}
-                {{#has tag='#additional-content'}}
-                    <span class='bull'>&bull;</span>
-                    <span class='premium-label'>Bonus</span>
-                {{else}}
-                    {{^has visibility='public'}}
-                        <span class='bull'>&bull;</span>
-                        {{#has visibility='members'}}
-                        <span class='member-label'>Réservé aux membres</span>
-                        {{else}}
-                        <span class='premium-label'>Réservé aux soutiens du blog</span>
-                        {{/has}}
+            {{#has tag='#additional-content'}}
+                <span class='premium-label'>Bonus</span>
+            {{else}}
+                {{^has visibility='public'}}
+                    {{#has visibility='members'}}
+                    <span class='member-label'>{{#has tag="#lang-en"}}Members only{{else}}Réservé aux membres{{/has}}</span>
+                    {{else}}
+                    <span class='premium-label'>{{#has tag="#lang-en"}}Supporters only{{else}}Réservé aux soutiens du blog{{/has}}</span>
                     {{/has}}
                 {{/has}}
-            </span>
-            <h2 class='mds-card-title' {{#has tag="#lang-fr"}}lang="fr" {{/has}}>{{title}}</h2>
-            <p {{#has tag="#lang-fr"}}lang="fr" {{/has}}>{{excerpt}}...</p>
-            <strong class='cta'>
-                Continuer à lire &rarr;
-            </strong>
+            {{/has}}
         </div>
+        <h2 class="mds-card-title">{{title}}</h2>
+        <p>{{excerpt}}</p>
+        <span class="text-link">{{#has tag='#lang-fr'}}Lire l’article{{else}}Read article{{/has}} {{> "icons/arrow"}}</span>
     </a>
 </article>

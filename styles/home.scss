@@ -1,212 +1,93 @@
-@import 'colors';
-@import 'fonts';
-@import 'global';
-@import 'card';
-@import 'testimonials';
-
-.mds-home {
-    font-family: $sans;
-
-    .mds-header .mds-container {
-        margin: 80px auto;
-        display: flex;
-        justify-content: space-around;
-
-        @media (max-width: 1024px) {
-            margin: 0 20px;
-        }
-
-        @media (max-width: 550px) {
-            flex-wrap: wrap;
-            flex-direction: column-reverse;
-        }
-
-        @media (max-width: 350px) {
-            margin: 0;
-        }
-
-        .presentation {
-            width: 40%;
-
-            @media (max-width: 1024px) {
-                width: 45%;
-            }
-
-            @media (max-width: 550px) {
-                width: 100%;
-                text-align: center;
-            }
-
-            .mds-title {
-                font-size: 3.5em;
-                font-weight: 900;
-                text-align: left;
-                margin: 40px 0 20px;
-
-                @media (max-width: 850px) {
-                    font-size: 3em;
-                }
-
-                @media (max-width: 550px) {
-                    text-align: center;
-                    font-size: 2.8em;
-                }
-
-                @media (max-width: 350px) {
-                    font-size: 2.5em;
-                }
-            }
-
-            p {
-                margin: 20px 0;
-            }
-        }
-
-        .illustration {
-            width: 55%;
-
-            @media (max-width: 550px) {
-                width: 100%;
-            }
-
-            @media (max-width: 350px) {
-                display: none;
-            }
-
-            svg {
-                width: 100%;
-                max-height: 400px;
-
-                @media (max-width: 550px) {
-                    max-height: 200px;
-                }
-            }
-        }
+@use 'card';
+.hero {
+    display: grid;
+    grid-template-columns: 1.06fr 1fr;
+    align-items: center;
+    gap: 3%;
+    padding-block: clamp(3rem, 5.3vw, 5rem);
+    h1 { font-size: clamp(3rem, 6.52vw, 5.55rem); line-height: .98; font-weight: 560; }
+    em { font-weight: 480; color: var(--blue); }
+    p {
+        font-size: clamp(1.06rem, 1.34vw, 1.2rem);
+        color: var(--muted);
+        line-height: 1.65;
+        max-width: 31em;
+        margin: 1.3rem 0 1.9rem;
+        text-wrap: pretty;
     }
-
-    .mds-featured .mds-container {
-        display: flex;
-        column-gap: 5%;
-        flex-basis: 45%;
-        justify-content: space-between;
-        margin: 40px auto;
-
-        @media (max-width: 1024px) {
-            margin: 0 auto;
+    .text-link { color: var(--ink); }
+    .text-link:hover { color: var(--blue); }
+    .primary .arrow { transform: rotate(90deg); }
+    .illustration { width: 100%; }
+}
+.hero-actions { display: flex; flex-wrap: wrap; gap: 1rem 1.6rem; align-items: center; }
+.home-section {
+    padding-block: clamp(2rem, 3.6vw, 3rem) clamp(3rem, 5.6vw, 5rem);
+    border-top: 1px solid var(--line);
+}
+.section-head {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 1rem;
+    justify-content: space-between;
+    margin-bottom: 1.8rem;
+}
+.featured-posts .mds-postfeed { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6%; }
+.featured-posts .mds-card-title { font-size: clamp(1.6rem, 2.6vw, 2.2rem); }
+.newsletter {
+    background: var(--action);
+    color: white;
+    .mds-container { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem; padding-block: 4rem; }
+    .mds-container > :first-child { flex: 1 1 60%; }
+    p { margin: .7rem 0 0; }
+    .button { background: white; color: #141928; }
+    .button:hover { background: #e3ebff; }
+    .text-link { color: white; }
+    a:focus-visible { outline-color: white; }
+}
+.mds-testimonials .mds-container {
+    margin-block: 4rem;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2rem 5%;
+    h2 { grid-column: 1 / -1; }
+    .stars { color: var(--blue); letter-spacing: .15em; }
+    blockquote { margin: .7rem 0; font: 400 1.3rem/1.5 var(--serif); }
+    .author { margin: 0; font-weight: 600; }
+}
+@media (min-width: 641px) and (max-width: 960px) {
+    // When the third story has a row to itself, put its text beside the cover.
+    #articles .mds-card:nth-child(3) {
+        grid-column: 1 / -1;
+        .mds-card-link {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-template-rows: auto auto 1fr auto;
+            column-gap: clamp(1.25rem, 2.3vw, 2rem);
         }
-
-        @media (max-width: 550px) {
-            flex-wrap: wrap;
-        }
-
-        article {
-            width: 45%;
-
-            @media (max-width: 550px) {
-                width: 100%;
-            }
-        }
+        .card-image { grid-row: 1 / -1; height: 100%; margin: 0; }
+        .text-link { justify-self: start; }
     }
+}
+@media (max-width: 900px) {
+    .hero { grid-template-columns: 1.18fr 1fr; }
+    .hero-actions .text-link { font-size: .9rem; }
+}
+@media (max-width: 740px) {
+    .hero { grid-template-columns: 1fr; gap: 2rem; padding-block: 2.8rem 2rem; }
+    .hero h1 { font-size: clamp(2.7rem, 13.4vw, 5rem); }
+    .hero p { margin-block: 1rem 1.4rem; }
+    .hero .illustration { width: min(83%, 360px); justify-self: center; }
+    .hero-actions { gap: .85rem 1rem; }
+    .hero-actions .button { font-size: .9rem; }
+    .hero-actions .text-link { font-size: .87rem; }
+    .section-head { margin-bottom: 1.4rem; gap: .45rem; }
+    .featured-posts .mds-postfeed, .mds-testimonials .mds-container { grid-template-columns: 1fr; gap: 2rem; }
+    .newsletter .mds-container { padding-block: 3rem; }
+}
 
-    .section-title {
-        font-size: 2.25rem;
-        font-weight: 600;
-        text-align: center;
-        margin: 30px 0;
-
-        .icon {
-            color: $accent_color;
-
-            svg {
-                height: 30px;
-            }
-        }
-    }
-
-    .highlighted-band {
-        background: $default_gradient;
-        position: sticky;
-        left: 0;
-        width: 100%;
-        margin: 40px 0;
-        padding: 30px;
-        color: white;
-        text-align: center;
-        padding: 100px 0;
-
-        @media (max-width: 850px) {
-            padding: 50px 0;
-        }
-
-        .section-title {
-            margin: 0 0 60px 0;
-        }
-
-        .button {
-            font-weight: 600;
-            background: var(--foreground-color);
-            border: 1px solid var(--foreground-color);
-            color: var(--background-color);
-            text-decoration: none;
-            font-size: 1em;
-            transition: all 0.4s ease-in-out;
-        }
-
-        form,
-        label {
-            display: flex;
-            flex-direction: column;
-            max-width: 500px;
-            margin: auto;
-        }
-
-        label {
-            margin: 10px 0;
-            text-align: left;
-            font-weight: 600;
-        }
-    }
-
-    .post-grid {
-        margin: 50px 0;
-
-        @media (max-width: 1024px) {
-            margin: 0 auto;
-        }
-
-        .mds-postfeed {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-
-            .mds-card,
-            .more {
-                width: 30%;
-
-                @media (max-width: 1250px) {
-                    width: 29%;
-                }
-
-                @media (max-width: 900px) {
-                    width: 45%;
-                }
-
-                @media (max-width: 650px) {
-                    width: 100%;
-                }
-            }
-
-            .more {
-                display: flex;
-                flex-direction: column;
-                justify-content: center;
-                align-items: center;
-                margin: 20px;
-
-                @media (max-width: 1024px) {
-                    margin: 15px;
-                }
-            }
-        }
-    }
+@media (max-width: 470px) {
+    .section-head .text-link { font-size: .87rem; }
+    .hero p { font-size: 1rem; }
 }

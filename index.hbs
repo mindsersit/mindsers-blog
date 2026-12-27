@@ -1,6 +1,6 @@
 {{!< default}}
 
-{{#contentFor 'htmlLang'}}{{@site.locale}}{{/contentFor}}
+{{#contentFor 'htmlLang'}}{{#is "enposts, enreviews"}}en{{else}}fr{{/is}}{{/contentFor}}
 
 {{#contentFor 'styles'}}
     <link rel="stylesheet" type="text/css"  href="{{asset "css/pagination.css"}}" />
@@ -16,7 +16,7 @@
     {{> "french/review-index"}}
 {{else}}
     {{#contentFor 'meta'}}
-        {{#is "issues"}}
+        {{#is "enissues"}}
             <link rel="alternate" type="application/rss+xml" title="Mindsers Blog Newsletter - All English issues" href="{{@site.url}}/en/issues/rss/">
         {{else is "frissues"}}
             <link rel="alternate" type="application/rss+xml" title="Mindsers Blog Newsletter - All French issues" href="{{@site.url}}/fr/issues/rss/">
@@ -36,7 +36,7 @@
                 {{#contentFor 'title'}}Numéro en français de la newsletter du Mindsers Blog - {{meta_title}}{{/contentFor}}
                 <h1 class="mds-title">Tous les numéros du Mindsers Blog Insider (français)</h1>
                 <p>
-                    <a class="button" href="/issues/">Voir les numéros en anglais</a>
+                    <a class="button" href="/en/issues/">Voir les numéros en anglais</a>
                 </p>
             {{else is "bonus"}}
                 {{#contentFor 'title'}}Les articles avec un bonus - {{meta_title}}{{/contentFor}}

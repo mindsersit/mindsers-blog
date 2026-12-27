@@ -1,0 +1,45 @@
+<footer class="mds-foot">
+    <div class="mds-container">
+        <nav class="mds-foot-menu" aria-label="Pied de page">
+            <div>
+                <h2>Le blog</h2>
+                <a href="/about/">À propos</a>
+                <a href="/fr/posts/">Articles en français</a>
+                <a href="/en/posts/" lang="en">Articles in English</a>
+                <a href="/readings/">Liste de lecture</a>
+                <a href="/uses/">Mon matériel</a>
+                <a href="/fr/posts/rss/">Flux RSS {{> "icons/rss"}}</a>
+            </div>
+            <div>
+                <h2>Travailler avec moi</h2>
+                <a href="{{@custom.courses_url}}">Mes formations</a>
+                <a href="{{concat @custom.services_url 'fr/mentor/'}}">Mentorat</a>
+                <a href="{{concat @custom.services_url 'fr/developer/'}}">Développement</a>
+                <a href="{{concat @custom.services_url 'fr/influencer/'}}">Sponsoriser le blog</a>
+            </div>
+            <div>
+                <h2>Communauté</h2>
+                <a href="/soutenir/">Soutenir le blog</a>
+                <a href="#/portal/support">Faire un don ponctuel</a>
+                <a href="/bonus/">Les bonus</a>
+                {{#if @member}}
+                    <a href="#/portal/account">Mon compte</a>
+                {{else}}
+                    <a href="#/portal/signin">Se connecter</a>
+                {{/if}}
+            </div>
+            <div>
+                <h2>Informations</h2>
+                <a href="/community-guidelines/">Charte de la communauté</a>
+                <a href="/legal-notices/">Mentions légales</a>
+                <a href="https://climate.stripe.com/DbPcGa">Mon engagement écologique</a>
+                {{#if @custom.cookie_consent}}<button type="button" class="cookie-settings">Gestion des cookies</button>{{/if}}
+            </div>
+        </nav>
+        {{> "partners"}}
+        <div class="mds-foot-meta">
+            <span>Un blog de <a href="{{concat @custom.services_url 'en/'}}">Nathanaël Cherrier</a></span>
+            <span>© 2011–{{date format="YYYY"}} <a href="https://mindsers.it/">MindsersIT</a></span>
+        </div>
+    </div>
+</footer>

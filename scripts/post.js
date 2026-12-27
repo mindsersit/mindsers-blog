@@ -1,32 +1,18 @@
-import { codeToHtml } from 'https://esm.sh/shiki@3.0.0'
-import { ready } from './ready.js'
+for (const image of document.querySelectorAll('.kg-gallery-image img')) {
+  const { width, height } = image
+  const w = Number(image.getAttribute('width')) || image.naturalWidth || width
+  const h = Number(image.getAttribute('height')) || image.naturalHeight || height
+  if (w && h) image.closest('.kg-gallery-image').style.flex = (w / h) + ' 1 0%'
+}
 
-const isDark =
-  window.matchMedia?.('(prefers-color-scheme: dark)').matches
+for (const video of document.querySelectorAll('.kg-embed-card iframe[src*="youtube"]')) {
+  video.closest('.kg-embed-card').classList.add('kg-embed-video')
+}
 
-ready(async () => {
-  const images = document.querySelectorAll('.kg-gallery-image img')
-  images.forEach((image) => {
-    const container = image.closest('.kg-gallery-image')
-    const width = image.attributes.width.value
-    const height = image.attributes.height.value
-    const ratio = width / height
-
-    container.style.flex = `${ratio} 1 0%`
-  })
-
-  const videos = document.querySelectorAll('iframe[src*=youtube]')
-  for (const video of videos) {
-    video.parentNode.classList.add('kg-embed-video')
-  }
-})
-
-ready(async () => {
-  const codeblocks = document.querySelectorAll('pre > code[class^="language-"]')
-  for (const block of codeblocks) {
-    const [, language] = Array.from(block.classList)[0].split('-')
-    const code = await codeToHtml(block.innerText, {lang : language, theme: isDark ? 'github-light' : 'github-dark'})
-
-    block.parentNode.outerHTML = code
-  }
-})
+// Keep ordinary posts light. Code stays readable if this optional module fails.
+const blocks = document.querySelectorAll('pre > code[class*="language-"]')
+if (blocks.length) {
+  import('./highlighter.js')
+    .then(({ highlight }) => blocks.forEach(highlight))
+    .catch(error => console.warn('Syntax highlighting unavailable', error))
+}

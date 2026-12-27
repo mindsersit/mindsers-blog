@@ -7,7 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+-   Browser checks for mobile navigation, consent, subscription pricing, responsive layouts and code highlighting.
+-   Regression tests for redirects, homepage links and member welcome pages.
+
+### Fixed
+
+-   Prioritize explicit redirects over broad post and topic patterns.
+-   Restore mobile navigation, require opt-in for marked scripts and handle free accounts on the premium welcome page.
+-   Use a frozen pnpm lockfile and deploy the exact ZIP validated in CI.
+
 ### Changed
+
+-   Refresh the Ghost 6 theme with a new homepage, responsive article layouts, self-hosted fonts and a simplified pricing grid.
+-   Load syntax highlighting locally on demand. Remove obsolete account styles and production source maps.
 
 -   Update footer link with up-to-date data
 -   Fix events when someone click on Cookie Consent after he already gave a consent

@@ -14,7 +14,7 @@
 
 <div class='mds-welcome' lang='fr'>
     <div class='mds-container'>
-        {{#if @member}}
+        {{#if @member.paid}}
             <header class='mds-header'>
                 <div>
                     <h1>Merci pour ton soutien !</h1>
@@ -61,9 +61,14 @@
 
             </section>
 
+        {{else if @member}}
+            <h1>Ton compte est gratuit</h1>
+            <p>Pour accéder aux bonus, choisis une formule de soutien.</p>
+            <a class="button primary" href="/soutenir/#formules">Voir les formules</a>
         {{else}}
-            {{! Not logged in: Redirect to signin }}
-            <script>window.location = '{{@site.url}}/login/';</script>
+            <h1>Accède à ton compte</h1>
+            <p>Connecte-toi pour retrouver ton abonnement.</p>
+            <a class="button primary" href="#/portal/signin">Se connecter</a>
         {{/if}}
     </div>
 </div>

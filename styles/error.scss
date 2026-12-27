@@ -1,40 +1,5 @@
-@import 'fonts';
-@import 'global';
-
-.mds-page {
-    font-family: $sans;
-    min-height: 80vh;
-
-    .mds-error-content {
-        text-align: center;
-
-        .mds-error-code {
-            margin: 50px;
-            margin-bottom: 20px;
-            font-size: 4em;
-            font-weight: 600;
-        }
-
-        .mds-error-description,
-        .mds-error-link,
-        .mds-error-code {
-            text-align: center;
-        }
-
-        .mds-error-link {
-            margin: 50px;
-            @media (max-width: 350px) {
-                margin: 30px;
-            }
-        }
-
-        svg {
-            max-height: 350px;
-            max-width: 100%;
-
-            @media (max-width: 350px) {
-                max-height: 250px;
-            }
-        }
-    }
+.mds-error-content {
+    text-align: center;
+    margin: 4rem auto;
+    svg { max-height: 340px; max-width: 100%; }
 }

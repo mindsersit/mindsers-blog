@@ -1,0 +1,20 @@
+{{#get "posts" filter="tag:hash-partner" limit="100"}}
+    {{#if posts}}
+        <section class="mds-partners">
+            <h2>Partenaires</h2>
+            <ul>
+                {{#foreach posts}}
+                    <li>
+                        <a href="{{#if canonical_url}}{{canonical_url}}{{else}}{{url}}{{/if}}" target="_blank" rel="noopener noreferrer">
+                            {{#if feature_image}}
+                                <img src="{{img_url feature_image size='m'}}" alt="{{title}}" loading="lazy">
+                            {{else}}
+                                {{title}}
+                            {{/if}}
+                        </a>
+                    </li>
+                {{/foreach}}
+            </ul>
+        </section>
+    {{/if}}
+{{/get}}

@@ -1,28 +1,40 @@
 name: CD Theme
+
 on:
+    push:
+        tags: ['v*']
     release:
         types: [published]
     workflow_dispatch:
 
+permissions:
+    contents: read
+
 jobs:
+    verify:
+        uses: ./.github/workflows/test.yml
+
+    publish:
+        if: github.event_name == 'push'
+        needs: verify
+        permissions:
+            contents: write
+        uses: ./.github/workflows/gh-release.yml
+
+    # A release created with GITHUB_TOKEN does not fire another workflow.
+    # Deploy the verified artifact in the same run for tags and manual releases.
     deploy:
-        runs-on: ubuntu-18.04
+        needs: [verify, publish]
+        if: >-
+            !cancelled() && needs.verify.result == 'success' &&
+            (needs.publish.result == 'success' || needs.publish.result == 'skipped')
+        runs-on: ubuntu-latest
         steps:
-            - uses: actions/checkout@v2
-            - name: Use Node.js
-              uses: actions/setup-node@v1
+            - uses: actions/download-artifact@v8
               with:
-                  node-version: 16.x
-            - name: Use PNPM
-              uses: pnpm/action-setup@v2.0.1
-              with:
-                  version: 6.0.2
-                  run_install: true
-            - name: Build
-              run: pnpm run build:prod
-            - name: Deploy Ghost Theme
-              uses: TryGhost/action-deploy-theme@v1.4.0
+                  name: theme
+            - uses: TryGhost/action-deploy-theme@v2.0.0
               with:
                   api-url: ${{ secrets.GHOST_ADMIN_API_URL }}
                   api-key: ${{ secrets.GHOST_ADMIN_API_KEY }}
-                  theme-name: 'mindsers-blog'
+                  file: mindsers-blog.zip

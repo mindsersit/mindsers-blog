@@ -1,107 +1,83 @@
 {{!< default}}
 
-{{#contentFor 'htmlLang'}}{{@site.locale}}{{/contentFor}}
-
+{{#contentFor 'htmlLang'}}fr{{/contentFor}}
 {{#contentFor 'meta'}}
-<link rel="alternate" type="application/rss+xml" title="Mindsers Blog - All English posts"
-    href="{{@site.url}}/en/posts/rss/">
-<link rel="alternate" type="application/rss+xml" title="Mindsers Blog - All French posts"
-    href="{{@site.url}}/fr/posts/rss/">
+    <link rel="alternate" type="application/rss+xml" title="Articles en français" href="{{@site.url}}/fr/posts/rss/">
+    <link rel="alternate" type="application/rss+xml" title="Posts in English" href="{{@site.url}}/en/posts/rss/">
 {{/contentFor}}
-
 {{#contentFor 'styles'}}
-<link rel="stylesheet" type="text/css" href="{{asset "css/home.css"}}" />
+    <link rel="stylesheet" href="{{asset 'css/home.css'}}">
 {{/contentFor}}
-
 {{#contentFor 'title'}}{{meta_title}}{{/contentFor}}
 
 <div class="mds-home">
-    <header class="mds-header">
-        <div class="mds-container">
-            <div class="presentation">
-                <h1 class="mds-title">Code. Business. Café. Le blog d'un dev qui construit.</h1>
-                <p>
-                    Je suis Nathanaël — développeur, CTO et fondateur. Je partage ici ce que j'apprends en construisant : du code, du business, de la finance perso, et beaucoup de café.
-                </p>
-                {{#if @member}}
-                    {{#unless @member.paid}}
-                    <a href="{{@custom.global_cta_url}}" class="button highlighted">{{@custom.global_cta_text}}</a>
-                    {{else}}
-                    <a href="/fr/posts/" class="button">Découvre mes articles</a>
-                    {{/unless}}
+    <header class="hero mds-container">
+        <div class="presentation">
+            <h1>Code, business<br>et <em>café.</em></h1>
+            <p>Je suis Nathanaël, développeur, CTO et fondateur. J’écris sur mes projets, la vie d’entrepreneur, les finances perso et mes cafés préférés.</p>
+            <div class="hero-actions">
+                <a class="button primary" href="#articles">Lire les articles {{> "icons/arrow"}}</a>
+                {{#if @custom.global_cta_url}}
+                    <a class="text-link" href="{{@custom.global_cta_url}}">{{#if @custom.global_cta_text}}{{@custom.global_cta_text}}{{else}}En savoir plus{{/if}} {{> "icons/arrow"}}</a>
                 {{else}}
-                <p>
-                    {{#if @custom.global_cta_url}}
-                    <a href="{{@custom.global_cta_url}}" class="button highlighted">{{@custom.global_cta_text}}</a>
-                    {{else}}
-                    <a href="#/portal/signup" class="button primary">Reçois les articles par mail</a>
-                    {{/if}}
-                    <a href="/about/" class="button">En savoir plus</a>
-                </p>
+                    <a class="text-link" href="/about/">Qui suis-je ? {{> "icons/arrow"}}</a>
                 {{/if}}
             </div>
-            <div class="illustration">
-                {{> "images/developer"}}
-            </div>
         </div>
+        <img class="illustration" src="{{asset 'images/desk.webp'}}" alt="" width="1120" height="747" fetchpriority="high">
     </header>
 
-    <section class="mds-featured">
-        <div class="mds-container">
-            {{#get "posts" filter="featured:true" include="tags" limit="2"}}
-            {{#foreach posts}}
-            {{> "card"}}
-            {{/foreach}}
+    <section id="articles" class="mds-container home-section">
+        <div class="section-head">
+            <h2 class="section-title">Les derniers articles</h2>
+            <a class="text-link" href="/fr/posts/">Tous les articles {{> "icons/arrow"}}</a>
+        </div>
+        <div class="mds-postfeed">
+            {{#get "posts" filter="tag:hash-fr+tag:-[hash-email,hash-newsletter-issue,hash-partner]" include="tags" limit="3"}}
+                {{#foreach posts}}
+                    {{> "card"}}
+                {{else}}
+                    <p>Aucun article pour le moment.</p>
+                {{/foreach}}
             {{/get}}
         </div>
     </section>
 
-    <section class="post-grid">
-        <div class="mds-container">
-            <h2 class="section-title">
-                Les derniers articles
-                <a class="icon" href="{{@site.url}}/fr/posts/rss/"
-                    title="Suis mes articles avec un lecteur RSS">{{> "icons/rss"}}</a>
-            </h2>
-            <div class="mds-postfeed">
-                {{#get "posts" filter="tag:hash-fr+tag:-[hash-email,hash-newsletter-issue]" limit="5"}}
-                {{#foreach posts}}
-                {{> "thumbnail-card"}}
-                {{/foreach}}
-                {{/get}}
-                <div class="more">
-                    <p>Tu veux en lire plus ?</p>
-                    <p><a href="/fr/posts/" class="button primary">Découvre les autres articles</a></p>
-                    <p><a href="/en/posts/" class="button primary" lang="en">Browse posts in English</a></p>
+    {{#get "posts" filter="featured:true+tag:-[hash-email,hash-newsletter-issue,hash-partner]" include="tags" limit="2"}}
+        {{#if posts}}
+            <section class="mds-container home-section featured-posts">
+                <div class="section-head">
+                    <h2 class="section-title">À la une</h2>
+                    <a class="text-link" lang="en" href="/en/posts/">Read in English {{> "icons/arrow"}}</a>
                 </div>
-            </div>
-        </div>
-    </section>
+                <div class="mds-postfeed">
+                    {{#foreach posts}}
+                        {{> "card" compact=true}}
+                    {{/foreach}}
+                </div>
+            </section>
+        {{/if}}
+    {{/get}}
 
-    <section class="highlighted-band">
+    <section class="newsletter">
         <div class="mds-container">
             {{#if @member}}
-            <h2 class="section-title">
-                Tu peux aller plus loin avec mes cours et mon mentorat
-            </h2>
-            <p>
-                <a href="{{@custom.courses_url}}" class="button">En savoir plus sur mes cours</a>
-                <a href="{{@custom.booking_url}}" class="button">En savoir plus sur le mentorat</a>
-            </p>
+                <h2 class="section-title">Envie d’aller plus loin ?</h2>
+                <a href="{{@custom.courses_url}}" class="button">Mes formations</a>
+                <a href="{{@custom.booking_url}}" class="text-link">Mentorat {{> "icons/arrow"}}</a>
             {{else}}
-            <h2 id="newsletter-signup" class="section-title">
-                Rejoins les {{total_members}} personnes qui reçoivent mes articles directement dans leur boite mail
-            </h2>
-            <p>
-                <a href="#/portal/signup" class="button {{#unless @custom.global_cta_url}}primary{{/unless}}">Inscris-toi gratuitement !</a>
-            </p>
-            <p>Aucun spam. Tu peux te désinscrire en un clic à tout moment.</p>
+                <div>
+                    <h2 class="section-title" id="newsletter-signup">Le blog dans ta boîte mail</h2>
+                    <p>Rejoins les {{total_members}} lecteurs qui reçoivent mes articles. Désinscription en un clic.</p>
+                </div>
+                <a href="#/portal/signup" class="button">Je m’inscris gratuitement {{> "icons/arrow"}}</a>
             {{/if}}
         </div>
     </section>
 
     <section class="mds-testimonials">
         <div class="mds-container">
+            <h2 class="section-title">Les mots des lecteurs</h2>
             {{> "testimonials"
                 text="I discovered Mindsers on Instagram, and I learned so much since I read his blog (thanks for the C & PHP articles!). The community is the perfect environment to learn new things, come join us !"
                 people="Arthur M."

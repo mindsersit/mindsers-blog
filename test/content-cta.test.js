@@ -21,6 +21,8 @@ const path = require('path')
 
 const PARTIALS = path.join(__dirname, '..', 'partials')
 
+Handlebars.registerPartial('icons/arrow', fs.readFileSync(path.join(PARTIALS, 'icons/arrow.hbs'), 'utf8'))
+
 /* Simulation de {{#has}} : ne gère que visibility= et tag=, seuls usages ici. */
 Handlebars.registerHelper('has', function (options) {
   const { visibility, tag } = options.hash
@@ -248,6 +250,11 @@ for (const state of CARD_STATES) {
   )
 
   console.log(`  ${state.label.padEnd(36)} ${shown.join(' + ') || '(aucun)'}`)
+}
+
+for (const [visibility, label] of [['members', 'Members only'], ['paid', 'Supporters only']]) {
+  const html = render(path.join(PARTIALS, 'card.hbs'), { visibility, tags: ['#lang-en'] }, null)
+  check(html.includes('>' + label + '<'), 'card · English · missing badge ' + label)
 }
 
 console.log('')

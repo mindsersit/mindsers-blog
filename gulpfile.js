@@ -1,95 +1,69 @@
-const { series, watch, src, dest, parallel } = require('gulp')
-const pump = require('pump')
-
-// gulp plugins and utils
+const { series, parallel, watch, src, dest } = require('gulp')
+const { copyFileSync, mkdirSync } = require('node:fs')
 const livereload = require('gulp-livereload')
 const postcss = require('gulp-postcss')
 const zip = require('gulp-zip')
-const uglify = require('gulp-uglify')
 const sass = require('gulp-sass')(require('sass'))
-
-// postcss plugins
+const esbuild = require('esbuild')
 const autoprefixer = require('autoprefixer')
-const colorFunction = require('postcss-color-mod-function')
 const cssnano = require('cssnano')
-const easyimport = require('postcss-easy-import')
+const { name } = require('./package.json')
 
-function serve(done) {
-  livereload.listen()
+function styles() {
+  return src('styles/[^_]*.scss')
+    .pipe(sass())
+    .pipe(postcss([autoprefixer(), cssnano()]))
+    .pipe(dest('assets/css'))
+}
+
+async function scripts() {
+  await esbuild.build({
+    entryPoints: ['scripts/menu.js', 'scripts/post.js', 'scripts/highlighter.js'],
+    outdir: 'assets/js',
+    format: 'esm',
+    bundle: true,
+    external: ['./highlighter.js'],
+    minify: true,
+    target: 'es2020',
+  })
+}
+
+function fonts(done) {
+  mkdirSync('assets/fonts', { recursive: true })
+  mkdirSync('assets/js', { recursive: true })
+  for (const [family, variants] of Object.entries({
+    'dm-sans': ['wght-normal'],
+    newsreader: ['standard-normal', 'standard-italic'],
+  })) {
+    const dir = 'node_modules/@fontsource-variable/' + family
+    for (const variant of variants) {
+      const file = family + '-latin-' + variant + '.woff2'
+      copyFileSync(dir + '/files/' + file, 'assets/fonts/' + file)
+    }
+    copyFileSync(dir + '/LICENSE', 'assets/fonts/' + family + '-LICENSE.txt')
+  }
+  copyFileSync('node_modules/highlight.js/LICENSE', 'assets/js/highlight-LICENSE.txt')
   done()
 }
 
-const handleError = done => {
-  return err => {
-    return done(err)
-  }
+function zipper() {
+  // Gulp 5 decodes as UTF-8 by default, which would corrupt images and fonts.
+  return src(['*.hbs', 'partials/**/*.hbs', 'assets/**/*', 'package.json', 'robots.txt', 'LICENSE.md'], {
+    base: '.',
+    encoding: false,
+  })
+    .pipe(zip(name + '.zip'))
+    .pipe(dest('dist'))
 }
 
-function templates(done) {
-  pump(
-    [src(['*.hbs', '**/**/*.hbs', '!node_modules/**/*.hbs']), livereload()],
-    handleError(done)
-  )
+function serve() {
+  livereload.listen()
+  watch('styles/**/*.scss', styles)
+  watch('scripts/**/*.js', scripts)
+  watch(['*.hbs', 'partials/**/*.hbs', 'assets/**/*']).on('all', (_, file) => livereload.changed(file))
 }
 
-function styles(done) {
-  const processors = [easyimport, colorFunction(), autoprefixer(), cssnano()]
-
-  pump(
-    [
-      src('styles/*.scss', { sourcemaps: true }),
-      sass({ outputStyle: 'compressed' }).on('error', sass.logError),
-      postcss(processors),
-      dest('assets/css/', { sourcemaps: '.' }),
-      livereload(),
-    ],
-    handleError(done)
-  )
-}
-
-function scripts(done) {
-  pump(
-    [
-      src('scripts/*.js', { sourcemaps: true }),
-      uglify(),
-      dest('assets/js/', { sourcemaps: '.' }),
-      livereload(),
-    ],
-    handleError(done)
-  )
-}
-
-function zipper(done) {
-  const targetDir = 'dist/'
-  const themeName = require('./package.json').name
-  const filename = `${themeName}.zip`
-
-  pump(
-    [
-      src([
-        '**',
-        '!node_modules',
-        '!node_modules/**',
-        '!dist',
-        '!dist/**',
-        '!test',
-        '!test/**',
-      ]),
-      zip(filename),
-      dest(targetDir),
-    ],
-    handleError(done)
-  )
-}
-
-const stylesWatcher = () => watch('styles/**', styles)
-const scriptsWatcher = () => watch(['scripts/**'], scripts)
-const templatesWatcher = () =>
-  watch(['*.hbs', '**/**/*.hbs', '!node_modules/**/*.hbs'], templates)
-const watcher = parallel(scriptsWatcher, stylesWatcher, templatesWatcher)
-const build = series(styles, scripts)
-const dev = series(build, serve, watcher)
-
+const build = parallel(styles, scripts, fonts)
 exports.build = build
 exports.zip = series(build, zipper)
-exports.default = dev
+exports.default = series(build, serve)

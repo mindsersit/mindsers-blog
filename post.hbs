@@ -1,9 +1,6 @@
 {{!< default}}
 
 {{#contentFor 'styles'}}
-<link rel="prefetch" href="{{@site.url}}">
-<link rel="prerender" href="{{@site.url}}">
-
 <link rel='stylesheet' type='text/css' href='{{asset 'css/post.css'}}' />
 {{/contentFor}}
 
@@ -35,8 +32,8 @@
             <img class="mds-feature-image" srcset="{{img_url feature_image size="s"}} 300w,
                         {{img_url feature_image size="m"}} 600w,
                         {{img_url feature_image size="l"}} 1000w,
-                        {{img_url feature_image size="xl"}} 2000w" sizes="(max-width: 1000px) 1000px, 2000px"
-                loading="lazy" src="{{img_url feature_image size="xl"}}" alt="{{title}}" />
+                        {{img_url feature_image size="xl"}} 2000w" sizes="(max-width: 1080px) 90vw, 970px"
+                fetchpriority="high" src="{{img_url feature_image size="l"}}" alt="{{feature_image_alt}}" />
         </div>
         {{/if}}
         <div class="summary">
@@ -48,23 +45,23 @@
 
             <p class="mds-post-meta">
                 <time datetime="{{date format="YYYY-MM-DD"}}">{{date format="D MMM YYYY"}}</time>
-                <span class="bull">&bull;</span> {{reading_time}}
+                <span class="bull">&bull;</span> {{#has tag="#lang-fr"}}{{reading_time minute="1 min de lecture" minutes="% min de lecture"}}{{else}}{{reading_time}}{{/has}}
             </p>
         </div>
     </header>
 
     <div class="mds-share">
-        <a class="button rounded primary" href="https://www.facebook.com/sharer/sharer.php?u={{url absolute="true"}}"
+        <a class="button rounded primary" aria-label="Facebook" href="https://www.facebook.com/sharer/sharer.php?u={{url absolute="true"}}"
             target="_blank" rel="nofollow noreferrer">
             {{> "icons/facebook"}}
         </a>
         <a class="button rounded primary"
-            href="https://twitter.com/intent/tweet?url={{url absolute="true"}}&text={{title}}" target="_blank"
+            aria-label="Twitter" href="https://twitter.com/intent/tweet?url={{url absolute="true"}}&amp;text={{encode title}}" target="_blank"
             rel="nofollow noreferrer">
             {{> "icons/twitter"}}
         </a>
         <a class="button rounded primary"
-            href="https://www.linkedin.com/shareArticle?mini=true&url={{url absolute="true"}}" target="_blank"
+            aria-label="LinkedIn" href="https://www.linkedin.com/shareArticle?mini=true&url={{url absolute="true"}}" target="_blank"
             rel="nofollow noreferrer">
             {{> "icons/linkedin"}}
         </a>
@@ -106,8 +103,8 @@
     <footer class="mds-footer mds-canvas">
         <hr />
         <div class="mds-post-authors">
-            Written by {{#foreach authors}}<a href="{{url}}">{{name}}</a>{{/foreach}}<br />
-            {{^has tag="#issue"}}Published in {{tags separator=", "}}{{/has}}
+            {{#has tag="#lang-fr"}}Par{{else}}Written by{{/has}} {{#foreach authors}}<a href="{{url}}">{{name}}</a>{{/foreach}}<br />
+            {{^has tag="#issue"}}{{#has tag="#lang-fr"}}Publié dans{{else}}Published in{{/has}} {{tags separator=", "}}{{/has}}
         </div>
         <hr>
         {{#if comments}}
@@ -116,7 +113,7 @@
                 <h2>Discussions</h2>
                 <div class="mds-comments-info">
                     <div>
-                        N'oublie pas de lire les <a href="/community-guidelines/">Community Guidelines</a> avant de commenter.
+                        {{#has tag="#lang-fr"}}Lis la <a href="/community-guidelines/">charte de la communauté</a> avant de commenter.{{else}}Read the <a href="/community-guidelines/">community guidelines</a> before commenting.{{/has}}
                     </div>
                     <div>
                         {{comment_count}}

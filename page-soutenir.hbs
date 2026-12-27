@@ -6,7 +6,7 @@ Gabarit de la page de soutien (slug « soutenir »).
 Le contenu rédactionnel vient de la page elle-même, via {{content}}.
 Les formules viennent des tiers configurés dans l'admin Ghost : le gabarit
 n'en code aucune en dur, ni nom, ni prix, ni avantage.
-Les partenaires viennent des pages taggées #partner.
+Les partenaires viennent des articles taggés #partner.
 --}}
 
 {{#contentFor 'htmlLang'}}fr{{/contentFor}}
@@ -49,7 +49,7 @@ Les partenaires viennent des pages taggées #partner.
     </p>
     {{/if}}
 
-    <input type='checkbox' id='plan-period' class='plan-period-switch' />
+    <input type='checkbox' id='plan-period' class='plan-period-switch' aria-label='Facturation annuelle' />
     <div class='mds-plan-switch'>
         <label for='plan-period'>
             <span class='option option-monthly'>Mensuel</span>
@@ -60,7 +60,7 @@ Les partenaires viennent des pages taggées #partner.
 
     <section class='mds-plan-grid'>
         <div class='mds-container grid'>
-            {{#get 'tiers' include='monthly_price,yearly_price,benefits' limit='all'}}
+            {{#get 'tiers' include='monthly_price,yearly_price,benefits' limit='100'}}
                 {{#foreach tiers}}
                 {{> "plan-head"}}
                 {{/foreach}}
@@ -68,35 +68,5 @@ Les partenaires viennent des pages taggées #partner.
         </div>
     </section>
 
-    {{#get 'posts' filter='tag:hash-partner' limit='all'}}
-        {{#if posts}}
-        <section class='mds-partners'>
-            <div class='mds-container'>
-                <h2>Les partenaires du blog</h2>
-                <ul>
-                    {{#foreach posts}}
-                    <li>
-                        <a
-                            href='{{#if canonical_url}}{{canonical_url}}{{else}}{{url}}{{/if}}'
-                            title='{{title}}'
-                            target='_blank'
-                            rel='noopener noreferrer'
-                        >
-                            {{#if feature_image}}
-                            <img
-                                src='{{img_url feature_image size="m"}}'
-                                alt='{{title}}'
-                                loading='lazy'
-                            />
-                            {{else}}
-                            {{title}}
-                            {{/if}}
-                        </a>
-                    </li>
-                    {{/foreach}}
-                </ul>
-            </div>
-        </section>
-        {{/if}}
-    {{/get}}
+    {{> "partners"}}
 </div>

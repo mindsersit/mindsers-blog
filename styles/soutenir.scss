@@ -1,158 +1,38 @@
-/*
- * La page de soutien est une page : elle reprend les styles de pages.scss,
- * qui porte l'en-tête de page (titre centré, chapô) en plus du contenu.
- * pages.scss importe déjà colors, fonts, global et content.
- */
-@import 'pages';
-@import 'plans';
-
-.mds-plans {
-    /*
-     * Bascule mensuel / annuel sans JavaScript : une case à cocher masquée
-     * visuellement pilote l'affichage des données de prix par sélecteur de
-     * voisinage. L'input reste focusable au clavier.
-     */
-    input[type='checkbox'].plan-period-switch {
-        display: block;
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        margin: -1px;
-        padding: 0;
-        border: 0;
-        overflow: hidden;
-        clip: rect(0 0 0 0);
-        clip-path: inset(50%);
-        white-space: nowrap;
-    }
-
-    .mds-plan-switch {
-        text-align: center;
-
-        label {
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            cursor: pointer;
-            font-weight: 600;
-        }
-
-        .mds-toggle {
-            justify-content: flex-start;
-            margin: 10px 0;
-        }
-
-        .mds-toggle-handle {
-            transition: all 0.3s ease-in-out;
-        }
-
-        .option {
-            color: $neutral_color;
-            transition: color 0.3s ease-in-out;
-        }
-    }
-
-    .plan-period-switch:not(:checked) ~ .mds-plan-switch .option-monthly,
-    .plan-period-switch:checked ~ .mds-plan-switch .option-yearly {
-        color: $foreground_color;
-    }
-
-    .plan-period-switch:checked ~ .mds-plan-switch .mds-toggle {
-        justify-content: flex-end;
-        background: $default_gradient;
-    }
-
-    .plan-period-switch:focus-visible ~ .mds-plan-switch label {
-        outline: 2px solid $accent_color;
-        outline-offset: 4px;
-    }
-
-    .plan-period-switch:not(:checked) ~ .mds-plan-grid .yearly-plan-data {
-        display: none;
-    }
-
-    .plan-period-switch:checked ~ .mds-plan-grid .monthly-plan-data {
-        display: none;
-    }
-
-    /*
-     * Le nombre d'avantages varie d'une formule à l'autre : la carte est une
-     * colonne flex, la liste absorbe l'espace disponible et le bouton reste
-     * collé en bas. Aucune hauteur n'est figée.
-     */
-    .plan-container .plan-bg {
-        display: flex;
-        flex-direction: column;
-
-        .plan-body {
-            flex: 1 1 auto;
-        }
-
-        .plan-price {
-            margin-top: auto;
-        }
-
-        header .plan-description {
-            font-size: 0.9rem;
-            font-weight: 400;
-            margin: 10px 0 0;
-        }
-    }
-
-    .mds-plans-title {
-        text-align: center;
-        font-size: 2rem;
-        margin: 80px 0 30px;
-
-        @media (max-width: 700px) {
-            margin: 50px 0 20px;
-        }
-    }
-
-    .mds-current-plan {
-        text-align: center;
-        margin: 40px auto;
-        max-width: 700px;
-    }
-
-    .mds-partners {
-        text-align: center;
-        margin: 100px 0;
-
-        @media (max-width: 700px) {
-            margin: 50px 0;
-        }
-
-        h2 {
-            font-size: 2rem;
-            margin-bottom: 2rem;
-        }
-
-        ul {
-            list-style: none;
-            padding: 0;
-            margin: 0;
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            align-items: center;
-            gap: 40px;
-        }
-
-        img {
-            max-height: 60px;
-            max-width: 200px;
-            width: auto;
-            height: auto;
-        }
-
-        a {
-            text-decoration: none;
-            color: $accent_color;
-
-            &:hover {
-                text-decoration: underline;
-            }
-        }
-    }
+@use 'pages';
+.mds-plans { margin: 0 auto 5rem; scroll-margin-top: 2rem; }
+.mds-plans-title, .mds-current-plan { text-align: center; padding-inline: var(--gutter); }
+.mds-plans-title { font: 550 2.8rem/1.1 var(--serif); }
+.plan-period-switch { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+.mds-plan-switch {
+    margin: 1.5rem auto 2.2rem;
+    text-align: center;
+    label { cursor: pointer; display: inline-flex; gap: .75rem; align-items: center; font-weight: 650; }
+    .mds-toggle { background: var(--action); padding: 4px; display: flex; width: 52px; border-radius: 30px; }
+    .mds-toggle-handle { width: 22px; height: 22px; background: white; border-radius: 50%; }
+}
+.plan-period-switch:checked ~ .mds-plan-switch .mds-toggle { justify-content: flex-end; }
+.plan-period-switch:focus-visible ~ .mds-plan-switch label { outline: 3px solid var(--blue); outline-offset: 6px; }
+.plan-period-switch:not(:checked) ~ .mds-plan-grid .yearly-plan-data,
+.plan-period-switch:checked ~ .mds-plan-grid .monthly-plan-data { display: none; }
+.mds-plan-grid .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+    gap: 1.4rem;
+}
+.plan-container {
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    padding: clamp(1.3rem, 2.4vw, 2.2rem);
+    &.highlighted { border-color: var(--blue); }
+    .plan-bg { display: flex; flex-direction: column; height: 100%; }
+    h2 { font-size: 1.2rem; margin-bottom: 1.5rem; color: var(--blue); }
+    header > span { font: 550 2.7rem/1 var(--serif); }
+    .period { font: 1rem var(--sans); }
+    .plan-description, .notices { color: var(--muted); margin: .8rem 0 0; }
+    ul { list-style: none; padding: 1rem 0; border-top: 1px solid var(--line); }
+    li { display: flex; gap: .65rem; margin-block: .5rem; }
+    .icon { color: var(--blue); }
+    .plan-price { margin-top: auto; text-align: center; }
+    .button { width: 100%; }
+    .notices { font-size: .86rem; }
 }

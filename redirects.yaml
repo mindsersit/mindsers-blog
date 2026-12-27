@@ -20,20 +20,6 @@
     ## /emails/
     ^/email/$: /emails/
 
-    # new posts
-    ^/en(?!/post|/issue|/review|/readings|/uses)/(.+)$: /en/post/$1
-    ^/fr(?!/post|/issue|/review|/readings|/uses)/(.+)$: /fr/post/$1
-    ^/tag/(.+)$: /topic/$1
-    ^/post/(.+)$: /en/post/$1
-    ^/review/(.+)$: /en/review/$1
-    ^/issue/(.+)$: /en/issue/$1
-    ^/fr/issues/(?!rss)(?!page)(.+)$: /fr/issue/$1
-    ^/fr/reviews/(?!rss)(?!page)(.+)$: /fr/review/$1
-    ^/fr/posts/(?!rss)(?!page)(.+)$: /fr/post/$1
-
-    # new lists
-    ^/page/(.+)$: /fr/posts/page/$1
-
     # pages
     /membership/exclusive-content/: /soutenir/
     /topic/c/: /topic/c-language/
@@ -46,7 +32,7 @@
     /to-be-read/: /readings/
     /fr/uses/: /uses/
 
-    # topcis
+    # topics
     /tag/checkyourvat/: /topic/portfolio/
     /tag/simiux/: /topic/portfolio/
     /tag/findabike/: /topic/portfolio/
@@ -61,7 +47,7 @@
     # old content
     ^/201[5-7]/\d{2}/\d{2}/(.+)$: /fr/post/$1
     /fr/post/9-projets-entrainer-: /fr/post/9-projets-entrainer-coder/
-    /posts/learn-javascript-variables/#the-const-keyword: /en/post/learn-javascript-variables/#the-const-keyword
+    /posts/learn-javascript-variables/: /en/post/learn-javascript-variables/
     /fr/post/travel-dev-life-budapest/: /fr/post/coder-digital-nomad-travel-budapest/
     /fr/bonjour-tout-le-monde/: https://nathanaelcherrier.dev/fr/
     /fr/post/ghost-ngnix-how-to/: /fr/post/ghost-nginx-how-to/
@@ -75,6 +61,21 @@
     /fr/smalllink/: /topic/portfolio/
     /fr/simiux/: /topic/portfolio/
     /fr/find-a-bike/: /topic/portfolio/
+
+    # Keep broad patterns after explicit paths. Ghost applies the first match.
+    # new posts
+    ^/en(?!/post|/issue|/review|/readings|/uses)/(.+)$: /en/post/$1
+    ^/fr(?!/post|/issue|/review|/readings|/uses)/(.+)$: /fr/post/$1
+    ^/tag/(.+)$: /topic/$1
+    ^/post/(.+)$: /en/post/$1
+    ^/review/(.+)$: /en/review/$1
+    ^/issue/(.+)$: /en/issue/$1
+    ^/fr/issues/(?!rss)(?!page)(.+)$: /fr/issue/$1
+    ^/fr/reviews/(?!rss)(?!page)(.+)$: /fr/review/$1
+    ^/fr/posts/(?!rss)(?!page)(.+)$: /fr/post/$1
+
+    # new lists
+    ^/page/(.+)$: /fr/posts/page/$1
 
 302:
     /tag/currency/: /posts/

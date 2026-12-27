@@ -1,195 +1,52 @@
-.mds-card {
-    border-radius: 4px;
-    margin: 10px;
-    box-sizing: border-box;
-    padding: 0;
-    $padding: 15px;
-
-    .mds-card-link {
-        box-sizing: border-box;
-        text-decoration: none;
-        color: $foreground_color;
-        display: inline-block;
-        background-color: $background_color;
-        width: 100%;
-        border-width: 4px;
-        border-radius: 3px;
-        padding: $padding;
-        position: relative;
-
-        .mds-card-meta {
-            font-size: 0.9em;
-            font-weight: 300;
-
-            .premium-label {
-                background-color: $premium_color;
-                border-radius: 2px;
-                padding: 2px;
-
-                @media (prefers-color-scheme: dark) {
-                    color: $background_color;
-                }
-            }
-
-            .member-label {
-                background-color: rgba($secondary_color, 0.3);
-                border-radius: 2px;
-                padding: 2px;
-
-                @media (prefers-color-scheme: dark) {
-                    background-color: rgba($secondary_color, 0.9);
-                }
-            }
-
-            .sponsored-label {
-                background-color: rgba(#e74c3c, 1);
-                border-radius: 2px;
-                padding: 2px;
-
-                @media (prefers-color-scheme: dark) {
-                    background-color: rgba(#e74c3c, 0.9);
-                }
-            }
-        }
-
-        .cta {
-            color: $accent_color;
-            font-size: 0.85em;
-            font-weight: 600;
-
-            @media (hover: hover) {
-                visibility: hidden;
-            }
-        }
-
-        p {
-            font-size: 0.85em;
-            font-family: $serif;
-        }
-
-        h2 {
-            margin-top: 0;
-            margin-bottom: 10px;
-        }
-
-        &::after {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            height: 100%;
-            width: 100%;
-            background: $default_gradient;
-            border-radius: 6px;
-            z-index: -1;
-            animation: rotate 3s ease alternate infinite;
-            background-size: 300% 300%;
-        }
-
-        &:focus,
-        &:hover {
-            border-width: 0;
-
-            .cta {
-                visibility: inherit;
-            }
-
-            &::after {
-                top: calc(-1 * 3px);
-                left: calc(-1 * 3px);
-                height: calc(100% + 3px * 2);
-                width: calc(100% + 3px * 2);
-            }
-        }
-    }
-
-    &.mds-thumbnail-card {
-        margin: 20px;
-
-        @media (max-width: 1024px) {
-            margin: 15px;
-        }
-
-        .mds-card-link {
-            height: 400px;
-            padding: 0;
-            background: unset;
-
-            .mds-card-content-container {
-                margin: 0;
-                overflow: hidden;
-                height: 100%;
-                width: 100%;
-                box-sizing: border-box;
-                border-radius: 3px;
-                position: relative;
-
-                .mds-card-image {
-                    width: calc(100% * 1.5);
-                    position: relative;
-                    left: -25%;
-                    object-fit: cover;
-                }
-
-                .mds-card-content {
-                    display: flex;
-                    flex-direction: column;
-                    justify-content: space-between;
-                    width: 100%;
-                    box-sizing: border-box;
-                    position: absolute;
-
-                    top: unset;
-                    bottom: 0;
-                    padding: 15px;
-                    background-color: $background_color;
-                    transition: bottom 0.8s ease-in-out;
-
-                    @media (hover: hover) {
-                        top: 295px;
-                        bottom: -105px;
-                        p,
-                        .cta {
-                            display: none;
-                        }
-                    }
-                }
-            }
-
-            &::after {
-                top: calc(-1 * 3px);
-                left: calc(-1 * 3px);
-                height: calc(100% + 3px * 2);
-                width: calc(100% + 3px * 2);
-            }
-
-            &:hover {
-                .mds-card-content {
-                    top: unset;
-                    bottom: 0;
-
-                    p,
-                    .cta {
-                        display: block;
-                    }
-                }
-
-                &::after {
-                    box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
-                }
-            }
-        }
-    }
+.mds-postfeed {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3.25rem clamp(1.25rem, 2.3vw, 2rem);
+    @media (max-width: 960px) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media (max-width: 640px) { grid-template-columns: 1fr; gap: 2.5rem; }
 }
-
-@keyframes rotate {
-    0% {
-        background-position: 0% 50%;
+.mds-card-link {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-height: 100%;
+    text-decoration: none;
+    color: var(--ink);
+    &:hover .mds-card-title { color: var(--blue); }
+    p {
+        margin: .75rem 0 1.1rem;
+        color: var(--muted);
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        overflow-wrap: anywhere;
     }
-    50% {
-        background-position: 100% 50%;
-    }
-    100% {
-        background-position: 0% 50%;
-    }
+    .text-link { margin-top: auto; font-size: .9rem; }
+}
+.card-image {
+    width: 100%;
+    aspect-ratio: 5 / 3;
+    object-fit: cover;
+    border-radius: .8rem;
+    margin-bottom: 1.2rem;
+    background: var(--wash);
+    &.no-image { display: grid; place-items: center; font: bold 4rem monospace; color: var(--blue); }
+}
+.card-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    font-size: .82rem;
+    gap: .35rem .65rem;
+    color: var(--muted);
+    font-weight: 500;
+    margin-bottom: .65rem;
+    time + span::before { content: '·'; margin-right: .65rem; }
+    .category, .premium-label, .member-label, .sponsored-label { font-weight: 700; color: var(--blue); }
+}
+.mds-card-title {
+    font-size: clamp(1.4rem, 1.85vw, 1.7rem);
+    line-height: 1.22;
+    text-wrap: pretty;
 }
