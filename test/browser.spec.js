@@ -871,6 +871,77 @@ test('landing pages keep the brand, legal links and cookie settings without comp
   }
 })
 
+test('shared subjects outrank broad categories and each related card appears once', async ({ page }) => {
+  const swift = { name: 'Swift', slug: 'swift', accent_color: '#bf360c' }
+  const ios = { name: 'iOS', slug: 'ios' }
+  const post = { ...sample, tags: [...sample.tags, swift, ios] }
+  const other = (id, day, ...tags) => ({
+    ...sample, id, url: '/' + id + '/', tags: ['#lang-fr', ...tags], published_at: '2026-03-0' + day,
+    title: 'Une introduction à Swift et au développement sur iOS', feature_image: '/assets/images/desk.webp',
+  })
+  const coding = sample.tags[1]
+  const posts = [post, ...[9, 8, 7].map(day => other('recent' + day, day, coding)),
+    other('ios', 5, ios), other('swift', 4, swift), other('both', 1, coding, swift, ios)]
+  await open(page, 'post', { post, posts })
+  const cards = page.locator('.mds-readmore .mds-card-link')
+  await expect(cards).toHaveCount(3)
+  expect(await cards.evaluateAll(links => links.map(a => a.pathname))).toEqual(['/both/', '/ios/', '/swift/'])
+  await expect(cards.first().locator('.category')).toHaveText('Swift')
+  await expect(cards.first().locator('.category')).toHaveAttribute('style', /#bf360c/)
+  for (const width of [320, 390, 840, 841, 1280]) {
+    await page.setViewportSize({ width, height: 844 })
+    expect(await cards.evaluateAll(links => links.every(link => {
+      const bounds = selector => link.querySelector(selector).getBoundingClientRect()
+      return link.scrollWidth <= link.clientWidth && bounds('.card-meta').bottom <= bounds('h3').top + 1
+    }))).toBe(true)
+    if (width <= 840) {
+      expect((await cards.first().locator('h3').boundingBox()).width).toBeGreaterThan(width / 2)
+    }
+  }
+})
+
+test('mixed covers keep a consistent desktop row and available thumbnails on phones', async ({ page }) => {
+  const posts = ['one', 'two', 'three'].map(id => ({
+    ...sample, id, url: '/' + id + '/', feature_image: id === 'two' ? null : '/assets/images/desk.webp',
+  }))
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await open(page, 'post', { posts })
+  const feed = page.locator('.mds-readmore')
+  await expect(feed.locator('img:visible')).toHaveCount(0)
+  const tops = await feed.locator('.card-meta').evaluateAll(rows => rows.map(row => row.getBoundingClientRect().top))
+  expect(new Set(tops).size).toBe(1)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(feed.locator('img:visible')).toHaveCount(2)
+})
+
+test('recommendations use the current member’s bookmarks and resume only accessible articles', async ({ page }) => {
+  const posts = ['saved', 'started', 'locked'].map(id => ({
+    ...sample, id, url: '/' + id + '/', access: id !== 'locked', visibility: id === 'locked' ? 'paid' : 'public',
+  }))
+  const items = posts.map(({ id }) => ({ id, title: 'Old title', path: '/old-url/', saved: 1, progress: id === 'saved' ? 0 : 42 }))
+  await page.addInitScript(items => localStorage.setItem('mds:reading:v1:first', JSON.stringify({ items })), items)
+  await open(page, 'post', { member: reader, posts })
+  const links = page.locator('.mds-readmore a')
+  await expect(links.locator('.reading-status')).toHaveText(['Enregistré', 'Enregistré', 'Enregistré'])
+  await expect(links.nth(1)).toContainText('Reprendre à 42 %')
+  await expect(links.nth(1)).toHaveAttribute('href', '/started/#mds-resume')
+  await expect(links.last()).toContainText('Réservé aux soutiens')
+  await expect(links.last()).toHaveAttribute('href', '/locked/')
+  await expect(links.last()).not.toContainText('Reprendre')
+  await page.evaluate(() => {
+    localStorage.clear()
+    window.dispatchEvent(new StorageEvent('storage'))
+  })
+  await expect(links.locator('.reading-status')).toHaveText(['', '', ''])
+  await expect(links.nth(1)).toHaveAttribute('href', '/started/')
+  await expect(links.nth(1)).toContainText('Lire l’article')
+  for (const member of [null, { uuid: 'second' }]) {
+    await open(page, 'post', { member, posts })
+    await expect(links.nth(1)).toHaveAttribute('href', '/started/')
+    await expect(links.nth(1)).not.toContainText('Enregistré')
+  }
+})
+
 test('series chapters expand with the keyboard and lead to the next chapter', async ({ page }) => {
   const tag = { name: '#series-web', slug: 'hash-series-web', visibility: 'internal' }
   const post = { ...sample, tags: ['#lang-en', tag], published_at: '2025' }
@@ -881,6 +952,31 @@ test('series chapters expand with the keyboard and lead to the next chapter', as
   await expect(page.locator('.chapters [aria-current=page]')).toBeVisible()
   await expect(page.locator('.chapters summary')).toContainText('Chapter 1 of 2')
   await expect(page.locator('.next-chapter')).toHaveAttribute('href', '/next/')
+  await expect(page.locator('.next-chapter')).toContainText('Next chapter 2 / 2')
+  await expect(page.locator('.mds-readmore')).toBeHidden()
+  await open(page, 'custom-series', { post: next, posts: [next, post] })
+  await expect(page.locator('.next-chapter')).toHaveCount(0)
+})
+
+test('a series promotes the next chapter once and backfills its place in further reading', async ({ page }) => {
+  const tag = { name: '#series-web', slug: 'hash-series-web', visibility: 'internal' }
+  const post = { ...sample, tags: [...sample.tags, tag], published_at: '2025' }
+  const next = { ...post, id: 'next', url: '/next/', title: 'Les balises <script> & <style>', published_at: '2026' }
+  const posts = [next, post, ...['a', 'b', 'c'].map(id => ({ ...sample, id, url: '/' + id + '/' }))]
+  await page.addInitScript(() => localStorage.setItem('mds:reading:v1:first', JSON.stringify({
+    items: [{ id: 'next', title: 'Next', path: '/next/', saved: 1, progress: 55 }],
+  })))
+  await page.setViewportSize({ width: 320, height: 700 })
+  await open(page, 'custom-series', { post, posts, member: reader })
+  const chapter = page.locator('.next-chapter')
+  await expect(chapter).toHaveAttribute('rel', 'next')
+  await expect(chapter).toHaveAttribute('href', '/next/#mds-resume')
+  await expect(chapter.locator('strong')).toHaveText(next.title)
+  await expect(chapter).toContainText('Chapitre suivant 2 / 2')
+  await expect(chapter).toContainText('Enregistré · Reprendre à 55 %')
+  await expect(page.locator('.mds-readmore .mds-card-link')).toHaveCount(3)
+  await expect(page.locator('.mds-readmore a[href^="/next/"]')).toHaveCount(0)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
 })
 
 test('the current plan is grouped with its title and stays clear of the price', async ({ page }) => {

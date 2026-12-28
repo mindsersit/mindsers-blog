@@ -34,6 +34,32 @@ if (root?.dataset.reader) {
   update()
 }
 
+function readingLinks(french) {
+  const links = [...document.querySelectorAll('.mds-readmore a[data-reading-id], .next-chapter[data-reading-id]')]
+  const entries = links.map(link => {
+    const status = document.createElement('span')
+    status.className = 'reading-status'
+    const action = link.querySelector('.text-link span')
+    const label = action?.textContent
+    const href = link.getAttribute('href')
+    const row = link.querySelector('.related-action') || link
+    row.append(status)
+    return { link, href, status, action, label }
+  })
+
+  return items => {
+    for (const { link, href, status, action, label } of entries) {
+      const item = items.find(entry => entry.id === link.dataset.readingId)
+      const progress = link.hasAttribute('data-readable') && item?.progress
+      const resume = progress ? (french ? 'Reprendre à ' + progress + ' %' : 'Resume at ' + progress + '%') : ''
+      const saved = item?.saved ? (french ? 'Enregistré' : 'Saved') : ''
+      status.textContent = [saved, !action && resume].filter(Boolean).join(' · ')
+      if (action) action.textContent = resume || label
+      link.setAttribute('href', href + (progress ? '#mds-resume' : ''))
+    }
+  }
+}
+
 function articleTools(tools, update) {
   const { post: id, url: path } = tools.dataset
   const article = tools.closest('article')
@@ -42,6 +68,7 @@ function articleTools(tools, update) {
   const bookmark = tools.querySelector('.bookmark')
   const resume = tools.querySelector('.resume')
   const french = article.lang === 'fr'
+  const updateLinks = readingLinks(french)
   let remember, position, timer
   let finished = false
 
@@ -105,6 +132,7 @@ function articleTools(tools, update) {
 
   let first = true
   return library => {
+    updateLinks(library.items)
     const item = library.items.find(item => item.id === id)
     bookmark.setAttribute('aria-pressed', String(Boolean(item?.saved)))
     if (!resume) return

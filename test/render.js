@@ -113,7 +113,7 @@ function render(name, { member = null, custom = {}, posts = [sample], tiers = pl
         if (options.hash.visibility === 'public') return !internal
         if (options.hash.visibility === 'internal') return internal
         return true
-      }).slice(0, options.hash.limit)
+      }).slice((options.hash.from || 1) - 1, options.hash.to).slice(0, options.hash.limit)
       const fn = options.fn
       return templates.helpers.each.call(this, visible, { ...options, fn(item, frame) {
         frame.data.number = frame.data.index + 1

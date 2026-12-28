@@ -50,9 +50,20 @@ edition and `#lang-en` on the English edition. A unique published match in the
 other language adds a link under the byline and an alternate link in the page
 head. No matching edition or multiple matches in that language means no link.
 
-The article footer suggests up to three posts in the same language. It starts
-with the first public tag and fills available places with recent posts. Email
-content, newsletter issues, partners and the current post are excluded.
+The article footer suggests up to three posts in the same language. It excludes
+the current post, email content, newsletter issues and partners. Ghost renders
+matches for the first public tag and fills empty places with recent articles.
+
+Put the most useful subjects among the first four public tags. For each of the
+next three tags, Ghost supplies up to three more candidates. The browser ranks
+unique posts by the number of specific topics in common, then by all shared
+topics and publication date. The broad sections `coding`, `business`, `coffee`
+and `finance` count only in the second comparison.
+
+On the Series template, the next chapter has a separate link above the footer
+and is excluded from the three suggestions. Members see their saved articles
+and can resume accessible ones from the position stored in this browser.
+Without JavaScript the original Ghost suggestions and chapter list still work.
 
 ## Development
 

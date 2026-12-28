@@ -3,7 +3,7 @@
     <div class="mds-postfeed">
         {{#foreach tags visibility="public" limit="1"}}
             {{#get "posts" filter=(concat ../base "+tag:" slug) include="tags" limit="3"}}
-                {{#foreach posts}}{{> "card" home=true}}{{/foreach}}
+                {{#foreach posts}}{{> "card" related=true compact=true}}{{/foreach}}
                 {{#match posts.length 2}}
                     {{> "related-recent" filter=(concat ../../base "+tag:-" ../slug) count="1"}}
                 {{else match posts.length 1}}
@@ -16,4 +16,17 @@
             {{> "related-recent" filter=base count="3"}}
         {{/foreach}}
     </div>
+    {{!-- Keep three usable links without JS. Extra candidates stay inert until selected. --}}
+    <template>
+        {{#foreach tags visibility="public"}}
+            <span class="category" data-topic="{{slug}}"{{#if accent_color}} style="--accent: {{accent_color}}"{{/if}}>{{> "tag-name" french=../french}}</span>
+        {{/foreach}}
+        {{#foreach tags visibility="public" from="2" to="4"}}
+            {{> "related-recent" filter=(concat ../base "+tag:" slug) count="3"}}
+        {{/foreach}}
+        {{#match variant "series"}}
+            {{!-- Allow for the next chapter already being one of the three suggestions. --}}
+            {{> "related-recent" filter=base count="4"}}
+        {{/match}}
+    </template>
 </aside>

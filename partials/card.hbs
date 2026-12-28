@@ -1,11 +1,12 @@
 <article class="mds-card {{post_class}}" lang="{{#has tag='#lang-fr'}}fr{{else}}en{{/has}}">
-    <a class="mds-card-link" href="{{url}}">
-        {{#if row}}
-            {{#if feature_image}}
+    <a class="mds-card-link" href="{{url}}"{{#if related}} data-reading-id="{{id}}"{{#if access}} data-readable{{/if}}
+        data-topics="{{#foreach tags visibility='public'}}{{slug}} {{/foreach}}"{{/if}}>
+        {{#if feature_image}}
+            {{#if row}}
                 {{> "responsive-image" image=feature_image imageClass="card-image" card=true sizes="(max-width: 560px) 68px, 96px" alt=""}}
-            {{/if}}
-        {{else unless compact}}
-            {{#if feature_image}}
+            {{else if related}}
+                {{> "responsive-image" image=feature_image imageClass="card-image" card=true sizes="(max-width: 840px) 112px, 380px" alt=""}}
+            {{else unless compact}}
                 {{#if home}}
                     {{> "responsive-image" image=feature_image imageClass="card-image" card=true sizes="(max-width: 640px) 92vw, (max-width: 960px) 45vw, 380px" alt=""}}
                 {{else}}
@@ -28,7 +29,11 @@
             {{/if}}
             {{#unless row}}<p>{{excerpt}}</p>{{/unless}}
         </div>
-        {{#if home}}
+        {{#if related}}
+            <span class="related-action">
+                <span class="text-link"><span>{{#has tag='#lang-fr'}}Lire l’article{{else}}Read article{{/has}}</span> {{> "icons/arrow"}}</span>
+            </span>
+        {{else if home}}
             <span class="text-link">{{#has tag='#lang-fr'}}Lire l’article{{else}}Read article{{/has}} {{> "icons/arrow"}}</span>
         {{/if}}
     </a>

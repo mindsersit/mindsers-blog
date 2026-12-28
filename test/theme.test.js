@@ -426,6 +426,27 @@ test('related reading fills three slots by topic then language, excluding specia
   assert.doesNotMatch(english, /href="\/story\/(both|match|current)\//)
 })
 
+test('additional suggestions use bounded public topics and the same language and collection filters', () => {
+  const tags = ['swift', 'ios', 'xcode', 'mac'].map(slug => ({ name: slug, slug }))
+  const post = story('current', internalTag('private'), '#lang-fr', coding, ...tags)
+  const posts = [
+    post, ...['a', 'b', 'c'].map(id => story(id, '#lang-fr', coding)),
+    story('secondary', '#lang-fr', tags[0], internalTag('private')),
+    story('other', '#lang-en', tags[0]), story('both', '#lang-en', '#lang-fr', tags[1]),
+    ...['email', 'newsletter-issue', 'partner'].map(tag => story(tag, '#lang-fr', tags[2], internalTag(tag))),
+  ]
+  const queries = []
+  const html = render('post', { post, posts, onGet(type, { filter }) {
+    if (filter?.startsWith('id:-current')) queries.push(filter.split('+').pop())
+  } })
+  const [visible, extra] = html.split('<aside class="mds-readmore')[1].split('</aside>')[0].split('<template>')
+  assert.deepEqual(queries, ['tag:coding', 'tag:swift', 'tag:ios', 'tag:xcode'])
+  assert.equal((visible.match(/mds-card-link/g) || []).length, 3)
+  assert.doesNotMatch(visible, /secondary/)
+  assert.deepEqual([...extra.matchAll(/data-reading-id="([^"]+)"/g)].map(m => m[1]), ['secondary'])
+  assert.doesNotMatch(extra, /hash-|#private/)
+})
+
 test('an explicit translation has matching head and reader links, ambiguity suppresses both', () => {
   const pair = internalTag('pair-recursion')
   const fr = story('fr', '#lang-fr', pair)
