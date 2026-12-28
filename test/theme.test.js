@@ -23,15 +23,15 @@ test('only paid accounts see the premium welcome message', () => {
   }
   const free = render('welcome-premium', { member: { paid: false } })
   assert.doesNotMatch(free, /Ton accès est actif/)
-  assert.match(free, /soutenir\/#formules/)
+  assert.match(free, /support\/#plans/)
   assert.match(render('welcome-premium', { member: { paid: true } }), /Ton accès est actif/)
 })
 
 test('existing members see the right subscription options', () => {
-  const free = render('page-soutenir', { member: { paid: false } })
+  const free = render('page-support', { member: { paid: false } })
   assert.match(free, /portal\/signup\/coffee\/monthly/)
   assert.doesNotMatch(free, /portal\/signup\/free/)
-  const paid = render('page-soutenir', { member: { paid: true } })
+  const paid = render('page-support', { member: { paid: true } })
   assert.match(paid, /portal\/account/)
   assert.doesNotMatch(paid, /portal\/signup/)
 })
@@ -51,7 +51,7 @@ test('specific redirects win over migration patterns', () => {
   }
   for (const lang of ['en', 'fr']) {
     for (const old of ['membership', 'pricing']) {
-      assert.equal(destination('/' + lang + '/' + old + '/'), '/soutenir/')
+      assert.equal(destination('/' + lang + '/' + old + '/'), '/support/')
     }
     assert.equal(destination('/' + lang + '/old-post/'), '/' + lang + '/post/old-post/')
     assert.equal(destination('/' + lang + '/posts/rss/'), undefined)
@@ -66,6 +66,7 @@ test('retired hubs redirect to pages that still exist', () => {
   assert.ok(emails && routes.collections[emails[1]])
   assert.equal(rules['/topic/tech/'], '/topic/coding/')
   assert.equal(rules['/fr/readings/'], '/readings/')
+  assert.equal(rules['/soutenir/'], '/support/')
 })
 
 test('author pages list restricted posts with their access label', () => {
@@ -129,7 +130,7 @@ test('the homepage uses the selected cover, introduction and safely escaped head
 test('post and page covers preserve editorial captions, alt text and page visibility', () => {
   const post = { ...sample, feature_image: '/photo.png', feature_image_alt: 'An example',
     feature_image_caption: 'Photo by <a href="/credit/">Author</a>', html: '<p>Page text</p>' }
-  for (const name of ['page', 'page-soutenir', 'post']) {
+  for (const name of ['page', 'page-support', 'post']) {
     const html = render(name, { post })
     assert.match(html, /alt="An example"/)
     assert.match(html, /<figcaption>Photo by <a href="\/credit\/">Author<\/a><\/figcaption>/)
@@ -221,13 +222,13 @@ test('Ghost social profiles override footer defaults, which can also be disabled
 test('membership controls reflect disabled, invitation-only and free-only settings', () => {
   for (const members_enabled of [false, true]) {
     const site = { allow_self_signup: false, paid_members_enabled: false, donations_enabled: false, members_enabled }
-    for (const name of ['home', 'post', 'page-soutenir', 'welcome', 'welcome-premium']) {
+    for (const name of ['home', 'post', 'page-support', 'welcome', 'welcome-premium']) {
       const html = render(name, { site })
-      assert.doesNotMatch(html, /portal\/(signup|support)|href="#formules"|plan-period/)
+      assert.doesNotMatch(html, /portal\/(signup|support)|href="#plans"|plan-period/)
       assert.equal(html.includes('href="/membership/"'), members_enabled)
     }
   }
-  const free = render('page-soutenir', { site: { paid_members_enabled: false } })
+  const free = render('page-support', { site: { paid_members_enabled: false } })
   assert.match(free, /portal\/signup\/free/)
   assert.doesNotMatch(free, /portal\/signup\/coffee|plan-period/)
 })
@@ -292,7 +293,7 @@ test('free members see localized articles and native account controls without th
   const html = render('account', { member, posts, context: 'membership' })
   assert.match(html, /Bonjour <em>&lt;Léa&gt;<\/em>/)
   assert.match(html, /Compte gratuit/)
-  assert.match(html, /href="\/soutenir\/#formules"/)
+  assert.match(html, /href="\/support\/#plans"/)
   assert.match(html, /href="#\/portal\/account\/newsletters"/)
   assert.match(html, /href="#\/portal\/account\/profile"/)
   assert.match(html, /data-members-signout/)
@@ -303,7 +304,7 @@ test('free members see localized articles and native account controls without th
   const en = render('account', { member, posts, site: { locale: 'en', paid_members_enabled: false } })
   assert.match(en, /Latest articles/)
   assert.match(en, /href="\/story\/en\//)
-  assert.doesNotMatch(en, /href="\/story\/fr\/|\/soutenir\/#formules|locked-bonus/)
+  assert.doesNotMatch(en, /href="\/story\/fr\/|\/support\/#plans|locked-bonus/)
 })
 
 test('only paid subscribers see dashboard bonuses when available in their language', () => {
@@ -333,7 +334,7 @@ test('member billing uses Ghost’s next payment and suppresses canceled or unce
   const active = dashboard({})
   assert.match(active, /Un café/)
   assert.match(active, /Prochain paiement[\s\S]+3,50[\s\S]+19 janvier 2027/)
-  assert.doesNotMatch(active, /Ancien|5,00|\/soutenir\/#formules|portal\/signup/)
+  assert.doesNotMatch(active, /Ancien|5,00|\/support\/#plans|portal\/signup/)
   assert.match(dashboard({ status: 'trialing' }), /Essai en cours/)
   const ending = dashboard({ cancel_at_period_end: true })
   assert.match(ending, /Accès jusqu’au/)
@@ -652,22 +653,22 @@ test('support page links to published French examples, puts plans before editori
     { ...sample, slug: 'comprendre-fonctions-recursives', url: '/other/', tags: ['#lang-fr'] },
     { ...sample, url: '/partner/', tags: ['#partner'] },
   ]
-  const page = render('page-soutenir', { post, collection })
+  const page = render('page-support', { post, collection })
   assert.ok(page.indexOf('Le blog reste gratuit') < page.indexOf('href="/example/"'))
-  assert.ok(page.indexOf('href="/example/"') < page.indexOf('id="formules"'))
-  assert.ok(page.indexOf('id="formules"') < page.indexOf('Merci aux lecteurs'))
+  assert.ok(page.indexOf('href="/example/"') < page.indexOf('id="plans"'))
+  assert.ok(page.indexOf('id="plans"') < page.indexOf('Merci aux lecteurs'))
   assert.match(page, /Simulateur de salaire/)
   assert.doesNotMatch(page, /href="\/other\/"/)
   assert.equal(page.match(/href="\/partner\/"/g).length, 1)
-  assert.doesNotMatch(render('page-soutenir'), /class="support-bonuses/)
-  assert.doesNotMatch(render('page-soutenir', { collection, site: { paid_members_enabled: false } }), /class="support-bonuses/)
+  assert.doesNotMatch(render('page-support'), /class="support-bonuses/)
+  assert.doesNotMatch(render('page-support', { collection, site: { paid_members_enabled: false } }), /class="support-bonuses/)
 })
 
 test('the support page marks only the configured personal tier and falls back for other paid tiers', () => {
   const tiers = ['Solo', 'Agence', 'Autre'].map((name, i) => ({
     id: 'tier' + i, name, currency: 'EUR', monthly_price: 500, yearly_price: 5000,
   }))
-  const html = render('page-soutenir', { tiers, custom: { supporter_tier: 'Solo', partner_tier: 'Agence' } })
+  const html = render('page-support', { tiers, custom: { supporter_tier: 'Solo', partner_tier: 'Agence' } })
   assert.equal(html.match(/plan-container highlighted/g).length, 1)
   assert.match(html, /data-portal="signup\/tier0\/monthly">\s*Offrir un café/)
   assert.match(html, /data-portal="signup\/tier1\/yearly">\s*Devenir partenaire/)
@@ -679,11 +680,11 @@ test('the support page marks the active plan and ignores cancelled subscriptions
     { status: 'active', tier: { id: 'coffee', name: 'Un café' } },
     { status: 'canceled', tier: { id: 'old', name: 'Previous plan' } },
   ] }
-  const html = render('page-soutenir', { member })
+  const html = render('page-support', { member })
   assert.match(html, /Formule actuelle · Un café/)
   assert.match(html, /<h3>Un café<\/h3>\s*<strong class="current-plan-label">Formule actuelle<\/strong>/)
   assert.doesNotMatch(html, /Previous plan|portal\/signup/)
-  assert.match(render('page-soutenir', { member: { paid: false } }), /Formule actuelle/)
+  assert.match(render('page-support', { member: { paid: false } }), /Formule actuelle/)
 })
 
 test('shared labels follow the publication locale and the menu promotion is opt-in', () => {
@@ -711,10 +712,10 @@ test('series navigation orders the same-language chapters and marks the current 
 })
 
 test('donation links are independent of recurring paid subscriptions', () => {
-  const hidden = render('page-soutenir', { site: { donations_enabled: false } })
+  const hidden = render('page-support', { site: { donations_enabled: false } })
   assert.doesNotMatch(hidden, /portal\/support/)
   assert.match(hidden, /portal\/signup\/coffee/)
-  const donations = render('page-soutenir', { site: { paid_members_enabled: false, donations_enabled: true } })
+  const donations = render('page-support', { site: { paid_members_enabled: false, donations_enabled: true } })
   assert.match(donations, /portal\/support/)
   assert.doesNotMatch(donations, /portal\/signup\/coffee/)
 })

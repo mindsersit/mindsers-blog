@@ -30,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+-   Move the support page from `/soutenir/` to `/support/`. Rename the Ghost page slug and upload `redirects.yaml` when deploying.
 -   Refresh the Ghost 6 theme with a new homepage, responsive article layouts, self-hosted fonts and a simplified pricing grid.
 -   Load syntax highlighting locally on demand. Remove obsolete account styles and production source maps.
 -   Redesign the support page, the end of articles and the footer.
