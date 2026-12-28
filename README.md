@@ -134,8 +134,9 @@ link and requests a one-time code. Portal handles code entry. Returning to the
 same page after sign-in opens the dashboard. Sign-in links on locked articles
 still open Portal in place so the reader can resume the article.
 
-The dashboard lists recent articles and bonus posts separately, using the
-reader's access to label each bonus. Ghost supplies subscription status and
+The dashboard lists recent articles for every member. Only members with
+`@member.status` set to `paid` see the separate bonus section. Each bonus
+keeps its individual access label. Ghost supplies subscription status and
 the next payment after discounts. Portal handles profile changes, newsletter
 languages, billing and cancellations. Free signup links open the free plan
 directly. The plan buttons on `/soutenir/` retain the selected billing period.

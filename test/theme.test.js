@@ -196,7 +196,7 @@ test('free calls to action skip plan selection and locked posts retain in-place 
   assert.match(render('home'), /class="signin-link" href="\/membership\/"/)
 })
 
-test('member space shows localized articles, locked bonuses and native account controls', () => {
+test('free members see localized articles and native account controls without the bonus section', () => {
   const member = { firstname: '<Léa>', email: 'lea@example.test', paid: false }
   const posts = [story('fr', '#lang-fr'), story('en', '#lang-en'),
     { ...story('bonus', '#lang-fr', '#additional-content'), access: false },
@@ -210,12 +210,30 @@ test('member space shows localized articles, locked bonuses and native account c
   assert.match(html, /data-members-signout/)
   assert.doesNotMatch(html, /portal\/signup|data-members-form|Prochain paiement/)
   const main = html.split('</main>')[0]
-  assert.match(main, /locked-bonus/)
-  assert.deepEqual([...main.matchAll(/href="\/story\/([^/]+)/g)].map(m => m[1]), ['fr', 'bonus'])
+  assert.doesNotMatch(main, /Les bonus|href="\/bonus\/"|locked-bonus/)
+  assert.deepEqual([...main.matchAll(/href="\/story\/([^/]+)/g)].map(m => m[1]), ['fr'])
   const en = render('account', { member, posts, site: { locale: 'en', paid_members_enabled: false } })
   assert.match(en, /Latest articles/)
   assert.match(en, /href="\/story\/en\//)
   assert.doesNotMatch(en, /href="\/story\/fr\/|\/soutenir\/#formules|locked-bonus/)
+})
+
+test('only paid subscribers see dashboard bonuses when available in their language', () => {
+  const posts = [story('fr', '#lang-fr'), story('bonus', '#lang-fr', '#additional-content')]
+  const dashboard = (member, locale = 'fr') => render('account', {
+    member: { uuid: 'reader', ...member }, posts, site: { locale },
+  }).split('</main>')[0]
+  const paid = dashboard({ paid: true })
+  assert.match(paid, /Les bonus/)
+  assert.match(paid, /href="\/bonus\/"/)
+  assert.match(paid, /href="\/story\/bonus\/"/)
+  for (const member of [{ paid: false }, { paid: true, status: 'comped' }]) {
+    const main = dashboard(member)
+    assert.match(main, /Mes lectures/)
+    assert.match(main, /href="\/story\/fr\/"/)
+    assert.doesNotMatch(main, /Les bonus|href="\/bonus\/"|href="\/story\/bonus\/"/)
+  }
+  assert.doesNotMatch(dashboard({ paid: true }, 'en'), /Bonus posts|href="\/bonus\/"/)
 })
 
 test('member billing uses Ghost’s next payment and suppresses canceled or uncertain amounts', () => {

@@ -39,7 +39,7 @@ function render(name, { member = null, custom = {}, posts = [sample], tiers = pl
     },
     page: { show_title_and_feature_image: true, ...page },
     custom: { ...Object.fromEntries(Object.entries(config.custom).map(([k, v]) => [k, v.default])), ...custom },
-    member,
+    member: member && { status: member.paid ? 'paid' : 'free', ...member },
   }
   const translations = data.site.locale.startsWith('fr') ? require('../locales/fr.json') : require('../locales/en.json')
   const tagSlugs = item => (item.tags || []).map(tag => {
