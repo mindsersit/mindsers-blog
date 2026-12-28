@@ -59,6 +59,38 @@ test('specific redirects win over migration patterns', () => {
   }
 })
 
+test('retired hubs redirect to pages that still exist', () => {
+  const { 301: rules } = yaml.parse(fs.readFileSync('redirects.yaml', 'utf8'))
+  const routes = yaml.parse(fs.readFileSync('routes.yaml', 'utf8'))
+  const emails = Object.entries(rules).find(([pattern]) => new RegExp(pattern).test('/emails/'))
+  assert.ok(emails && routes.collections[emails[1]])
+  assert.equal(rules['/topic/tech/'], '/topic/coding/')
+  assert.equal(rules['/fr/readings/'], '/readings/')
+})
+
+test('author pages list restricted posts with their access label', () => {
+  const posts = ['public', 'members', 'paid', 'tiers'].map(visibility => ({
+    ...sample, title: 'Post ' + visibility, visibility, access: visibility === 'public',
+  }))
+  const html = render('author', { posts, context: 'author' })
+  for (const { title } of posts) assert.ok(html.includes(title), title)
+  assert.match(html, /Réservé aux membres/)
+})
+
+test('error pages and empty topics follow the publication language', () => {
+  for (const [locale, back, missing, failed, empty] of [
+    ['fr', 'Retour au blog', 'Page introuvable', 'Une erreur est survenue', 'Aucun article'],
+    ['en', 'Back to the blog', 'Page not found', 'Something went wrong', 'No articles yet'],
+  ]) {
+    const site = { locale }
+    for (const [name, message] of [['error-404', missing], ['error', failed]]) {
+      const html = render(name, { site })
+      assert.ok(html.includes(back) && html.includes(message), name + ' ' + locale)
+    }
+    assert.ok(render('tag', { site, posts: [], context: 'tag' }).includes(empty))
+  }
+})
+
 test('archive labels use the first public tag and keep mixed languages identifiable', () => {
   const posts = [
     { ...sample, primary_tag: null, tags: ['#lang-fr', { slug: 'business', name: 'business' }] },
@@ -375,7 +407,7 @@ test('article indexes follow the collection filters through every Ghost batch', 
 })
 
 test('unrelated archives retain the standard cards and load no article filters', () => {
-  for (const context of ['frreviews', 'enreviews', 'frissues', 'enissues', 'bonus', 'emails']) {
+  for (const context of ['frreviews', 'enreviews', 'frissues', 'enissues', 'bonus']) {
     const html = render('index', { context })
     assert.match(html, /class="mds-card /)
     assert.doesNotMatch(html, /archive-index|archive-filters|assets\/(?:js|css)\/archive\./)

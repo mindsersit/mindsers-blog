@@ -24,7 +24,7 @@
             {{#foreach posts}}
                 {{> "card"}}
             {{else}}
-                <p class="no-post">Aucun article pour le moment.</p>
+                <p class="no-post">{{t "No articles yet."}}</p>
             {{/foreach}}
         </div>
         {{pagination}}

@@ -114,7 +114,8 @@ function render(name, { member = null, custom = {}, posts = [sample], tiers = pl
     foreach(items, options) {
       const visible = (items || []).filter(item => {
         const internal = typeof item === 'string' ? item.startsWith('#') : item.visibility === 'internal'
-        if (options.hash.visibility === 'public') return !internal
+        // Like Ghost, "public" also drops posts reserved for members or paid tiers.
+        if (options.hash.visibility === 'public') return !internal && (!item.visibility || item.visibility === 'public')
         if (options.hash.visibility === 'internal') return internal
         return true
       }).slice((options.hash.from || 1) - 1, options.hash.to).slice(0, options.hash.limit)

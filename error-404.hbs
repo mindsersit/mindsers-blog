@@ -15,16 +15,16 @@
 
             <h1 class='mds-error-code'>{{statusCode}}</h1>
             {{> "images/lost"}}
-            <p class='mds-error-description'>{{message}}</p>
+            <p class='mds-error-description'>{{t "Page not found"}}</p>
             <p class='mds-error-link'>
                 <a class='button primary' href='{{@site.url}}'>
-                    Retourner sur la page d'accueil →
+                    {{t "Back to the blog"}} →
                 </a>
             </p>
 
             {{#if errorDetails}}
                 <section class='mds-error-stack'>
-                    <h4>Erreurs:</h4>
+                    <h4>{{t "Errors"}}</h4>
                     <ul class='mds-error-stack-list'>
                         {{#foreach errorDetails}}
                             <li>

@@ -5,5 +5,4 @@ Disallow: /p/
 Disallow: /login/
 Disallow: /signup/
 Disallow: /profile/
-Disallow: /membership/
 Allow: /
