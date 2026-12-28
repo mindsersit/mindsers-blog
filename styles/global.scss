@@ -197,9 +197,14 @@ img, video { max-width: 100%; height: auto; }
 }
 .search-button svg, .menu-toggle svg { width: 23px; height: 23px; }
 @media (min-width: 961px) and (max-width: 1080px) {
-    .brand { font-size: 1.32rem; }
-    #menu { gap: 1.25rem; font-size: .92rem; }
-    .head-actions { gap: .6rem; }
+    .brand { font-size: 1.32rem; white-space: nowrap; }
+    #menu { gap: clamp(1rem, 5vw - 2rem, 1.25rem); font-size: .92rem; }
+    #menu > a { white-space: nowrap; }
+    .head-actions { gap: .4rem; }
+    .head-actions .button { padding-inline: .8rem; }
+}
+@media (min-width: 961px) and (max-width: 1000px) {
+    .head-actions .button svg { display: none; }
 }
 @media (max-width: 960px) {
     .head-inner { min-height: 72px; flex-wrap: wrap; gap: .3rem; padding-block: .75rem; }
