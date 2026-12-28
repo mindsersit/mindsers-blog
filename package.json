@@ -123,32 +123,23 @@
         "card_assets": true
     },
     "devDependencies": {
-        "@fontsource-variable/dm-sans": "5.3.1",
-        "@fontsource-variable/newsreader": "5.3.1",
+        "@fontsource-variable/dm-sans": "6.0.0",
+        "@fontsource-variable/newsreader": "6.0.1",
         "@playwright/test": "1.66.1",
-        "autoprefixer": "^10.4.22",
-        "cssnano": "^10.3.0",
+        "autoprefixer": "^10.7.1",
+        "cssnano": "^10.2.0",
         "esbuild": "^0.28.2",
         "gscan": "6.8.0",
         "gulp": "5.0.1",
         "gulp-livereload": "4.0.2",
         "gulp-postcss": "10.0.0",
         "gulp-sass": "6.0.1",
-        "gulp-zip": "5.1.0",
+        "gulp-zip": "6.1.0",
         "handlebars": "4.7.10",
-        "highlight.js": "11.11.1",
-        "postcss": "^8.5.10",
-        "sass": "1.94.2",
-        "yaml": "^2.8.2"
+        "highlight.js": "11.13.0",
+        "postcss": "^8.5.35",
+        "sass": "2.3.0",
+        "yaml": "^2.9.1"
     },
-    "packageManager": "pnpm@10.34.10",
-    "pnpm": {
-        "overrides": {
-            "readdir-glob>minimatch": "^11.0.28"
-        },
-        "ignoredBuiltDependencies": ["@parcel/watcher"],
-        "onlyBuiltDependencies": [
-            "esbuild"
-        ]
-    }
+    "packageManager": "pnpm@12.31.0"
 }
