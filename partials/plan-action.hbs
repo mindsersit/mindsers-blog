@@ -1,0 +1,5 @@
+<a class="button {{period}}-plan-data{{#if personal}} highlighted{{/if}}"
+    href="#/portal/signup/{{id}}/{{period}}" data-portal="signup/{{id}}/{{period}}">
+    {{#if personal}}Offrir un café{{else if partner}}Devenir partenaire{{else}}Soutenir le blog{{/if}}
+    <span class="visually-hidden">avec la formule {{name}}, {{#match period "monthly"}}{{price monthly_price currency=currency}}{{else}}{{price yearly_price currency=currency}}{{/match}} {{cadence}}</span>
+</a>

@@ -1,6 +1,7 @@
 @use 'content';
 @use 'card';
 @use 'preferences';
+@use 'article-end';
 
 .mds-article {
     .mds-header {
@@ -87,35 +88,12 @@
         a:hover { text-decoration: underline; }
     }
     .mds-content > h2[id] { scroll-margin-top: 2rem; }
-    .mds-post-topics {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: .5rem 1.25rem;
-        a::first-letter { text-transform: uppercase; }
-    }
-    .mds-share {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        gap: .75rem;
-        margin-block: 1.5rem;
-        span { font-size: .94rem; font-weight: 650; }
-        .button { padding: .8rem; border-radius: 50%; background: var(--wash); color: var(--ink); }
-        .button:hover { background: var(--accent); color: var(--on-accent); }
-        svg { width: 19px; height: 19px; }
-    }
     @media (max-width: 760px) {
         .mds-header { grid-template-columns: minmax(0, 1fr); gap: 1.6rem; padding-block: 2rem; }
         .mds-header .mds-title { font-size: clamp(2.25rem, 8.6vw, 3.25rem); }
         .mds-feature-image { max-height: min(73vw, 340px); }
         .mds-post-meta, .contents { margin-top: 1rem; }
     }
-    .mds-footer {
-        margin-block: 3rem;
-        hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
-    }
-    .mds-comments-info { display: flex; justify-content: space-between; gap: 1rem; margin: 1rem 0; color: var(--muted); }
 }
 
 .reading-progress {
@@ -245,70 +223,4 @@
     &:not(:has(dt)) { display: none; }
     dt { color: var(--muted); font-size: .87rem; }
     dd { margin: 0; font-weight: 600; }
-}
-.mds-readmore {
-    margin-block: 4rem;
-    &:not(:has(.mds-card)) { display: none; }
-    .mds-postfeed {
-        margin-top: 1.8rem;
-        display: grid;
-        gap: 2.5rem clamp(1.25rem, 2.3vw, 2rem);
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        // Keep titles together when an older article has no cover.
-        @media (min-width: 841px) {
-            &:has(.card-copy:first-child) {
-                padding-top: 1.5rem;
-                border-top: 1px solid var(--line);
-                .card-image { display: none; }
-            }
-        }
-    }
-    .card-copy { display: contents; }
-    .related-action {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: .45rem .8rem;
-        width: 100%;
-        margin-top: auto;
-    }
-    .reading-status:not(:empty) {
-        display: inline-flex;
-        align-items: center;
-        gap: .5em;
-        &::before {
-            content: '';
-            width: .72em;
-            height: 1em;
-            background: var(--accent-ink);
-            clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 70%, 0 100%);
-        }
-    }
-    @media (max-width: 840px) {
-        margin-block: 3rem;
-        .mds-postfeed { grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 1.25rem; }
-        .mds-card { padding-block: 1.3rem; border-top: 1px solid var(--line); }
-        .mds-card-link {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) max-content;
-            align-items: center;
-            p { display: none; }
-        }
-        .card-image {
-            grid-column: 2;
-            grid-row: 1 / 3;
-            width: clamp(62px, 18vw, 112px);
-            margin: 0 0 0 1rem;
-            aspect-ratio: 1;
-            border-radius: .55rem;
-        }
-        .card-meta { grid-area: 1 / 1; gap: .25rem .6rem; margin-bottom: .4rem; }
-        .mds-card-title { grid-area: 2 / 1; font-size: clamp(1.15rem, 3.8vw, 1.4rem); }
-        .related-action { grid-area: 3 / 1 / 4 / -1; margin-top: .75rem; justify-content: flex-start; }
-    }
-    @media (max-width: 540px) {
-        .card-meta time { display: none; }
-        .card-meta .duration::before { content: none; }
-    }
 }

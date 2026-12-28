@@ -46,6 +46,16 @@
             }
         },
         "custom": {
+            "supporter_tier": {
+                "type": "text",
+                "default": "Un café",
+                "description": "Nom exact de la formule individuelle mise en avant sur la page de soutien."
+            },
+            "partner_tier": {
+                "type": "text",
+                "default": "Partenaire",
+                "description": "Nom exact de la formule destinée aux entreprises."
+            },
             "courses_url": {
                 "type": "text",
                 "default": "https://courses.mindsers.blog/"
@@ -57,6 +67,16 @@
             "booking_url": {
                 "type": "text",
                 "default": "https://cal.com/nathanael-cherrier/coaching"
+            },
+            "github_url": {
+                "type": "text",
+                "default": "https://github.com/mindsers/",
+                "description": "Profil GitHub du pied de page. Laisser vide pour le masquer."
+            },
+            "linkedin_url": {
+                "type": "text",
+                "default": "https://linkedin.com/in/mindsers/",
+                "description": "Profil LinkedIn utilisé si la publication n’en a pas dans Ghost."
             },
             "homepage_headline": {
                 "type": "text",

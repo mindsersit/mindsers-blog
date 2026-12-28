@@ -23,16 +23,10 @@
     {{/if}}
 </head>
 <body class="{{body_class}}">
-    <a class="skip" href="#main">{{t "Skip to content"}}</a>
-    <header class="mds-head" lang="{{@site.locale}}">
+    <a class="skip" href="#main" lang="{{@site.locale}}">{{t "Skip to content"}}</a>
+    <header class="mds-head" id="site-top" lang="{{@site.locale}}">
         <div class="mds-container head-inner">
-            <a class="brand" href="{{@site.url}}">
-                {{#if @site.logo}}
-                    <img src="{{@site.logo}}" alt="{{@site.title}}">
-                {{else}}
-                    {{> "icons/brand"}}{{@site.title}}
-                {{/if}}
-            </a>
+            {{> "brand"}}
             <nav id="menu" aria-label="{{t 'Main navigation'}}">
                 <details class="topics">
                     <summary>{{t "Articles"}} <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></summary>
@@ -99,9 +93,14 @@
     <main id="main">
         {{{body}}}
     </main>
-    {{> "footer"}}
+    {{!-- The publication locale can differ from this page's language. --}}
+    {{#match (block "htmlLang") "~^" "en"}}
+        {{> "footer" language="en" english=true}}
+    {{else}}
+        {{> "footer" language="fr"}}
+    {{/match}}
     {{#if @custom.cookie_consent}}
-        <aside class="cookie-consent" aria-label="{{t 'Cookie preferences'}}" hidden>
+        <aside class="cookie-consent" lang="{{@site.locale}}" aria-label="{{t 'Cookie preferences'}}" hidden>
             <p>{{t "Optional cookies help me understand how you use the blog. You can change your choice in the footer."}}</p>
             <button type="button" class="button deny-all">{{t "Decline"}}</button>
             <button type="button" class="button allow-all">{{t "Accept"}}</button>

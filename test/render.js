@@ -25,7 +25,7 @@ const sample = {
 
 const plans = [
   { id: 'free', name: 'Free', benefits: ['Newsletter'] },
-  { id: 'coffee', name: 'Un café', monthly_price: 5, yearly_price: 50, benefits: ['Newsletter', 'Bonus'] },
+  { id: 'coffee', name: 'Un café', monthly_price: 500, yearly_price: 5000, currency: 'EUR', benefits: ['Newsletter', 'Bonus'] },
 ]
 
 function render(name, { member = null, custom = {}, posts = [sample], tiers = plans,
@@ -58,6 +58,10 @@ function render(name, { member = null, custom = {}, posts = [sample], tiers = pl
     comment_count({ hash }) {
       return new Handlebars.SafeString('<script data-ghost-comment-count="' + this.id +
         '" data-ghost-comment-count-plural="' + hash.plural + '"></script>')
+    },
+    comments() {
+      return new Handlebars.SafeString('<div id="ghost-comments-root"></div>' +
+        '<script type="application/json" data-ghost-comments data-locale="fr"></script>')
     },
     img_url(url, { hash }) { return hash.format ? url + '?format=' + hash.format : url },
     url() { return this.url },
@@ -130,6 +134,7 @@ function render(name, { member = null, custom = {}, posts = [sample], tiers = pl
           case '<': matches = value < other; break
           case '!=': matches = value !== other; break
           case '~^': matches = value?.startsWith(other); break
+          case '~$': matches = value?.endsWith(other); break
           case '~': matches = value?.includes(other); break
           default: throw new Error('Unsupported match operator ' + operator)
         }
@@ -182,10 +187,12 @@ function render(name, { member = null, custom = {}, posts = [sample], tiers = pl
       }
       return new Handlebars.SafeString(this.html || '')
     },
-    price(value) {
-      if (typeof value !== 'object') return value + ' €'
-      return new Intl.NumberFormat(data.site.locale, { style: 'currency', currency: value.currency })
-        .format(value.amount / 100)
+    price(value, { hash }) {
+      const { amount, currency } = typeof value === 'object' ? value : { amount: value, currency: hash.currency }
+      if (!currency) return amount / 100
+      const minimumFractionDigits = typeof value === 'object' ? undefined : 0
+      return new Intl.NumberFormat(data.site.locale, { style: 'currency', currency, minimumFractionDigits })
+        .format(amount / 100)
     },
     ghost_foot: () => new Handlebars.SafeString(injection),
   }

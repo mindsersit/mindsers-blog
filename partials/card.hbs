@@ -5,7 +5,7 @@
             {{#if row}}
                 {{> "responsive-image" image=feature_image imageClass="card-image" card=true sizes="(max-width: 560px) 68px, 96px" alt=""}}
             {{else if related}}
-                {{> "responsive-image" image=feature_image imageClass="card-image" card=true sizes="(max-width: 840px) 112px, 380px" alt=""}}
+                {{> "responsive-image" image=feature_image imageClass="card-image" card=true sizes="auto, (max-width: 840px) 112px, 380px" alt=""}}
             {{else unless compact}}
                 {{#if home}}
                     {{> "responsive-image" image=feature_image imageClass="card-image" card=true sizes="(max-width: 640px) 92vw, (max-width: 960px) 45vw, 380px" alt=""}}

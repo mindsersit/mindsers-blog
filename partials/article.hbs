@@ -88,27 +88,9 @@
                 <ul></ul>
             </section>
         {{/match}}
-
-        {{#if access}}
-            {{#match variant "!=" "essay"}}
-                {{#unless @member}}
-                    {{#if @site.allow_self_signup}}{{> "notification-cta"}}{{/if}}
-                {{/unless}}
-            {{/match}}
-            {{#if comments}}
-                <p class="mds-auto-content">
-                    {{#has tag="#lang-fr"}}
-                        Une question ou une remarque ? Laisse un commentaire plus bas, je serai ravi de te lire.
-                    {{else}}
-                        Have a question or a suggestion? I’d love to hear from you in the comments.
-                    {{/has}}
-                </p>
-            {{/if}}
-        {{/if}}
     </div>
 
     <footer class="mds-footer mds-canvas">
-        <hr />
         {{^has tag="#issue"}}
             <div class="mds-post-topics">
                 {{#foreach tags visibility="public"}}
@@ -119,8 +101,8 @@
         <div class="mds-share">
             {{#if @site.members_enabled}}
                 <a class="text-link" href="#/share">
-                    {{#has tag="#lang-fr"}}Partager cet article{{else}}Share this article{{/has}}
-                    {{> "icons/arrow"}}
+                    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>
+                    {{#has tag="#lang-fr"}}Partager{{else}}Share{{/has}}
                 </a>
             {{else}}
                 <span>{{#has tag="#lang-fr"}}Partager{{else}}Share{{/has}}</span>
@@ -140,32 +122,51 @@
                 </a>
             {{/if}}
         </div>
-        <hr>
-        {{#if comments}}
-        <section class="mds-comments">
-            <header>
-                <h2>Discussions</h2>
-                <div class="mds-comments-info">
-                    <div>
-                        {{#has tag="#lang-fr"}}Lis la <a href="/community-guidelines/">charte de la communauté</a> avant de commenter.{{else}}Read the <a href="/community-guidelines/">community guidelines</a> before commenting.{{/has}}
-                    </div>
-                    <div>
-                        {{#has tag="#lang-fr"}}{{comment_count singular="commentaire" plural="commentaires"}}{{else}}{{comment_count}}{{/has}}
-                    </div>
-                </div>
-            </header>
-            <div class="mds-comments-container">
-                {{comments title="" count=false mode="auto" saturation=80}}
-            </div>
-        </section>
-        {{/if}}
     </footer>
 </article>
 
 {{#has tag="#lang-fr"}}
     {{> "reading-preferences" french=true}}
-    {{> "related" base=(concat "id:-" id "+tag:hash-fr+tag:-[hash-en,hash-email,hash-newsletter-issue,hash-partner]") french=true}}
 {{else}}
     {{> "reading-preferences"}}
-    {{> "related" base=(concat "id:-" id "+tag:hash-en+tag:-[hash-fr,hash-email,hash-newsletter-issue,hash-partner]")}}
 {{/has}}
+
+<div class="article-end mds-container">
+    {{#if comments}}
+        <section class="mds-comments" aria-labelledby="discussion-heading">
+            <header>
+                <h2 class="section-title" id="discussion-heading">Discussion</h2>
+                {{#has tag="#lang-fr"}}
+                    {{comment_count singular="commentaire" plural="commentaires" class="discussion-count"}}
+                    <a href="/community-guidelines/" hreflang="en">Charte de la communauté (EN)</a>
+                {{else}}
+                    {{comment_count class="discussion-count"}}
+                    <a href="/community-guidelines/">Community guidelines</a>
+                {{/has}}
+            </header>
+            <div class="mds-comments-container">
+                {{comments title="" count=false mode="auto" saturation=80}}
+                {{!-- Set the article language before Ghost's deferred widget reads the site locale. --}}
+                <script>
+                    {
+                        const widget = document.currentScript.parentElement.querySelector('script[data-ghost-comments][data-locale]')
+                        if (widget) widget.dataset.locale = document.documentElement.lang
+                    }
+                </script>
+            </div>
+        </section>
+    {{/if}}
+    {{#has tag="#lang-fr"}}
+        {{> "related" base=(concat "id:-" id "+tag:hash-fr+tag:-[hash-en,hash-email,hash-newsletter-issue,hash-partner]") french=true}}
+    {{else}}
+        {{> "related" base=(concat "id:-" id "+tag:hash-en+tag:-[hash-fr,hash-email,hash-newsletter-issue,hash-partner]")}}
+    {{/has}}
+</div>
+
+{{#if access}}
+    {{#match variant "!=" "essay"}}
+        {{#unless @member}}
+            {{#if @site.allow_self_signup}}{{> "notification-cta"}}{{/if}}
+        {{/unless}}
+    {{/match}}
+{{/if}}

@@ -1,0 +1,27 @@
+{{!-- Link to the articles themselves. Only display published French bonus posts. --}}
+{{#get "posts" filter="tag:hash-fr+tag:hash-additional-content+slug:[entreprise-liberee-choisir-salaire,comment-securiser-un-serveur-web-vps,comprendre-fonctions-recursives]" limit="3"}}
+    {{#if posts}}
+        <section class="support-bonuses mds-container" aria-labelledby="bonuses-title">
+            <div class="bonus-heading">
+                <h2 id="bonuses-title">Les bonus en pratique</h2>
+                <a class="text-link" href="/bonus/">Tous les bonus {{> "icons/arrow"}}</a>
+            </div>
+            <div class="bonus-examples">
+                {{#foreach posts}}
+                    <a href="{{url}}">
+                        {{#match slug "entreprise-liberee-choisir-salaire"}}
+                            <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="3" width="22" height="26" rx="4"/><path d="M5 11h22M12 11v18M5 17h22M5 23h22M20 17v12"/></svg>
+                            <span><strong>Simulateur de salaire</strong>Teste tes hypothèses dans Excel.</span>
+                        {{else match slug "comment-securiser-un-serveur-web-vps"}}
+                            <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 5 7v8c0 7 6 12 11 14 5-2 11-7 11-14V7ZM11 15l4 4 7-8"/></svg>
+                            <span><strong>Sécurité d’un VPS</strong>Vérifie ton serveur avec la fiche pratique.</span>
+                        {{else}}
+                            <svg viewBox="0 0 32 32" aria-hidden="true"><path d="m10 9-7 7 7 7m12-14 7 7-7 7M19 4l-6 24"/></svg>
+                            <span><strong>Exercices de récursivité</strong>Entraîne-toi à écrire des fonctions récursives.</span>
+                        {{/match}}
+                    </a>
+                {{/foreach}}
+            </div>
+        </section>
+    {{/if}}
+{{/get}}

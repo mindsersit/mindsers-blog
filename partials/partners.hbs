@@ -1,7 +1,7 @@
 {{#get "posts" filter="tag:hash-partner" limit="100"}}
     {{#if posts}}
         <section class="mds-partners">
-            <h2>{{t "Partners"}}</h2>
+            <h2>{{#if ../english}}Partners{{else}}Partenaires{{/if}}</h2>
             <ul>
                 {{#foreach posts}}
                     <li>

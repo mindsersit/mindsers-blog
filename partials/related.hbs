@@ -1,5 +1,5 @@
-<aside class="mds-readmore mds-container">
-    <h2 class="section-title">{{#if french}}À lire aussi{{else}}Further reading{{/if}}</h2>
+<aside class="mds-readmore" aria-labelledby="more-heading">
+    <h2 class="section-title" id="more-heading">{{#if french}}À lire aussi{{else}}Further reading{{/if}}</h2>
     <div class="mds-postfeed">
         {{#foreach tags visibility="public" limit="1"}}
             {{#get "posts" filter=(concat ../base "+tag:" slug) include="tags" limit="3"}}
@@ -16,6 +16,9 @@
             {{> "related-recent" filter=base count="3"}}
         {{/foreach}}
     </div>
+    <a class="text-link archive-link" href="{{#if french}}/fr/posts/{{else}}/en/posts/{{/if}}">
+        {{#if french}}Tous les articles{{else}}All articles{{/if}} {{> "icons/arrow"}}
+    </a>
     {{!-- Keep three usable links without JS. Extra candidates stay inert until selected. --}}
     <template>
         {{#foreach tags visibility="public"}}

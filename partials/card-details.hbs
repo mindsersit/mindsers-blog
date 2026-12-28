@@ -13,7 +13,12 @@
 
 {{#has tag='#additional-content'}}
     {{#if access}}
-        <span class='premium-label'>{{#has tag="#lang-en"}}Bonus unlocked{{else}}Bonus débloqué{{/has}}</span>
+        {{!-- Public article access alone says nothing about the reader's subscription. --}}
+        {{#match @member.status "paid"}}
+            <span class="premium-label">{{#has tag="#lang-en"}}Bonus unlocked{{else}}Bonus débloqué{{/has}}</span>
+        {{else}}
+            <span class="premium-label">Bonus</span>
+        {{/match}}
     {{else}}
         <span class="premium-label locked-bonus">
             <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="8" rx="2"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg>

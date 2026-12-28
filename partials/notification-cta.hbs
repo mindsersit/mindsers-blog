@@ -1,5 +1,17 @@
-{{#has tag='#lang-fr'}}
-    {{> "french/notification-cta"}}
-{{else}}
-    {{> "english/notification-cta"}}
-{{/has}}
+<div class="post-newsletter mds-container">
+    <svg viewBox="0 0 124 98" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <g transform="rotate(-9 64 50)">
+            <path d="M25 42 60 14q4-3 8 0l35 28v39a5 5 0 0 1-5 5H30a5 5 0 0 1-5-5Z" fill="var(--wash)"/>
+            <rect x="36" y="12" width="56" height="62" rx="4" fill="var(--paper)"/>
+            <path d="m51 27 8 7-8 7m13 0h12" stroke-width="3.7"/>
+            <path d="m25 42 39 27 39-27v39a5 5 0 0 1-5 5H30a5 5 0 0 1-5-5Z" fill="var(--paper)"/>
+            <path d="m27 84 32-23a9 9 0 0 1 10 0l32 23" fill="var(--paper)"/>
+        </g>
+        <path d="M4 57h11M10 67h9m86-53v14m-7-7h14m-1 48v8m-4-4h8"/>
+    </svg>
+    {{#has tag='#lang-fr'}}
+        {{> "french/notification-cta"}}
+    {{else}}
+        {{> "english/notification-cta"}}
+    {{/has}}
+</div>

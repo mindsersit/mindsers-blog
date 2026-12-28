@@ -76,6 +76,16 @@ if (tutorial) {
 
 if (article) setupRelated(article)
 
+const comments = document.querySelector('.mds-comments-container')
+if (comments) {
+  // Ghost's auto mode reads its wrapper's text color when the wrapper style changes.
+  const root = document.documentElement
+  const syncPalette = () => { comments.style.colorScheme = getComputedStyle(root).colorScheme }
+  syncPalette()
+  new MutationObserver(syncPalette).observe(root, { attributes: true, attributeFilter: ['data-reading'] })
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', syncPalette)
+}
+
 for (const code of document.querySelectorAll('.mds-article .mds-content pre > code')) {
   const pre = code.parentElement
   const wrapper = document.createElement('div')

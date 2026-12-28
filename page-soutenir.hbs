@@ -1,76 +1,90 @@
 {{!< default}}
 
-{{!--
-Gabarit de la page de soutien (slug « soutenir »).
-
-Le contenu rédactionnel vient de la page elle-même, via {{content}}.
-Les formules viennent des tiers configurés dans l'admin Ghost : le gabarit
-n'en code aucune en dur, ni nom, ni prix, ni avantage.
-Les partenaires viennent des articles taggés #partner.
---}}
-
 {{#contentFor 'htmlLang'}}fr{{/contentFor}}
-
 {{#contentFor 'styles'}}
-    <link rel='stylesheet' type='text/css' href='{{asset 'css/soutenir.css'}}' />
+    <link rel="stylesheet" href="{{asset 'css/soutenir.css'}}">
 {{/contentFor}}
-
 {{#contentFor 'title'}}{{meta_title}} - {{@site.title}}{{/contentFor}}
 
 {{#post}}
-<article class='mds-page {{post_class}}' lang='fr'>
+<article class="mds-page support-page {{post_class}}" lang="fr">
+    <header class="support-hero mds-container">
+        <div>
+            {{#if @page.show_title_and_feature_image}}
+                <h1 class="mds-title">{{title}}</h1>
+                {{#if custom_excerpt}}<p class="mds-excerpt">{{custom_excerpt}}</p>{{/if}}
+            {{/if}}
+            {{#if @member}}
+                <div class="mds-current-plan">
+                    {{#if @member.paid}}
+                        {{#foreach @member.subscriptions}}{{> "current-plan"}}{{/foreach}}
+                        {{#match @member.status "comped"}}Tu bénéficies d’un accès offert.{{else}}Merci pour ton soutien !{{/match}}
+                    {{else}}
+                        Tu as déjà un compte gratuit.
+                    {{/if}}
+                </div>
+            {{/if}}
+            <div class="support-actions">
+                {{#if @member.paid}}
+                    <a class="button primary" href="#/portal/account">Gérer mon compte {{> "icons/arrow"}}</a>
+                {{else if @site.allow_self_signup}}
+                    <a class="button primary" href="#formules">Voir les formules {{> "icons/arrow"}}</a>
+                {{/if}}
+                {{#if @site.members_enabled}}
+                    {{#if @site.donations_enabled}}
+                        <a class="text-link" href="#/portal/support">Faire un don ponctuel {{> "icons/arrow"}}</a>
+                    {{/if}}
+                {{/if}}
+            </div>
+        </div>
+        {{#if @page.show_title_and_feature_image}}
+            {{#if feature_image}}
+                {{> "feature-image" sizes="(max-width: 720px) 80vw, 390px"}}
+            {{else}}
+                {{> "icons/support-coffee"}}
+            {{/if}}
+        {{/if}}
+    </header>
 
-    {{> "page-header" support=true}}
-
-    <div class='mds-content mds-canvas'>
-        {{content}}
-    </div>
-</article>
-{{/post}}
-
-<div class="mds-plans" lang="fr" id="formules">
-    {{#if @member.paid}}
-        <p class="mds-current-plan">
-            {{#foreach @member.subscriptions}}{{> "current-plan"}}{{/foreach}}
-            Tu soutiens déjà le blog, merci. Tu peux changer de formule ou gérer
-            ton abonnement depuis <a href="#/portal/account">ton compte</a>.
-        </p>
-    {{else if @member}}
-        <p class="mds-current-plan">Tu as déjà un compte gratuit. <a href="#/portal/account">Gérer mon compte</a></p>
-    {{/if}}
+    {{#if @site.paid_members_enabled}}{{> "support-bonuses"}}{{/if}}
 
     {{#if @site.allow_self_signup}}
-        <h2 class="mds-plans-title">Les formules</h2>
-
-        {{#if @site.paid_members_enabled}}
-            <input type="checkbox" id="plan-period" class="plan-period-switch" aria-label="Facturation annuelle">
-            <div class="mds-plan-switch">
-                <label for="plan-period">
-                    <span class="option option-monthly">Mensuel</span>
-                    <span class="mds-toggle"><span class="mds-toggle-handle"></span></span>
-                    <span class="option option-yearly">Annuel</span>
-                </label>
-            </div>
-        {{/if}}
-
-        <section class="mds-plan-grid">
-            <div class="mds-container grid">
+        <section class="mds-plans mds-container" id="formules" aria-labelledby="plans-title">
+            <h2 class="section-title" id="plans-title">Les formules</h2>
+            {{#if @site.paid_members_enabled}}
+                <fieldset class="mds-plan-switch">
+                    <legend class="visually-hidden">Facturation</legend>
+                    <label><input type="radio" name="plan-period" value="monthly" checked><span>Mensuel</span></label>
+                    <label><input type="radio" name="plan-period" value="yearly"><span>Annuel <small hidden></small></span></label>
+                </fieldset>
+            {{/if}}
+            <div class="mds-plan-grid">
                 {{#get "tiers" include="monthly_price,yearly_price,benefits" limit="100"}}
                     {{#foreach tiers}}
-                        {{#if @site.paid_members_enabled}}
+                        {{#unless monthly_price}}
                             {{> "plan-head"}}
-                        {{else unless monthly_price}}
-                            {{> "plan-head"}}
-                        {{/if}}
+                        {{else if @site.paid_members_enabled}}
+                            {{#match name @custom.supporter_tier}}
+                                {{> "plan-head" personal=true}}
+                            {{else match name @custom.partner_tier}}
+                                {{> "plan-head" partner=true}}
+                            {{else}}
+                                {{> "plan-head"}}
+                            {{/match}}
+                        {{/unless}}
                     {{/foreach}}
                 {{/get}}
             </div>
         </section>
     {{/if}}
 
-    {{> "partners"}}
-</div>
+    {{!-- Keep the editorial copy and native FAQ cards editable in Ghost.
+         The shared footer already renders the partner list. --}}
+    <div class="mds-content mds-canvas">{{content}}</div>
+</article>
+{{/post}}
 
 {{#contentFor "scripts"}}
     <script type="module" src="{{asset 'js/post.js'}}"></script>
+    <script type="module" src="{{asset 'js/support.js'}}"></script>
 {{/contentFor}}

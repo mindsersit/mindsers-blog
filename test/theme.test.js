@@ -130,6 +130,62 @@ test('author profiles, publication profiles, recommendations and sharing use Gho
   assert.match(render('post'), /href="#\/share"/)
 })
 
+test('the footer follows the page language across articles, tagged pages and archives', () => {
+  for (const language of ['fr', 'en']) {
+    const english = language === 'en'
+    const post = { ...sample, tags: ['#lang-' + language] }
+    const site = { locale: english ? 'fr' : 'en', recommendations_enabled: true }
+    for (const [name, context] of [['post', 'post'], ['custom-essay', 'post'], ['page', 'page'],
+      ['index', language + 'posts'], ['index', language + 'issues'], ['index', language + 'reviews']]) {
+      const html = render(name, { post, site, context })
+      const footer = html.split('</main>')[1].split('</footer>')[0]
+      assert.match(footer, new RegExp('class="mds-foot" lang="' + language + '"'))
+      assert.deepEqual([...footer.matchAll(/<h2>(.*?)<\/h2>/g)].map(m => m[1]), english
+        ? ['Explore', 'Work with me', 'Community', 'About']
+        : ['Explorer', 'Travailler avec moi', 'Communauté', 'À propos'])
+      for (const resource of ['readings/', 'uses/']) {
+        assert.ok(footer.includes('href="' + (english ? '/en/' : '/') + resource + '"'))
+      }
+      for (const path of ['', 'mentor/', 'developer/', 'influencer/']) {
+        assert.ok(footer.includes('href="https://nathanaelcherrier.dev/' + language + '/' + path + '"'))
+      }
+      for (const lang of ['fr', 'en']) {
+        assert.ok(footer.includes('href="/' + lang + '/posts/"'))
+        assert.ok(footer.includes('href="/' + lang + '/posts/rss/"'))
+      }
+      assert.match(footer, english ? /Recommended blogs/ : /Blogs recommandés/)
+      assert.match(footer, english ? /Community guidelines/ : /Charte de la communauté \(EN\)/)
+    }
+  }
+})
+
+test('the footer uses the regional locale for untagged pages and accepts either service URL format', () => {
+  const collection = [{ ...sample, tags: ['#partner'] }]
+  for (const locale of ['en-GB', 'fr-CA']) {
+    const language = locale.slice(0, 2)
+    for (const services_url of ['https://example.org', 'https://example.org/']) {
+      const html = render('page', {
+        post: { ...sample, tags: [] }, collection, site: { locale }, custom: { services_url },
+      })
+      const footer = html.split('</main>')[1].split('</footer>')[0]
+      assert.ok(footer.includes('href="https://example.org/' + language + '/mentor/"'))
+      assert.match(footer, language === 'en' ? /<h2>Partners<\/h2>/ : /<h2>Partenaires<\/h2>/)
+    }
+  }
+})
+
+test('Ghost social profiles override footer defaults, which can also be disabled', () => {
+  const accounts = [{ type: 'x', name: 'X', href: 'https://x.com/example' },
+    { type: 'linkedin', name: 'LinkedIn', href: 'https://linkedin.com/in/publication/' }]
+  const html = render('home', { site: { accounts, linkedin: 'publication' } })
+  const social = html.split('<div class="foot-social">')[1].split('</div>')[0]
+  assert.deepEqual([...social.matchAll(/href="([^"]+)"/g)].map(m => m[1]),
+    ['https://github.com/mindsers/', accounts[1].href, accounts[0].href])
+  const blank = render('home', { custom: { github_url: '', linkedin_url: '' } })
+  assert.doesNotMatch(blank, /github\.com|linkedin\.com|href=""/)
+  assert.match(render('home'), /href="https:\/\/linkedin.com\/in\/mindsers\/"/)
+})
+
 test('membership controls reflect disabled, invitation-only and free-only settings', () => {
   for (const members_enabled of [false, true]) {
     const site = { allow_self_signup: false, paid_members_enabled: false, donations_enabled: false, members_enabled }
@@ -406,6 +462,25 @@ test('homepage rows retain access, sponsor and discussion information', () => {
   assert.match(html, /Autres parutions[\s\S]+locked-bonus/)
 })
 
+test('article endings keep Ghost access, signup and discussion settings independent', () => {
+  const post = { ...sample, comments: true }
+  const guest = render('post', { post, context: 'post' })
+  assert.match(guest, /class="mds-comments"[\s\S]*?data-ghost-comments[\s\S]*?class="mds-readmore[\s\S]*?class="post-newsletter/)
+  assert.match(guest, /class="mds-share"[\s\S]*?href="#\/share"/)
+  assert.match(guest, /class="text-link archive-link" href="\/fr\/posts\/"/)
+  assert.match(guest, /class="foot-brand"/)
+  assert.match(guest, /href="#site-top">Retour en haut/)
+  assert.doesNotMatch(guest, /mds-auto-content/)
+  for (const options of [{ member: { uuid: 'first' } }, { site: { allow_self_signup: false } },
+    { post: { ...post, access: false, visibility: 'paid' } }]) {
+    assert.doesNotMatch(render('post', { post, ...options }), /class="post-newsletter/)
+  }
+  const disabled = render('post', { post: { ...sample, comments: false }, site: { members_enabled: false, allow_self_signup: false } })
+  assert.doesNotMatch(disabled, /mds-comments|href="#\/share"/)
+  assert.match(disabled, /aria-label="LinkedIn"/)
+  assert.match(render('home', { context: 'home' }), /class="foot-brand"/)
+})
+
 test('related reading fills three slots by topic then language, excluding special collections', () => {
   const post = story('current', '#lang-fr', coding)
   const posts = [
@@ -459,7 +534,7 @@ test('an explicit translation has matching head and reader links, ambiguity supp
     assert.doesNotMatch(html, /hash-pair|#pair-/)
   }
   for (const options of [[fr], [...posts, story('dup', '#lang-en', pair)], [fr, story('both', '#lang-fr', '#lang-en', pair)]]) {
-    assert.doesNotMatch(render('post', { post: fr, posts: options }), /class="translation"|hreflang="en"/)
+    assert.doesNotMatch(render('post', { post: fr, posts: options }), /class="translation"|<link [^>]*hreflang="en"/)
   }
 })
 
@@ -508,11 +583,26 @@ test('tier gates give the required plans, including bonuses for a reader on a di
   }
 })
 
+test('public access alone never marks a bonus as unlocked', () => {
+  for (const lang of ['fr', 'en']) {
+    const post = story('with-bonus', '#lang-' + lang, '#additional-content')
+    const cards = (member, access = true) => render('index', {
+      context: 'bonus', member, posts: [{ ...post, access }],
+    }).split('</main>')[0]
+    for (const member of [null, { paid: false }, { paid: true, status: 'comped' }]) {
+      assert.match(cards(member), /class="premium-label">Bonus<\/span>/)
+      assert.doesNotMatch(cards(member), /locked-bonus|Bonus (unlocked|débloqué)/)
+    }
+    assert.match(cards({ paid: true }), lang === 'en' ? /Bonus unlocked/ : /Bonus débloqué/)
+    assert.match(cards({ paid: true }, false), /locked-bonus/)
+  }
+})
+
 test('card badges and discussion counts reflect individual access and comments settings', () => {
   const posts = [{ ...sample, visibility: 'paid', tags: ['#lang-fr', '#additional-content'] },
     { ...sample, visibility: 'members', tags: ['#lang-en'] },
     { ...sample, id: 'secret', access: false, visibility: 'tiers' }]
-  const html = render('index', { posts, context: 'bonus', site: { comments_enabled: true } })
+  const html = render('index', { posts, member: { paid: true }, context: 'bonus', site: { comments_enabled: true } })
   assert.match(html, /Bonus débloqué/)
   assert.match(html, /Included in your plan/)
   assert.match(html, /Réservé aux soutiens/)
@@ -520,6 +610,36 @@ test('card badges and discussion counts reflect individual access and comments s
   assert.match(html, /data-ghost-comment-count-plural="comments"/)
   assert.doesNotMatch(html, /data-ghost-comment-count="secret"/)
   assert.doesNotMatch(render('index', { posts, context: 'bonus' }), /data-ghost-comment-count/)
+})
+
+test('support page links to published French examples, puts plans before editorial copy and lists partners once', () => {
+  const post = { ...sample, custom_excerpt: 'Le blog reste gratuit', html: '<p>Merci aux lecteurs</p>' }
+  const slug = 'entreprise-liberee-choisir-salaire'
+  const collection = [
+    { ...sample, slug, url: '/example/', tags: ['#lang-fr', '#additional-content'] },
+    { ...sample, slug: 'comprendre-fonctions-recursives', url: '/other/', tags: ['#lang-fr'] },
+    { ...sample, url: '/partner/', tags: ['#partner'] },
+  ]
+  const page = render('page-soutenir', { post, collection })
+  assert.ok(page.indexOf('Le blog reste gratuit') < page.indexOf('href="/example/"'))
+  assert.ok(page.indexOf('href="/example/"') < page.indexOf('id="formules"'))
+  assert.ok(page.indexOf('id="formules"') < page.indexOf('Merci aux lecteurs'))
+  assert.match(page, /Simulateur de salaire/)
+  assert.doesNotMatch(page, /href="\/other\/"/)
+  assert.equal(page.match(/href="\/partner\/"/g).length, 1)
+  assert.doesNotMatch(render('page-soutenir'), /class="support-bonuses/)
+  assert.doesNotMatch(render('page-soutenir', { collection, site: { paid_members_enabled: false } }), /class="support-bonuses/)
+})
+
+test('the support page marks only the configured personal tier and falls back for other paid tiers', () => {
+  const tiers = ['Solo', 'Agence', 'Autre'].map((name, i) => ({
+    id: 'tier' + i, name, currency: 'EUR', monthly_price: 500, yearly_price: 5000,
+  }))
+  const html = render('page-soutenir', { tiers, custom: { supporter_tier: 'Solo', partner_tier: 'Agence' } })
+  assert.equal(html.match(/plan-container highlighted/g).length, 1)
+  assert.match(html, /data-portal="signup\/tier0\/monthly">\s*Offrir un café/)
+  assert.match(html, /data-portal="signup\/tier1\/yearly">\s*Devenir partenaire/)
+  assert.match(html, /data-portal="signup\/tier2\/yearly">\s*Soutenir le blog/)
 })
 
 test('the support page marks the active plan and ignores cancelled subscriptions', () => {
