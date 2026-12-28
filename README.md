@@ -68,7 +68,7 @@ Without JavaScript the original Ghost suggestions and chapter list still work.
 
 ## Development
 
-Use Node.js 22.17 or newer in the 22.x line and the pnpm version pinned in
+Use Node.js 22.22.3 or newer in the 22.x line and the pnpm version pinned in
 `package.json`. The built assets live under `assets/`. Edit the sources under
 `styles/` and `scripts/` and commit the regenerated assets with your changes.
 
