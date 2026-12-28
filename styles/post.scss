@@ -30,6 +30,24 @@
         a:hover { color: var(--accent-ink); text-decoration: underline; }
         .duration::before { content: '·'; margin-right: .7rem; }
     }
+    .reading-tools {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0 1.25rem;
+        margin-top: .55rem;
+        color: var(--accent-ink);
+        font-weight: 650;
+        font-size: .94rem;
+        button { min-height: 44px; }
+        &[data-unavailable] button { display: none; }
+        button:hover { text-decoration: underline; text-underline-offset: .22em; }
+        .bookmark { display: inline-flex; gap: .45rem; align-items: center; }
+        svg { width: 1.2em; height: 1.2em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+        [aria-pressed=true] svg { fill: currentColor; }
+        [aria-pressed=false] span:last-child, [aria-pressed=true] span:first-of-type { display: none; }
+        [role=alert] { color: var(--muted); font-weight: 400; }
+    }
     .contents {
         margin-top: 1.6rem;
         summary {

@@ -1,0 +1,32 @@
+<section class="library" data-reader="{{@member.uuid}}" hidden>
+    <div class="reading-head">
+        <h2 class="section-title">{{t "My reading"}}</h2>
+        <div class="reading-filters" hidden>
+            <button type="button" data-filter="progress" aria-pressed="true">{{t "In progress"}} <span></span></button>
+            <button type="button" data-filter="saved" aria-pressed="false">{{t "Saved"}} <span></span></button>
+        </div>
+    </div>
+    <p class="library-empty">{{t "Use the bookmark button on an article to find it here."}}</p>
+    <ul id="reading-entries" role="list"></ul>
+    <button class="library-more text-link" type="button" aria-controls="reading-entries" aria-expanded="false"
+        data-expand="{{t 'Show all'}}" data-collapse="{{t 'Show less'}}" hidden></button>
+    <template>
+        <li>
+            <a>
+                <span class="entry-title"></span>
+                <span class="entry-progress">
+                    {{t "Resume at"}} <span></span>
+                    <progress max="100" aria-hidden="true"></progress>
+                </span>
+            </a>
+            <button type="button" data-progress="{{t 'Forget progress'}}" data-saved="{{t 'Remove bookmark'}}">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+            </button>
+        </li>
+    </template>
+    <div class="library-options">
+        <label><input type="checkbox"> {{t "Remember my progress"}}</label>
+        <p>{{t "Saved in this browser only."}}</p>
+    </div>
+    <p role="alert" hidden>{{t "This browser couldn’t save your reading list."}}</p>
+</section>

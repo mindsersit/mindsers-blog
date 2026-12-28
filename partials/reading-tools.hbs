@@ -1,0 +1,12 @@
+<div class="reading-tools" data-reader="{{@member.uuid}}" data-post="{{id}}" data-url="{{url}}" hidden>
+    <button type="button" class="bookmark" aria-pressed="false"
+        title="{{#if french}}Dans Mon espace sur ce navigateur{{else}}In My space in this browser{{/if}}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17l-7-5-7 5z"/></svg>
+        <span>{{#if french}}Enregistrer{{else}}Save{{/if}}</span>
+        <span>{{#if french}}Enregistré{{else}}Saved{{/if}}</span>
+    </button>
+    {{#if access}}
+        <button type="button" class="resume" hidden>{{#if french}}Reprendre à{{else}}Resume at{{/if}} <span></span></button>
+    {{/if}}
+    <span role="alert" hidden>{{#if french}}Impossible d’enregistrer tes lectures dans ce navigateur.{{else}}This browser couldn’t save your reading list.{{/if}}</span>
+</div>

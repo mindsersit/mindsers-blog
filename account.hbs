@@ -8,6 +8,14 @@
     <link rel="stylesheet" href="{{asset 'css/member.css'}}">
 {{/contentFor}}
 
+{{#if @site.members_enabled}}
+    {{#if @member.uuid}}
+        {{#contentFor "scripts"}}
+            <script type="module" src="{{asset 'js/library.js'}}"></script>
+        {{/contentFor}}
+    {{/if}}
+{{/if}}
+
 <div class="member-space mds-container">
     {{#unless @site.members_enabled}}
         <h1>{{t "Membership is unavailable"}}</h1>

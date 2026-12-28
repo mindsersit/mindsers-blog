@@ -6,4 +6,7 @@
 
 {{#contentFor "scripts"}}
 <script type="module" src="{{asset 'js/post.js'}}"></script>
+{{#if @site.members_enabled}}
+    {{#if @member.uuid}}<script type="module" src="{{asset 'js/library.js'}}"></script>{{/if}}
+{{/if}}
 {{/contentFor}}

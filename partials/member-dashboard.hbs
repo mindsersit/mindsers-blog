@@ -63,6 +63,7 @@
         </nav>
     </aside>
     <div class="member-reading">
+        {{#if @member.uuid}}{{> "reading-list"}}{{/if}}
         {{#match @site.locale "~^" "fr"}}
             {{> "member-posts" language="hash-fr" exclude="hash-en" archive="/fr/posts/"}}
         {{else}}

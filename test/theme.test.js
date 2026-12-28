@@ -144,6 +144,24 @@ test('membership controls reflect disabled, invitation-only and free-only settin
   assert.doesNotMatch(free, /portal\/signup\/coffee|plan-period/)
 })
 
+test('reading controls require a Ghost member and respect access across post templates', () => {
+  const member = { uuid: 'local-reader', paid: false }
+  for (const name of ['account', 'post', 'custom-essay', 'custom-tutorial', 'custom-series', 'custom-coffee-review']) {
+    for (const options of [{}, { member: {} }, { member, site: { members_enabled: false } }]) {
+      assert.doesNotMatch(render(name, options), /data-reader|js\/library\.js/)
+    }
+    const html = render(name, { member })
+    assert.match(html, /data-reader="local-reader"/)
+    assert.match(html, /js\/library\.js/)
+    if (name !== 'account') {
+      assert.match(html, /class="resume"/)
+      const locked = render(name, { member, post: { ...sample, access: false, visibility: 'paid' } })
+      assert.match(locked, /class="bookmark"/)
+      assert.doesNotMatch(locked, /class="resume"/)
+    }
+  }
+})
+
 test('one member route serves sign-in, invitation-only access and disabled memberships', () => {
   const { routes } = yaml.parse(fs.readFileSync('routes.yaml', 'utf8'))
   assert.equal(routes['/membership/'], 'account')

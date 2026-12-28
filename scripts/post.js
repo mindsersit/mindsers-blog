@@ -1,3 +1,5 @@
+import { readingPosition } from './reading.js'
+
 // Use Ghost's existing anchors, including IDs that already contain percent escapes.
 const article = document.querySelector('.mds-article')
 const tutorial = article?.dataset.layout === 'tutorial'
@@ -35,9 +37,7 @@ if (progress) {
   let pending = false
   function measure() {
     pending = false
-    const { top, height } = prose.getBoundingClientRect()
-    const distance = height - window.innerHeight
-    const fraction = distance > 0 ? -top / distance : 0
+    const { fraction } = readingPosition(prose)
     progress.hidden = fraction <= 0 || fraction >= 1
     if (!progress.hidden) progress.style.transform = 'scaleX(' + fraction + ')'
   }

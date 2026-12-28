@@ -339,6 +339,183 @@ test('when clipboard access fails the reader can copy the selected source manual
   expect(await page.evaluate(() => window.getSelection().toString())).toBe('one & two')
 })
 
+const reader = { uuid: 'first', firstname: 'Camille', paid: false }
+const essay = { ...sample, html: '<p>La suite</p>'.repeat(100) }
+const halfway = page => page.locator('.mds-content').evaluate(el => el.scrollIntoView({ block: 'center' }))
+const libraryForReader = page => page.evaluate(() => JSON.parse(localStorage.getItem('mds:reading:v1:first'))?.items)
+
+test('resume an article from Mon espace and keep its bookmark after finishing', async ({ page }) => {
+  const options = { member: reader, post: essay }
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await open(page, 'custom-essay', options)
+  await page.getByRole('button', { name: 'Enregistrer', exact: true }).click()
+  await expect(page.locator('.bookmark')).toHaveAttribute('aria-pressed', 'true')
+  await halfway(page)
+  await expect.poll(async () => (await libraryForReader(page))[0].progress).toBe(50)
+
+  await open(page, 'account', options)
+  const library = page.locator('.library')
+  await expect(library.locator('progress')).toHaveAttribute('value', '50')
+  await library.getByRole('button', { name: /Enregistrés 1/ }).click()
+  const link = library.getByRole('link', { name: /Reprendre à 50/ })
+  await expect(link).toHaveAttribute('href', essay.url + '#mds-resume')
+  await page.route('https://theme.test' + essay.url, route => route.fulfill({
+    contentType: 'text/html; charset=utf-8', body: render('custom-essay', options),
+  }))
+  await link.click()
+  await expect(page.locator('.mds-content')).toBeFocused()
+  await expect(page).toHaveURL('https://theme.test' + essay.url)
+  const progress = page.locator('.reading-progress')
+  await expect(progress).toBeVisible()
+  expect((await progress.boundingBox()).width / page.viewportSize().width).toBeCloseTo(.5, 1)
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+  await expect.poll(async () => (await libraryForReader(page))[0].progress).toBe(0)
+  await open(page, 'account', options)
+  await expect(library.locator('a')).toHaveAttribute('href', essay.url)
+  await library.getByRole('button', { name: /Retirer des articles/ }).click()
+  await expect(library.getByRole('checkbox')).toBeFocused()
+  await expect(library.locator('.library-empty')).toBeVisible()
+  expect(await libraryForReader(page)).toEqual([])
+})
+
+test('progress can be forgotten or paused independently of a bookmark', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'dark' })
+  await page.setViewportSize({ width: 320, height: 640 })
+  const options = { member: reader, post: { ...essay, title: 'Une très longue lecture '.repeat(5) } }
+  await open(page, 'post', options)
+  await halfway(page)
+  await expect(page.locator('.reading-progress')).toBeVisible()
+  // Navigating away before the debounce expires must flush the current position.
+  await open(page, 'post', options)
+  await expect(page.locator('.resume')).toContainText('Reprendre à 50')
+  await expect(page.locator('.reading-progress')).toBeHidden()
+  await page.locator('.bookmark').click()
+  await page.locator('.resume').click()
+  await expect(page.locator('.reading-progress')).toBeVisible()
+  await open(page, 'account', options)
+  const library = page.locator('.library')
+  await expect(library.locator('li')).toHaveCount(1)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+  await library.getByRole('button', { name: /Effacer la progression/ }).click()
+  await library.getByRole('checkbox').uncheck()
+  await open(page, 'post', options)
+  await expect(page.locator('.bookmark')).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('.resume')).toBeHidden()
+  await halfway(page)
+  await expect(page.locator('.reading-progress')).toBeVisible()
+  await open(page, 'account', options)
+  await expect(library.getByRole('checkbox')).not.toBeChecked()
+  await expect(library.locator('[data-filter=progress]')).toBeDisabled()
+  await expect(library.locator('a')).toHaveAttribute('href', essay.url)
+})
+
+test('reading lists are isolated by member, work in English and ignore unsafe links', async ({ page }) => {
+  const post = { ...sample, tags: ['#lang-en'], title: '<em>Code</em> & coffee' }
+  const options = { member: reader, post, site: { locale: 'en' } }
+  await open(page, 'post', options)
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  await open(page, 'account', { member: { uuid: 'second' } })
+  await expect(page.locator('.library-empty')).toBeVisible()
+  await open(page, 'account')
+  await expect(page.locator('.library')).toHaveCount(0)
+  await page.evaluate(() => {
+    const key = 'mds:reading:v1:first'
+    const library = JSON.parse(localStorage.getItem(key))
+    for (const path of ['javascript:alert(1)', '//external.test', '/?token=123', '/#bad']) {
+      library.items.push({ id: path, title: 'Unsafe', saved: 1, path })
+    }
+    localStorage.setItem(key, JSON.stringify(library))
+  })
+  await open(page, 'account', options)
+  await expect(page.locator('.library h2')).toHaveText('My reading')
+  await expect(page.locator('.library a')).toHaveCount(1)
+  await expect(page.locator('.entry-title')).toHaveText(post.title)
+  await expect(page.locator('.entry-title em')).toHaveCount(0)
+  await open(page, 'post', options)
+  await page.getByRole('button', { name: 'Saved', exact: true }).click()
+  expect(await libraryForReader(page)).toEqual([])
+})
+
+test('ordinary anchor links win over saved progress and changes sync between tabs', async ({ page, context }) => {
+  const options = { member: reader, post: { ...essay, html: '<h2 id="start">Le début</h2>' + essay.html } }
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await open(page, 'post', options)
+  await halfway(page)
+  await expect.poll(async () => (await libraryForReader(page))?.[0]?.progress).toBe(50)
+  await page.goto('https://theme.test' + essay.url + '#start')
+  await expect(page.locator('#start')).toBeInViewport()
+  await expect(page.locator('.resume')).toContainText('50')
+
+  const account = await context.newPage()
+  await open(account, 'account', options)
+  const saved = account.locator('[data-filter=saved]')
+  await expect(saved).toBeDisabled()
+  await page.locator('.bookmark').click()
+  await expect(saved).toBeEnabled()
+  await saved.click()
+  await account.getByRole('button', { name: /Retirer des articles/ }).click()
+  await expect(page.locator('.bookmark')).toHaveAttribute('aria-pressed', 'false')
+  await expect(account.locator('[data-filter=progress]')).toBeFocused()
+})
+
+test('long lists expand on demand and expiring a position keeps its bookmark', async ({ page }) => {
+  const options = { member: reader }
+  await open(page, 'account', options)
+  await page.evaluate(() => {
+    const items = Array.from({ length: 20 }, (_, i) => ({
+      id: 'item-' + i, title: 'Post ' + i, path: '/posts/' + i + '/', saved: i + 1, updated: i + 1, progress: 10,
+    }))
+    localStorage.setItem('mds:reading:v1:first', JSON.stringify({ items }))
+  })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await open(page, 'post', { ...options, post: essay })
+  await halfway(page)
+  await expect.poll(async () => (await libraryForReader(page)).length).toBe(21)
+  await open(page, 'account', options)
+  const library = page.locator('.library')
+  await expect(library.locator('[data-filter=progress]')).toHaveText('En cours 20')
+  await expect(library.locator('li')).toHaveCount(3)
+  await library.getByRole('button', { name: /Enregistrés 20/ }).click()
+  await library.getByRole('button', { name: 'Tout afficher' }).click()
+  await expect(library.locator('a').nth(3)).toBeFocused()
+  await expect(library.locator('li')).toHaveCount(20)
+  await expect(library.locator('a').last()).toHaveAttribute('href', '/posts/0/')
+  await library.getByRole('button', { name: 'Afficher moins' }).click()
+  await expect(library.locator('li')).toHaveCount(3)
+})
+
+test('corrupt data and failed writes do not report a successful save', async ({ page }) => {
+  await open(page, 'post', { member: reader })
+  await page.evaluate(() => localStorage.setItem('mds:reading:v1:first', '{broken'))
+  await page.reload()
+  const bookmark = page.locator('.bookmark')
+  await bookmark.click()
+  await expect(bookmark).toHaveAttribute('aria-pressed', 'true')
+  await page.evaluate(() => {
+    Storage.prototype.setItem = () => { throw new DOMException('Full', 'QuotaExceededError') }
+  })
+  await bookmark.click()
+  await expect(bookmark).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('.reading-tools [role=alert]')).toBeVisible()
+})
+
+test('blocked browser storage leaves the article and member settings usable', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(window, 'localStorage', {
+    get() { throw new DOMException('Storage blocked', 'SecurityError') },
+  }))
+  const errors = []
+  page.on('pageerror', e => errors.push(e.message))
+  await open(page, 'post', { member: reader, post: essay })
+  await expect(page.locator('.reading-tools [role=alert]')).toBeVisible()
+  await expect(page.locator('.bookmark')).toBeHidden()
+  await halfway(page)
+  await expect(page.locator('.reading-progress')).toBeVisible()
+  await open(page, 'account', { member: reader })
+  await expect(page.locator('.library [role=alert]')).toBeVisible()
+  await expect(page.locator('.member-settings')).toBeVisible()
+  expect(errors).toEqual([])
+})
+
 test('reading progress tracks long essays and disappears after the prose', async ({ page }) => {
   const post = { ...sample, html: '<h2 id="article">Le début</h2>' + '<p>La suite</p>'.repeat(65) }
   await page.emulateMedia({ reducedMotion: 'reduce' })

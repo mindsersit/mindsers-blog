@@ -140,6 +140,20 @@ the next payment after discounts. Portal handles profile changes, newsletter
 languages, billing and cancellations. Free signup links open the free plan
 directly. The plan buttons on `/soutenir/` retain the selected billing period.
 
+Signed-in readers can bookmark articles and resume unfinished reads from
+**My reading** in the dashboard. The list uses browser local storage, scoped
+to the Ghost member UUID. It stays on that browser after sign-out and is
+removed when site data is cleared. It never syncs to Ghost or another device.
+Only article IDs, titles, paths, dates, percentages and the local progress
+preference are saved. The theme never stores article bodies or access rights.
+
+Progress starts automatically after 5% of a long, accessible article and keeps
+the furthest point reached in the 20 most recent unfinished reads. Readers can
+pause recording in the dashboard and remove individual positions or bookmarks.
+Finishing a read clears its position and keeps its bookmark. Opening an ordinary
+link preserves the requested anchor. Only a resume link jumps to the saved
+percentage, which can move slightly as the page layout changes.
+
 Keep Portal enabled. To remove its floating launcher, turn off **Show Portal
 button** under **Settings → Membership → Signup portal → Customize**. The
 [theme links still open Portal](https://ghost.org/help/customize-portal/).

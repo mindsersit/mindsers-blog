@@ -34,6 +34,11 @@
                 {{> "published"}}
                 <span class="duration">{{#has tag="#lang-fr"}}{{reading_time minute="1 min de lecture" minutes="% min de lecture"}}{{else}}{{reading_time}}{{/has}}</span>
             </div>
+            {{#if @site.members_enabled}}
+                {{#if @member.uuid}}
+                    {{#has tag="#lang-fr"}}{{> "reading-tools" french=true}}{{else}}{{> "reading-tools"}}{{/has}}
+                {{/if}}
+            {{/if}}
             {{#has tag="#lang-fr"}}{{> "translation" other="en" exclude="hash-fr"}}{{else}}{{> "translation" other="fr" exclude="hash-en"}}{{/has}}
             {{#match variant "coffee-review"}}
                 {{#has tag="#lang-fr"}}{{> "coffee-details" french=true}}{{else}}{{> "coffee-details"}}{{/has}}
