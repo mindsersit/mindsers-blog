@@ -289,6 +289,43 @@ function story(id, ...tags) {
   return { ...sample, id, slug: String(id), url: '/story/' + id + '/', tags }
 }
 
+test('article indexes follow the collection filters through every Ghost batch', () => {
+  const { collections } = yaml.parse(fs.readFileSync('routes.yaml', 'utf8'))
+  for (const [lang, other] of [['fr', 'en'], ['en', 'fr']]) {
+    const tag = '#lang-' + lang
+    const eligible = Array.from({ length: 205 }, (_, i) => story(i, tag, coding, { slug: 'coffee', name: 'coffee' }))
+    const collection = [
+      ...eligible, story('both', tag, '#lang-' + other),
+      ...['newsletter-issue', 'coffeeshop-review', 'email'].map(slug => story(slug, tag, internalTag(slug))),
+    ]
+    const queries = []
+    const html = render('index', {
+      collection, posts: eligible.slice(0, 10), context: lang + 'posts',
+      onGet: (type, options) => { if (type === 'posts' && options.page) queries.push(options) },
+      currentPath: '/' + lang + '/posts/', pagination: { total: 205, page: 1, pages: 21, next: 2 },
+    })
+    const [page, rest] = html.split('<template id="archive-index">')
+    const index = rest.split('</template>')[0]
+    assert.equal((page.match(/class="archive-entry"/g) || []).length, 10)
+    assert.match(page, new RegExp('href="/' + lang + '/posts/page/2/" rel="next"'))
+    assert.deepEqual([...index.matchAll(/href="(\/story\/[^"]+)"/g)].map(m => m[1]), eligible.map(p => p.url))
+    assert.equal((index.match(/data-topic="coffee"/g) || []).length, eligible.length)
+    assert.doesNotMatch(index, /data-topic="hash-/)
+    assert.match(index, lang === 'fr' ? />Café<\/span>/ : />Coffee<\/span>/)
+    const filter = collections['/' + lang + '/posts/'].filter
+    assert.deepEqual(queries.map(q => q.page), [1, 2, 3])
+    assert.ok(queries.every(q => q.filter === filter && Number(q.limit) === 100))
+  }
+})
+
+test('unrelated archives retain the standard cards and load no article filters', () => {
+  for (const context of ['frreviews', 'enreviews', 'frissues', 'enissues', 'bonus', 'emails']) {
+    const html = render('index', { context })
+    assert.match(html, /class="mds-card /)
+    assert.doesNotMatch(html, /archive-index|archive-filters|assets\/(?:js|css)\/archive\./)
+  }
+})
+
 test('homepage separates the picks, featured articles and recent French publications', () => {
   const posts = [
     story('english', '#lang-en'), story('both', '#lang-fr', '#lang-en'),

@@ -102,6 +102,25 @@ Archive entries use the first public tag, so language and access tags can come
 first. Keep display names for special slugs in `partials/tag-name.hbs`. The
 archive also works without a cover image.
 
+### Article archives
+
+The French and English article archives group posts by publication year.
+The topic picker searches every public tag, including secondary tags. Reading
+times use the same three ranges as the coffee picker, plus a longer option
+when the archive has articles over 15 minutes.
+
+Filters and the current results page are shareable, for example
+`/fr/posts/?topic=coding&time=5&year=2016&p=2`. Switching languages keeps
+the filters available in the destination archive. **Reset** clears the filters.
+Without JavaScript, the regular Ghost page, dates and pagination still work.
+
+`partials/article-archive.hbs` mirrors the two article collection filters in
+`routes.yaml`. Keep them in sync if you change the routes. The archive index
+uses [Ghost's get helper](https://docs.ghost.org/themes/helpers/functional/get)
+in batches of 100. Ghost computes reading times on the server. The index sends
+no post bodies to the browser. The controls only appear when the index count
+matches Ghost's total for the collection.
+
 ### Homepage
 
 **Pour commencer** shows the selected posts newest first. The first gets the

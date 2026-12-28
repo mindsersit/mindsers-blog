@@ -12,7 +12,7 @@ async function open(page, template, options = {}) {
     }
     return route.fulfill({ contentType: 'text/html; charset=utf-8', body: html })
   })
-  await page.goto('https://theme.test/')
+  await page.goto('https://theme.test' + (options.currentPath || '/'))
   await page.evaluate(() => document.fonts.ready)
 }
 
@@ -180,6 +180,15 @@ test('the picker skips empty time ranges and disappears when no article fits', a
 
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false })
+  test('the archive retains real post links, dates and Ghost pagination', async ({ page }) => {
+    await open(page, 'index', {
+      context: 'frposts', currentPath: '/fr/posts/', pagination: { total: 11, page: 1, pages: 2, next: 2 },
+    })
+    await expect(page.locator('.archive-filters')).toBeHidden()
+    await expect(page.locator('.archive-page time')).toHaveText('19 févr. 2026')
+    await expect(page.locator('.archive-entry a')).toHaveAttribute('href', sample.url)
+    await expect(page.locator('.archive-page [rel=next]')).toHaveAttribute('href', '/fr/posts/page/2/')
+  })
   test('articles remain readable without inert preferences controls', async ({ page }) => {
     await open(page, 'post', { post: { ...sample, html: '<p>Lecture</p>' } })
     await expect(page.locator('.mds-content')).toContainText('Lecture')
@@ -281,6 +290,114 @@ test('a title-free page can start and end with adjoining full-width cards', asyn
     expect(second.y).toBeCloseTo(first.y + first.height)
     expect(footer.y).toBeCloseTo(second.y + second.height)
   }
+})
+
+test('archive filters reach older batches, match secondary topics and preserve navigation history', async ({ page }) => {
+  const collection = Array.from({ length: 113 }, (_, i) => ({
+    ...sample, id: String(i), title: 'Article ' + i, url: '/fr/post/' + i + '/',
+    published_at: (i < 100 ? '2026' : '2012') + '-02-19', duration: i < 100 ? '5 min' : '10 min',
+    tags: [...sample.tags, ...(i < 100 ? [] : [{ name: 'coffee', slug: 'coffee' }])],
+    feature_image: i === 112 ? '/assets/images/desk.webp?story=112' : null,
+  }))
+  const thumbnails = []
+  page.on('request', request => {
+    if (request.url().includes('story=112')) thumbnails.push(request.url())
+  })
+  await open(page, 'index', {
+    context: 'frposts', posts: collection.slice(10, 20), collection, currentPath: '/fr/posts/page/2/',
+    pagination: { total: 113, pages: 12, page: 2, prev: 1, next: 3 },
+  })
+  const archive = page.locator('.article-archive')
+  const count = archive.getByRole('status')
+  await expect(count).toHaveText('113 articles')
+  await expect(archive.locator('.archive-page h2.archive-title').first()).toHaveText('Article 10')
+  await archive.locator('summary').click()
+  await archive.getByRole('searchbox').fill('cafe')
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('Enter')
+  await expect(count).toHaveText('13 articles')
+  await expect(page).toHaveURL('https://theme.test/fr/posts/?topic=coffee')
+  const visible = archive.locator('.archive-results')
+  await expect(visible.locator('.archive-entry')).toHaveCount(10)
+  await expect(visible.locator('section > h2')).toHaveText('2012')
+  await expect(visible.locator('.archive-title').first()).toHaveText('Article 100')
+  await archive.locator('[name=time]').selectOption('10')
+  await archive.locator('[name=year]').selectOption('2012')
+  await expect(page.locator('.archive-links a[lang]')).toHaveAttribute('href', /\/en\/posts\/\?topic=coffee&time=10&year=2012$/)
+  expect(thumbnails).toEqual([])
+  await visible.locator('[rel=next]').click()
+  await expect(visible.locator('.archive-entry')).toHaveCount(3)
+  await expect(visible.locator('.archive-title').last()).toHaveText('Article 112')
+  await expect(page).toHaveURL(/&p=2$/)
+  await page.reload()
+  await expect(visible.locator('.archive-title').first()).toHaveText('Article 110')
+  await expect.poll(() => thumbnails.length).toBeGreaterThan(0)
+  await page.goBack()
+  await expect(visible.locator('.archive-title').first()).toHaveText('Article 100')
+  await archive.locator('[name=time]').selectOption('5')
+  await expect(visible.locator('.no-post')).toBeVisible()
+  await expect(visible.locator('nav')).toBeHidden()
+  await archive.locator('.archive-reset').click()
+  await expect(archive.locator('.archive-page')).toBeVisible()
+  await expect(page).toHaveURL('https://theme.test/fr/posts/')
+})
+
+test('English filters respect each coffee break boundary and preserve access labels', async ({ page }) => {
+  const posts = [1, 5, 6, 10, 11, 15, 16].map(minutes => ({
+    ...sample, id: String(minutes), duration: minutes + ' min', title: 'Read ' + minutes,
+    url: '/en/post/' + minutes + '/', access: false, visibility: 'paid',
+    tags: ['#lang-en', { name: 'A very long subject '.repeat(5), slug: 'long' }, '#additional-content'],
+  }))
+  await page.setViewportSize({ width: 320, height: 640 })
+  await open(page, 'index', { context: 'enposts', posts, currentPath: '/en/posts/?topic=long&time=10&year=unknown' })
+  const archive = page.locator('.article-archive')
+  const results = archive.locator('.archive-results')
+  await expect(archive.getByRole('status')).toHaveText('2 articles')
+  await expect(archive.locator('[name=year]')).toHaveValue('')
+  await expect(page).toHaveURL('https://theme.test/en/posts/?topic=long&time=10')
+  await archive.locator('summary').click()
+  await archive.getByRole('searchbox').fill('absent')
+  await expect(archive.getByText('No topics found.')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(archive.locator('summary')).toBeFocused()
+  for (const [time, titles] of [['5', [1, 5]], ['10', [6, 10]], ['15', [11, 15]], ['long', [16]]]) {
+    await archive.getByRole('combobox', { name: 'Reading time' }).selectOption(time)
+    await expect(results.locator('.archive-title')).toHaveText(titles.map(i => 'Read ' + i))
+    await expect(results.locator('.locked-bonus')).toHaveCount(titles.length)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+  }
+  await expect(archive.getByRole('status')).toHaveText('1 article')
+})
+
+test('switching languages keeps shared filters and drops unavailable years', async ({ page }) => {
+  const posts = [{ ...sample, published_at: '2025-02-19', date: '19 févr. 2025', duration: '5 min' }]
+  const english = {
+    ...sample, tags: ['#lang-en', { name: 'Code', slug: 'coding' }], url: '/en/post/test/',
+    published_at: '2022-01-03', date: '3 Jan 2022', duration: '4 min',
+  }
+  await open(page, 'index', {
+    context: 'frposts', currentPath: '/fr/posts/?year=2025&time=5&topic=coding', posts,
+  })
+  await page.route('https://theme.test/en/posts/**', route => route.fulfill({
+    contentType: 'text/html; charset=utf-8', body: render('index', { context: 'enposts', posts: [english] }),
+  }))
+  await page.locator('.archive-links a[lang=en]').click()
+  await expect(page).toHaveURL('https://theme.test/en/posts/?topic=coding&time=5')
+  await expect(page.locator('.archive-results .archive-entry a')).toHaveAttribute('href', english.url)
+  await expect(page.locator('.archive-results section > h2')).toHaveText('2022')
+  await expect(page.locator('.archive-links a[lang=fr]')).toHaveAttribute('href', /\/fr\/posts\/\?topic=coding&time=5$/)
+})
+
+test('missing index batches keep native pagination and an empty collection keeps its message', async ({ page }) => {
+  await open(page, 'index', {
+    context: 'frposts', currentPath: '/fr/posts/', pagination: { total: 102, page: 1, pages: 11, next: 2 },
+  })
+  await expect(page.locator('.archive-filters')).toBeHidden()
+  await expect(page.locator('.archive-page [rel=next]')).toBeVisible()
+  await expect(page.locator('.archive-page .archive-title')).toBeVisible()
+  await open(page, 'index', { context: 'enposts', posts: [] })
+  await expect(page.getByText('No articles yet.')).toBeVisible()
+  await expect(page.locator('.archive-filters')).toBeHidden()
 })
 
 test('the active archive and Ghost menu links are visible on desktop and phones', async ({ page }) => {

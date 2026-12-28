@@ -1,0 +1,29 @@
+<div class="article-archive" data-total="{{pagination.total}}" data-limit="{{@config.posts_per_page}}" lang="{{#if french}}fr{{else}}en{{/if}}">
+    {{> "archive-filters"}}
+    <div class="archive-page">
+        <div class="archive-list">
+            {{#foreach posts}}
+                {{> "archive-row" french=../french}}
+            {{else}}
+                <p class="no-post">{{#if french}}Aucun article pour le moment.{{else}}No articles yet.{{/if}}</p>
+            {{/foreach}}
+        </div>
+        {{pagination}}
+    </div>
+    <div class="archive-results" hidden>
+        <div class="archive-list"></div>
+        <p class="no-post" hidden>{{#if french}}Aucun article ne correspond à ces filtres.{{else}}No articles match these filters.{{/if}}</p>
+        <nav class="pagination" aria-label="Pagination" hidden>
+            <a rel="prev">‹ {{#if french}}Précédent{{else}}Previous{{/if}}</a>
+            <span></span>
+            <a rel="next">{{#if french}}Suivant{{else}}Next{{/if}} ›</a>
+        </nav>
+    </div>
+
+    {{!-- Mirror the two article collections in routes.yaml. Keep images and comment counters inert until displayed. --}}
+    {{#if posts}}
+        <template id="archive-index">
+            {{~> "archive-index" batch=1 archiveFilter=(concat "tag:" language "+tag:-[hash-email,hash-newsletter-issue,hash-coffeeshop-review," exclude "]")~}}
+        </template>
+    {{/if}}
+</div>

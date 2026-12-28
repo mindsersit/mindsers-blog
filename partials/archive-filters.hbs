@@ -1,0 +1,34 @@
+<div class="archive-filters" role="group" aria-label="{{#if french}}Filtrer les articles{{else}}Filter articles{{/if}}" hidden>
+    <details class="archive-topics">
+        <summary class="archive-control">
+            <span>{{#if french}}Tous les sujets{{else}}All topics{{/if}}</span>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+        </summary>
+        <div class="topic-picker">
+            <input type="search" aria-label="{{#if french}}Rechercher un sujet{{else}}Find a topic{{/if}}" placeholder="{{#if french}}Rechercher un sujet…{{else}}Find a topic…{{/if}}">
+            <div class="topic-options">
+                <button type="button" value="">{{#if french}}Tous les sujets{{else}}All topics{{/if}}</button>
+            </div>
+            <p hidden>{{#if french}}Aucun sujet trouvé.{{else}}No topics found.{{/if}}</p>
+        </div>
+    </details>
+    <label class="archive-control">
+        <svg class="archive-cup" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h14v4a7 7 0 0 1-14 0zm14 1h2a3 3 0 1 1 0 6h-2M3 22h15M7 6c-2-2 2-3 0-5m5 5c-2-2 2-3 0-5"/></svg>
+        <select name="time" aria-label="{{#if french}}Temps de lecture{{else}}Reading time{{/if}}">
+            <option value="">{{#if french}}Toutes les durées{{else}}Any reading time{{/if}}</option>
+            <option value="5">Espresso · 1–5 min</option>
+            <option value="10">Allongé · 6–10 min</option>
+            <option value="15">{{#if french}}Café filtre{{else}}Filter coffee{{/if}} · 11–15 min</option>
+            <option value="long">{{#if french}}Plus de 15 min{{else}}Over 15 min{{/if}}</option>
+        </select>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+    </label>
+    <label class="archive-control">
+        <select name="year" aria-label="{{#if french}}Année de publication{{else}}Publication year{{/if}}">
+            <option value="">{{#if french}}Toutes les années{{else}}All years{{/if}}</option>
+        </select>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+    </label>
+    <button class="archive-reset text-link" type="button" hidden>{{#if french}}Réinitialiser{{else}}Reset filters{{/if}}</button>
+    <span class="archive-count" role="status" aria-atomic="true" tabindex="-1"></span>
+</div>

@@ -1,0 +1,9 @@
+{{!-- Ghost caps each query at 100. The reading time calculation requires HTML, which stays on the server. --}}
+{{#get "posts" filter=archiveFilter include="tags" fields="id,slug,title,url,feature_image,published_at,visibility,reading_time,access,html" limit="100" page=batch}}
+    {{#foreach posts~}}
+        {{> "archive-row" indexed=true french=../../french}}
+    {{~/foreach}}
+    {{#match pagination.next ">" ../batch~}}
+        {{> "archive-index" batch=pagination.next archiveFilter=../archiveFilter french=../french}}
+    {{~/match}}
+{{/get}}

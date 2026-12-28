@@ -1,0 +1,26 @@
+<article class="archive-entry">
+    <a href="{{url}}">
+        <div class="archive-copy">
+            <div class="card-meta">
+                {{~#foreach tags visibility="public"~}}
+                    {{#if @first~}}
+                        <span class="category" data-topic="{{slug}}"{{#if accent_color}} style="--accent: {{accent_color}}"{{/if}}>{{> "tag-name" french=../french}}</span>
+                    {{~else if ../indexed~}}
+                        <span hidden data-topic="{{slug}}">{{> "tag-name" french=../french}}</span>
+                    {{~/if}}
+                {{~/foreach~}}
+                {{> "published"~}}
+                <span class="duration">{{reading_time minute="1 min" minutes="% min"}}</span>
+                {{~> "card-details"~}}
+            </div>
+            <h2 class="archive-title">{{title}}</h2>
+        </div>
+        {{~#if feature_image~}}
+            {{#if indexed~}}
+                <img src="{{img_url feature_image size='s'}}" width="300" height="300" loading="lazy" decoding="async" alt="">
+            {{~else}}
+                {{> "responsive-image" image=feature_image imageClass="archive-image" card=true sizes="(max-width: 650px) 76px, 104px" alt=""}}
+            {{/if}}
+        {{/if~}}
+    </a>
+</article>

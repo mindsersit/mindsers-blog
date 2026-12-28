@@ -4,7 +4,12 @@
 
 {{#contentFor 'styles'}}
     <link rel="stylesheet" type="text/css"  href="{{asset "css/pagination.css"}}" />
+    {{#is "frposts, enposts"}}<link rel="stylesheet" href="{{asset 'css/archive.css'}}">{{/is}}
 {{/contentFor}}
+
+{{#is "frposts, enposts"}}
+    {{#contentFor "scripts"}}<script type="module" src="{{asset 'js/archive.js'}}"></script>{{/contentFor}}
+{{/is}}
 
 <div class="mds-page">
     <div class="mds-container">
@@ -57,14 +62,19 @@
             {{/is}}
         </header>
 
-        <div class="mds-postfeed">
-            {{#foreach posts}}
-                {{> "card"}}
-            {{else}}
-                <p class="no-post">{{#is "enposts, enreviews, enissues"}}No articles yet.{{else}}Aucun article pour le moment.{{/is}}</p>
-            {{/foreach}}
-        </div>
-
-        {{pagination}}
+        {{#is "frposts"}}
+            {{> "article-archive" french=true language="hash-fr" exclude="hash-en"}}
+        {{else is "enposts"}}
+            {{> "article-archive" language="hash-en" exclude="hash-fr"}}
+        {{else}}
+            <div class="mds-postfeed">
+                {{#foreach posts}}
+                    {{> "card"}}
+                {{else}}
+                    <p class="no-post">{{#is "enreviews, enissues"}}No articles yet.{{else}}Aucun article pour le moment.{{/is}}</p>
+                {{/foreach}}
+            </div>
+            {{pagination}}
+        {{/is}}
     </div>
 </div>

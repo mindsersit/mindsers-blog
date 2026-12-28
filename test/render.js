@@ -29,10 +29,12 @@ const plans = [
 ]
 
 function render(name, { member = null, custom = {}, posts = [sample], tiers = plans,
+  collection = posts, pagination = { total: collection.length }, onGet,
   newsletters = [{ name: 'Le blog', visibility: 'members', subscribe_on_signup: true }],
   post = sample, context = '', injection = '', site = {}, page = {}, currentPath = '/', author = {}, tag = {} } = {}) {
   const blocks = {}
   const data = {
+    config,
     site: {
       title: 'Mindsers Blog', url: 'https://theme.test', locale: 'fr',
       allow_self_signup: true, members_enabled: true, paid_members_enabled: true, donations_enabled: true, ...site,
@@ -65,6 +67,7 @@ function render(name, { member = null, custom = {}, posts = [sample], tiers = pl
     concat: (...args) => args.slice(0, -1).join(''),
     date(...args) {
       const { hash } = args.pop()
+      if (!args.length && this.published_at && hash.format === 'YYYY-MM-DD') return this.published_at.slice(0, 10)
       if (args.length) {
         const date = new Date(args[0])
         if (hash.format === 'YYYY-MM-DD') return date.toISOString().slice(0, 10)
@@ -87,6 +90,13 @@ function render(name, { member = null, custom = {}, posts = [sample], tiers = pl
     },
     contrast_text_color() { return data.site.contrast || '#FFFFFF' },
     link_class({ hash }) { return currentPath.startsWith(hash.for) ? 'nav-current' : '' },
+    pagination() {
+      if (!pagination.pages) return ''
+      return new Handlebars.SafeString(templates.compile('{{> "pagination"}}')(pagination, { data, helpers }))
+    },
+    page_url(page) {
+      return currentPath.replace(/page\/\d+\/$/, '') + (page > 1 ? 'page/' + page + '/' : '')
+    },
     navigation({ hash }) {
       const links = hash.type === 'secondary' ? data.site.secondary_navigation : data.site.navigation
       if (!links?.length) return ''
@@ -134,15 +144,16 @@ function render(name, { member = null, custom = {}, posts = [sample], tiers = pl
       return value.split(', ').includes(context) ? options.fn(this) : options.inverse(this)
     },
     get(type, options) {
+      onGet?.(type, options.hash)
       if (type === 'tiers') return options.fn({ tiers })
-      const { order, limit } = options.hash
+      const { order, limit = 15 } = options.hash
       if (type === 'newsletters') {
         return options.fn({ newsletters: newsletters.filter(item => item.visibility === 'members') })
       }
       const filter = options.hash.filter
         .replace('{{@custom.homepage_picks}}', () => data.custom.homepage_picks)
         .replace('{{posts[*].id}}', () => this.posts.map(post => post.id).join(','))
-      const items = posts.filter(item => filter.split('+').every(term => {
+      const items = collection.filter(item => filter.split('+').every(term => {
         if (term === 'featured:true') return item.featured
         if (term === 'featured:false') return !item.featured
         if (term === 'visibility:public') return item.visibility === 'public'
@@ -157,7 +168,12 @@ function render(name, { member = null, custom = {}, posts = [sample], tiers = pl
         throw new Error('Unexpected filter ' + term)
       }))
       if (order === 'published_at asc') items.sort((a, b) => a.published_at.localeCompare(b.published_at))
-      return options.fn({ posts: items.slice(0, Number(limit)) })
+      const page = Number(options.hash.page || 1)
+      const end = page * Number(limit)
+      return options.fn({
+        posts: items.slice(end - Number(limit), end),
+        pagination: { total: items.length, next: end < items.length ? page + 1 : null },
+      })
     },
     content() {
       if (this.access === false) {
@@ -173,7 +189,7 @@ function render(name, { member = null, custom = {}, posts = [sample], tiers = pl
     },
     ghost_foot: () => new Handlebars.SafeString(injection),
   }
-  const model = { posts, post, tag, meta_title: 'Mindsers Blog' }
+  const model = { posts, post, tag, pagination, meta_title: 'Mindsers Blog' }
   const body = templates.compile(read(name + '.hbs'))(model, { data, helpers })
   return templates.compile(read('default.hbs'))({ ...model, body }, { data, helpers })
 }
