@@ -18,7 +18,7 @@ function styles() {
 
 async function scripts() {
   await esbuild.build({
-    entryPoints: ['scripts/menu.js', 'scripts/home.js', 'scripts/post.js', 'scripts/library.js', 'scripts/archive.js', 'scripts/highlighter.js'],
+    entryPoints: ['scripts/menu.js', 'scripts/home.js', 'scripts/post.js', 'scripts/support.js', 'scripts/library.js', 'scripts/archive.js', 'scripts/highlighter.js'],
     outdir: 'assets/js',
     format: 'esm',
     bundle: true,

@@ -17,8 +17,8 @@
     ^/issue(s)?/$: /en/issues/
     ## /fr/issues/
     ^/fr/issue/$: /fr/issues/
-    ## /emails/
-    ^/email/$: /emails/
+    ## former email archive
+    ^/email(s)?/$: /fr/issues/
 
     # pages
     /membership/exclusive-content/: /soutenir/
@@ -31,6 +31,7 @@
     /en/membership/: /soutenir/
     /to-be-read/: /readings/
     /fr/uses/: /uses/
+    /fr/readings/: /readings/
 
     # topics
     /tag/checkyourvat/: /topic/portfolio/
@@ -39,7 +40,7 @@
     /tag/design-patterns/: /topic/best-practices/
     /tag/application-design/: /topic/ddd/
     /topic/youtube/: /topic/google/
-    /topic/tech/: /topic/coding-tech/
+    /topic/tech/: /topic/coding/
     /topic/interface-builder/: /topic/ios/
     /topic/devlife/: /topic/remotelife/
     /topic/devtravel/: /topic/travel/

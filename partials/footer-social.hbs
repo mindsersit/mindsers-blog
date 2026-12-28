@@ -1,0 +1,15 @@
+<div class="foot-social">
+    {{#if @custom.github_url}}
+        <a href="{{@custom.github_url}}" target="_blank" rel="noopener">GitHub</a>
+    {{/if}}
+    {{#if @site.linkedin}}
+        {{#social_accounts @site}}
+            {{#match type "linkedin"}}<a href="{{href}}" target="_blank" rel="noopener">{{name}}</a>{{/match}}
+        {{/social_accounts}}
+    {{else if @custom.linkedin_url}}
+        <a href="{{@custom.linkedin_url}}" target="_blank" rel="noopener">LinkedIn</a>
+    {{/if}}
+    {{#social_accounts @site}}
+        {{#match type "!=" "linkedin"}}<a href="{{href}}" target="_blank" rel="noopener">{{name}}</a>{{/match}}
+    {{/social_accounts}}
+</div>

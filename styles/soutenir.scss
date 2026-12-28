@@ -1,80 +1,208 @@
 @use 'pages';
 
-.support-actions:not(:has(a)) { display: none; }
-.support-actions {
+.support-page {
+    margin-top: clamp(2.4rem, 5vw, 4rem);
+    .mds-content { margin-top: clamp(2.5rem, 5vw, 4.5rem); }
+    // The opening thank-you is ordinary linked text in the page editor.
+    .mds-content > p:first-child:has(a[href*="linkedin.com/"]) {
+        border-block: 1px solid var(--line);
+        padding: 1.4rem .5rem;
+        font: 500 1.06rem/1.9 var(--body-font);
+        text-align: center;
+        a { font-weight: 700; }
+    }
+    .mds-content .kg-toggle-card-icon { min-width: 40px; min-height: 40px; display: grid; place-items: center; }
+    .mds-content .kg-toggle-card-icon svg { width: 20px; }
+    .mds-content .kg-toggle-card { padding-block: .8rem; }
+}
+.support-hero {
     display: flex;
     align-items: center;
-    justify-content: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    max-width: 1080px;
+    > div { min-width: 0; }
+    .mds-cover, .support-coffee { margin: 0; width: 37%; flex: none; }
+    .mds-excerpt { margin: .8rem 0 0; max-width: 50ch; font-size: clamp(1.05rem, 1.5vw, 1.25rem); color: var(--muted); text-wrap: pretty; }
+    &:not(:has(h1, .support-actions a, .mds-current-plan)) { display: none; }
+    &:not(:has(h1)) { justify-content: center; }
+}
+.support-actions {
+    display: flex;
     flex-wrap: wrap;
-    gap: 1.25rem 1.75rem;
-    margin-block: 1.75rem 3rem;
-    .primary .arrow { transform: rotate(90deg); }
+    align-items: center;
+    gap: .6rem 1.4rem;
+    a { min-height: 44px; }
+    [href="#formules"] .arrow { transform: rotate(90deg); }
+    &:not(:has(a)) { display: none; }
 }
-.mds-plans { margin: 0 auto 5rem; scroll-margin-top: 2rem; }
-.mds-plans:has(.mds-plans-title) { padding-top: 1rem; }
-.mds-plans:not(:has(> *)) { display: none; }
-.mds-plans-title + .mds-plan-grid { margin-top: 2rem; }
-.plan-container:only-child { width: min(100%, 520px); justify-self: center; }
-.mds-plans-title, .mds-current-plan { text-align: center; padding-inline: var(--gutter); }
-.mds-plans-title { font: 550 clamp(2.4rem, 4vw, 3.6rem)/1.1 var(--display); }
-.plan-period-switch { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
-.mds-plan-switch {
-    margin: 1.5rem auto 2.2rem;
-    .option { color: var(--muted); }
-    text-align: center;
-    label { cursor: pointer; display: inline-flex; gap: .75rem; align-items: center; font-weight: 650; }
-    .mds-toggle { background: var(--accent); padding: 4px; display: flex; width: 52px; outline: 1px solid var(--line); border-radius: 30px; }
-    .mds-toggle-handle { width: 22px; height: 22px; background: var(--on-accent); border-radius: 50%; }
+.support-hero :is(h1, .mds-excerpt, .mds-current-plan) + .support-actions { margin-top: 1.5rem; }
+.mds-current-plan { margin-top: 1rem; font-weight: 550; }
+.current-plan-label { display: block; color: var(--accent-ink); font-size: .96rem; }
+
+.support-bonuses {
+    margin-top: clamp(2.6rem, 5vw, 4rem);
+    padding-block: 1.75rem;
+    border-block: 1px solid var(--line);
 }
-.plan-period-switch:not(:checked) ~ .mds-plan-switch .option-monthly,
-.plan-period-switch:checked ~ .mds-plan-switch .option-yearly { color: var(--accent-ink); }
-.plan-period-switch:checked ~ .mds-plan-switch .mds-toggle { justify-content: flex-end; }
-.plan-period-switch:focus-visible ~ .mds-plan-switch label { outline: 3px solid var(--accent-ink); outline-offset: 6px; }
-.plan-period-switch:not(:checked) ~ .mds-plan-grid .yearly-plan-data,
-.plan-period-switch:checked ~ .mds-plan-grid .monthly-plan-data { display: none; }
-.mds-plan-grid .grid {
+.bonus-heading {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .6rem 1rem;
+    justify-content: space-between;
+    h2 { font-size: clamp(1.3rem, 2vw, 1.55rem); }
+}
+.bonus-examples {
     display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+    gap: 1rem 2rem;
+    margin-top: 1.4rem;
+    a {
+        display: flex;
+        align-items: flex-start;
+        gap: .9rem;
+        text-decoration: none;
+        font-size: .94rem;
+        color: var(--muted);
+    }
+    strong { display: block; color: var(--ink); font-size: 1.03rem; margin-bottom: .15rem; }
+    a:hover strong { text-decoration: underline; color: var(--accent-ink); }
+    svg {
+        flex: none;
+        width: 46px;
+        padding: 10px;
+        border-radius: .75rem;
+        color: var(--accent-ink);
+        background: color-mix(in srgb, currentColor 9%, var(--paper));
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linejoin: round;
+        stroke-linecap: round;
+    }
+}
+.mds-plans {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+    scroll-margin-top: 1.5rem;
+    &:not(:has(.plan-container)) { display: none; }
+    &:not(:has(.yearly-plan-data)) .mds-plan-switch { display: none; }
+    &:not(:has([value="yearly"]:checked)) .yearly-plan-data,
+    &:has([value="yearly"]:checked) [data-yearly]:not([data-yearly=""]) .monthly-plan-data { display: none; }
+}
+.mds-plan-switch {
+    margin: 0;
+    min-inline-size: 0;
+    padding: .25rem;
+    display: flex;
+    border: 1px solid var(--line);
+    border-radius: .8rem;
+    background: var(--wash);
+    label { cursor: pointer; }
+    input { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+    span {
+        padding: .5rem 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: .5rem;
+        min-height: 44px;
+        color: var(--muted);
+        font-weight: 650;
+        font-size: .95rem;
+        border-radius: .6rem;
+    }
+    small { color: var(--accent-ink); font-size: .8rem; }
+    input:checked + span {
+        background: var(--paper);
+        box-shadow: 0 1px 5px #10183022, inset 0 0 0 1px var(--line);
+        color: var(--ink);
+    }
+    input:focus-visible + span { outline: 3px solid var(--accent-ink); outline-offset: 2px; }
+}
+.mds-plan-grid {
+    display: grid;
+    width: 100%;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 255px), 1fr));
     gap: clamp(1rem, 1.7vw, 1.4rem);
-    @media (max-width: 895px) { grid-template-columns: minmax(0, 520px); justify-content: center; }
 }
 .plan-container {
     display: flex;
     flex-direction: column;
-    // Keep the dividers and buttons aligned despite different descriptions and benefit counts.
+    gap: 1.2rem;
     @supports (grid-template-rows: subgrid) {
         display: grid;
         grid-row: span 3;
         grid-template-rows: subgrid;
-        row-gap: 1.35rem;
     }
+    &:only-child { width: min(100%, 520px); justify-self: center; }
     overflow-wrap: anywhere;
     border: 1px solid var(--line);
     border-radius: 1rem;
     padding: clamp(1.3rem, 2.4vw, 2.2rem);
     &.highlighted {
-        border-color: color-mix(in srgb, var(--accent-ink) 40%, var(--line));
-        background: color-mix(in srgb, var(--accent-ink) 3%, var(--paper));
+        border-color: var(--accent-ink);
+        box-shadow: inset 0 0 0 1px var(--accent-ink);
+        background: color-mix(in srgb, var(--accent-ink) 5%, var(--paper));
         h3 { color: var(--accent-ink); }
     }
-    .plan-title { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .8rem; margin-bottom: 1.15rem; }
+    .plan-title { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .8rem; margin-bottom: 1rem; }
     h3 { font-size: 1.35rem; }
-    header > span { font: 550 3rem/1 var(--display); }
+    header > span:not(.plan-saving) { font: 550 3rem/1 var(--display); white-space: nowrap; }
     .period { font: 1rem var(--body-font); }
-    .plan-description, .notices { color: var(--muted); margin: .8rem 0 0; }
+    .plan-saving { display: block; color: var(--accent-ink); font-size: .93rem; font-weight: 650; margin-top: .35rem; }
+    .plan-description, .notices { color: var(--muted); margin: .6rem 0 0; }
     ul { list-style: none; margin: 0; padding: 1rem 0 0; border-top: 1px solid var(--line); }
-    li { display: flex; gap: .65rem; margin-block: .5rem; }
+    li { display: flex; gap: .65rem; }
+    li + li { margin-top: .55rem; }
     .icon { color: var(--accent-ink); font-weight: 700; }
-    .plan-price { text-align: center; }
+    .plan-price { text-align: center; margin-top: auto; }
     .button { width: 100%; padding-inline: .75rem; }
     .notices { font-size: .86rem; }
+    .current-plan-label {
+        padding: .2rem .55rem;
+        border-radius: .4rem;
+        background: color-mix(in srgb, var(--accent-ink) 9%, transparent);
+        font-size: .82rem;
+    }
+    &:has(.current-plan-label) { border-color: var(--accent-ink); }
 }
-.current-plan-label { display: block; color: var(--accent-ink); margin-bottom: .65rem; font-size: .95rem; }
-.plan-container .current-plan-label {
-    margin: 0;
-    padding: .2rem .55rem;
-    border-radius: .4rem;
-    background: color-mix(in srgb, var(--accent-ink) 9%, transparent);
-    font-size: .82rem;
+@media (max-width: 895px) {
+    .mds-plans { max-width: 540px; gap: 1.2rem; }
+    .mds-plan-grid { grid-template-columns: minmax(0, 1fr); reading-flow: grid-rows; }
+    .plan-container.highlighted { order: -1; }
+    .plan-container { display: flex; grid-row: auto; }
+    .free-plan:not(:only-child) {
+        .plan-title { margin-bottom: 0; }
+        .free-price, .plan-body, .notices { display: none; }
+        .button { color: var(--accent-ink); background: transparent; border: 1px solid var(--line); }
+    }
+    .bonus-examples { grid-template-columns: minmax(0, 1fr); }
 }
-.plan-container:has(.current-plan-label) { border-color: var(--accent-ink); }
+@media (max-width: 720px) {
+    .support-page { margin-top: 1.9rem; }
+    .support-hero {
+        flex-direction: column-reverse;
+        gap: 1.2rem;
+        text-align: center;
+        .support-coffee { width: min(48%, 175px); }
+        .mds-cover { width: min(88%, 330px); }
+        .mds-excerpt { margin-inline: auto; }
+    }
+    .support-actions { justify-content: center; }
+    .support-hero :is(h1, .mds-excerpt, .mds-current-plan) + .support-actions { margin-top: 1.1rem; }
+    .support-bonuses { margin-top: 2rem; padding-block: 1.45rem; }
+    .bonus-heading .text-link { font-size: .88rem; }
+    .bonus-examples { gap: .9rem; margin-top: 1rem; }
+    .bonus-examples a { font-size: .9rem; }
+    .mds-plans { justify-content: center; }
+    .mds-plan-switch span { padding-inline: .65rem; gap: .35rem; font-size: .9rem; }
+    .mds-plan-switch small { font-size: .75rem; }
+    .plan-container { gap: 1rem; }
+    .plan-container .plan-body { font-size: .95rem; }
+}

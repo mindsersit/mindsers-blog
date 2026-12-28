@@ -1,0 +1,7 @@
+<a class="brand" href="{{@site.url}}">
+    {{#if @site.logo}}
+        <img src="{{@site.logo}}" alt="{{@site.title}}">
+    {{else}}
+        {{> "icons/brand"}}{{@site.title}}
+    {{/if}}
+</a>

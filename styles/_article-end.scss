@@ -1,0 +1,180 @@
+.mds-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem 1.25rem;
+    width: min(var(--reading-measure, var(--measure)), 100% - var(--reading-gutter, var(--gutter)) * 2);
+    border-top: 1px solid var(--line);
+    padding-block: 1.2rem;
+    margin-top: 2rem;
+    .mds-post-topics {
+        display: flex;
+        flex: 1 1 10rem;
+        min-width: 0;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: .5rem;
+        &:not(:has(a)) { display: none; }
+        a {
+            font: 550 .86rem/1.35 var(--body-font);
+            padding: .45rem .7rem;
+            border-radius: .45rem;
+            background: var(--wash);
+            color: var(--ink);
+            text-decoration: none;
+            overflow-wrap: anywhere;
+            &::first-letter { text-transform: uppercase; }
+            &:hover { color: var(--accent-ink); text-decoration: underline; }
+        }
+    }
+    .mds-share {
+        display: flex;
+        margin-left: auto;
+        align-items: center;
+        gap: .75rem;
+        span, .text-link { font-size: .92rem; font-weight: 650; }
+        .text-link { min-height: 42px; }
+        .text-link svg { fill: none; stroke: currentColor; stroke-width: 1.85; stroke-linejoin: round; stroke-linecap: round; }
+        .button { padding: .8rem; border-radius: 50%; background: var(--wash); color: var(--ink); }
+        .button:hover { background: var(--accent); color: var(--on-accent); }
+        svg { width: 19px; height: 19px; }
+    }
+}
+
+// Use the reading column when there's only a discussion, and the full page for the pair.
+.article-end {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem clamp(2.5rem, 6vw, 5rem);
+    padding-block: clamp(2rem, 4vw, 3.3rem);
+    margin-block: 1.5rem;
+    border-top: 1px solid var(--line);
+    &:not(:has(.mds-comments, .mds-card)) { display: none; }
+    .section-title { font-size: clamp(1.88rem, 3vw, 2.35rem); }
+    @media (min-width: 961px) {
+        &:has(.mds-comments):has(.mds-card) {
+            grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+        }
+    }
+}
+.mds-comments {
+    width: 100%;
+    max-width: var(--measure);
+    min-width: 0;
+    margin-inline: auto;
+    header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: .6rem .9rem;
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 1.2rem;
+        color: var(--muted);
+        font-size: .88rem;
+    }
+    h2 { color: var(--ink); }
+    a { color: inherit; margin-left: auto; }
+    a:hover { color: var(--accent-ink); }
+    @media (max-width: 540px) {
+        a { margin-left: 0; width: 100%; }
+    }
+}
+.mds-comments-container {
+    color: var(--ink);
+    // Match Ghost's transparent frame document so browsers don't paint it white in dark mode.
+    iframe { color-scheme: normal; }
+}
+.mds-readmore {
+    container-type: inline-size;
+    min-width: 0;
+    &:not(:has(.mds-card)) { display: none; }
+    .mds-postfeed {
+        margin-top: 1.8rem;
+        display: grid;
+        gap: 2.5rem clamp(1.25rem, 2.3vw, 2rem);
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        // Keep titles together when an older article has no cover.
+        @container (min-width: 761px) {
+            &:has(.card-copy:first-child) {
+                padding-top: 1.5rem;
+                border-top: 1px solid var(--line);
+                .card-image { display: none; }
+            }
+        }
+    }
+    .card-copy { display: contents; }
+    .related-action {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: .45rem .8rem;
+        width: 100%;
+        margin-top: auto;
+    }
+    .reading-status:not(:empty) {
+        display: inline-flex;
+        align-items: center;
+        gap: .5em;
+        &::before {
+            content: '';
+            width: .72em;
+            height: 1em;
+            background: var(--accent-ink);
+            clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 70%, 0 100%);
+        }
+    }
+    .archive-link { margin-top: 1.65rem; }
+    @container (max-width: 760px) {
+        .mds-postfeed { grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 1.2rem; }
+        .mds-card { padding-block: 1.15rem; border-top: 1px solid var(--line); }
+        .mds-card-link {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) max-content;
+            align-items: center;
+            p { display: none; }
+        }
+        .card-image {
+            grid-column: 2;
+            grid-row: 1 / 3;
+            width: clamp(62px, 20cqw, 108px);
+            margin: 0 0 0 1rem;
+            aspect-ratio: 1;
+            border-radius: .55rem;
+        }
+        .card-meta { grid-area: 1 / 1; align-self: end; gap: .25rem .6rem; margin-bottom: .4rem; }
+        .mds-card-title { grid-area: 2 / 1; align-self: start; font-size: clamp(1.09rem, 4.2cqw, 1.3rem); }
+        .related-action { grid-area: 3 / 1 / 4 / -1; margin-top: .75rem; justify-content: flex-start; }
+        .mds-card-link:not([href$="#mds-resume"]) {
+            .text-link, .related-action:not(:has(.reading-status:not(:empty))) { display: none; }
+        }
+        .archive-link { margin-top: 0; border-top: 1px solid var(--line); padding-top: 1.1rem; width: 100%; justify-content: flex-start; }
+    }
+    @container (max-width: 490px) {
+        .card-meta time { display: none; }
+        .card-meta .duration::before { content: none; }
+    }
+}
+
+.post-newsletter {
+    display: flex;
+    align-items: center;
+    gap: clamp(1rem, 2.8vw, 2.5rem);
+    padding: clamp(1.5rem, 3.5vw, 3rem);
+    margin-bottom: clamp(3rem, 6vw, 5rem);
+    background: var(--wash);
+    border-radius: 1rem;
+    svg { flex: none; width: clamp(72px, 8vw, 106px); color: var(--accent-ink); }
+    .member-cta { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 1.35rem; }
+    h2 { font: 550 clamp(1.75rem, 2.6vw, 2.3rem)/1.08 var(--display); letter-spacing: -.035em; }
+    p { margin: .4rem 0 0; color: var(--muted); font-size: .97rem; }
+    .button { flex: none; color: var(--on-accent); background: var(--accent); }
+    @media (max-width: 920px) {
+        .member-cta { flex-direction: column; align-items: flex-start; }
+    }
+    @media (max-width: 560px) {
+        flex-direction: column;
+        text-align: center;
+        .member-cta { align-items: center; }
+    }
+}

@@ -1,4 +1,5 @@
 import { readingPosition } from './reading.js'
+import { setupRelated } from './related.js'
 
 // Use Ghost's existing anchors, including IDs that already contain percent escapes.
 const article = document.querySelector('.mds-article')
@@ -73,15 +74,16 @@ if (tutorial) {
   resources.hidden = !seen.size
 }
 
-const current = article?.querySelector('.chapters [aria-current="page"]')
-const next = current?.closest('li').nextElementSibling?.querySelector('a')
-if (next) {
-  const link = document.createElement('a')
-  link.className = 'next-chapter mds-canvas'
-  link.href = next.getAttribute('href')
-  link.rel = 'next'
-  link.textContent = (french ? 'Chapitre suivant · ' : 'Next chapter · ') + next.textContent + ' →'
-  article.querySelector('.mds-footer').before(link)
+if (article) setupRelated(article)
+
+const comments = document.querySelector('.mds-comments-container')
+if (comments) {
+  // Ghost's auto mode reads its wrapper's text color when the wrapper style changes.
+  const root = document.documentElement
+  const syncPalette = () => { comments.style.colorScheme = getComputedStyle(root).colorScheme }
+  syncPalette()
+  new MutationObserver(syncPalette).observe(root, { attributes: true, attributeFilter: ['data-reading'] })
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', syncPalette)
 }
 
 for (const code of document.querySelectorAll('.mds-article .mds-content pre > code')) {

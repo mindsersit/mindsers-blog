@@ -25,9 +25,10 @@ the design without editing templates.
 | Membership and recommendations | Closed signups switch the home newsletter prompt to RSS. Paid plans and one-time donations follow their separate Ghost settings. Enabled recommendations open in Portal from the footer. |
 | Member space | `/membership/` shows sign-in for visitors and the reading dashboard for members. The page uses the publication language. |
 | Newsletters | The homepage uses the [Ghost signup form](https://docs.ghost.org/themes/members) for visitors, with available member newsletters and their default selections. Portal handles signup whenever terms, required consent or missing newsletter data prevent inline signup. |
-| Publication language | Shared navigation, footer and cookie controls use `locales/fr.json` or `locales/en.json`. Article and archive copy follows the article tag or route. |
+| Publication language | The header, cookie banner and member space use `locales/fr.json` or `locales/en.json`. Articles and archives follow their language tag or route. Pages use `#lang-fr` or `#lang-en` when present and otherwise use the publication language. |
+| Footer links | Labels, books, setup and service links follow the page language. Both article archives and RSS feeds are available in either language. Set `services_url` to the base URL without a language suffix. |
 | Comments | When comments are enabled, readers see nonzero discussion counts on cards they can access. |
-| Social profiles | Publication profiles appear in the footer and individual profiles on author pages. |
+| Social profiles | The footer shows GitHub and LinkedIn first, then other publication profiles. Ghost’s LinkedIn profile takes precedence over `linkedin_url`. Clear `github_url` or `linkedin_url` to hide the corresponding default. Author pages use individual profiles. |
 
 ## Editorial templates
 
@@ -50,13 +51,24 @@ edition and `#lang-en` on the English edition. A unique published match in the
 other language adds a link under the byline and an alternate link in the page
 head. No matching edition or multiple matches in that language means no link.
 
-The article footer suggests up to three posts in the same language. It starts
-with the first public tag and fills available places with recent posts. Email
-content, newsletter issues, partners and the current post are excluded.
+The article footer suggests up to three posts in the same language. It excludes
+the current post, email content, newsletter issues and partners. Ghost renders
+matches for the first public tag and fills empty places with recent articles.
+
+Put the most useful subjects among the first four public tags. For each of the
+next three tags, Ghost supplies up to three more candidates. The browser ranks
+unique posts by the number of specific topics in common, then by all shared
+topics and publication date. The broad sections `coding`, `business`, `coffee`
+and `finance` count only in the second comparison.
+
+On the Series template, the next chapter has a separate link above the footer
+and is excluded from the three suggestions. Members see their saved articles
+and can resume accessible ones from the position stored in this browser.
+Without JavaScript the original Ghost suggestions and chapter list still work.
 
 ## Development
 
-Use Node.js 22.17 or newer in the 22.x line and the pnpm version pinned in
+Use Node.js 22.22.3 or newer in the 22.x line and the pnpm version pinned in
 `package.json`. The built assets live under `assets/`. Edit the sources under
 `styles/` and `scripts/` and commit the regenerated assets with your changes.
 
@@ -154,8 +166,10 @@ same page after sign-in opens the dashboard. Sign-in links on locked articles
 still open Portal in place so the reader can resume the article.
 
 The dashboard lists recent articles for every member. Only members with
-`@member.status` set to `paid` see the separate bonus section. Each bonus
-keeps its individual access label. Ghost supplies subscription status and
+`@member.status` set to `paid` see the separate bonus section. Cards tagged
+`#additional-content` show a lock if Ghost denies access to the article.
+Accessible articles show **Bonus unlocked** for paid subscribers and **Bonus**
+for everyone else. Ghost supplies subscription status and
 the next payment after discounts. Portal handles profile changes, newsletter
 languages, billing and cancellations. Free signup links open the free plan
 directly. The plan buttons on `/soutenir/` retain the selected billing period.
@@ -208,13 +222,17 @@ and that `/fr/pricing/` and `/en/pricing/` redirect to
 
 The theme reads a few things it cannot create by itself.
 
--   **A page with the `soutenir` slug.** It activates `page-soutenir.hbs`. Every
-    member block links to `/soutenir/`, so without that page they all 404.
--   **Tiers.** The pricing grid on `/soutenir/` is built entirely from
-    `SETTINGS > Tiers`. No name, price or benefit is hardcoded in the theme, so
-    the grid is empty until the tiers exist. Readers see their current plan when
-    Ghost provides it. Tier-restricted content lists the plans with access, and
-    the bonus badge reflects each reader’s access.
+-   **A page with the `soutenir` slug.** The excerpt introduces the offer. A cover
+    replaces the coffee illustration. The page body follows the plans. Keep the
+    supporter thanks in the first paragraph and use Ghost toggle cards for the FAQ.
+    `partials/support-bonuses.hbs` links to the three featured examples while they
+    remain published with both French and bonus tags.
+-   **Tiers.** Ghost supplies the names, prices, benefits and checkout links.
+    If the tier names change, update `supporter_tier` and `partner_tier` in
+    Design to match them. These settings control the highlighted card and button
+    labels. The billing selector works without JavaScript. The script calculates
+    savings from each tier's prices and shows a shared discount only when all
+    paid plans offer the same number of whole months.
 -   **Tag names and slugs.** Handlebars checks names while the routes filter
     on slugs. The French tag is `#lang-fr` with slug `hash-fr` and the English
     tag is `#lang-en` with slug `hash-en`. Use one language per article. The
@@ -227,8 +245,8 @@ The theme reads a few things it cannot create by itself.
 
 ## Partner entries
 
-Partner logos appear in the footer and on `/soutenir/`. Both blocks disappear
-entirely when no partner exists, so nothing needs to be toggled.
+Partner logos appear once in the shared footer, including on `/soutenir/`.
+The block disappears when no partner exists.
 
 Publish a **post** with the internal tag `#partner`. Leave it unfeatured.
 

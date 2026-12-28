@@ -1,1 +1,1 @@
-.mds-welcome{margin:4rem auto;max-width:var(--measure);text-align:center}.mds-welcome p{font-size:1.15rem}.mds-welcome svg{margin-block:2rem;max-height:260px;max-width:95%}.mds-welcome .mds-welcome-link{display:flex;flex-wrap:wrap;gap:.75rem;justify-content:center}
+.mds-welcome{max-width:var(--measure);text-align:center;margin:4rem auto}.mds-welcome p{font-size:1.15rem}.mds-welcome svg{max-width:95%;max-height:260px;margin-block:2rem}.mds-welcome .mds-welcome-link{display:flex;flex-wrap:wrap;gap:.75rem;justify-content:center}

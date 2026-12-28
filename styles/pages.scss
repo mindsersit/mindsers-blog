@@ -19,9 +19,15 @@
 
 // Keep the brand, legal links and cookie controls on focused landing pages.
 body:has(.mds-landing) {
-    #menu, .mds-head .head-actions, .mds-foot-menu > div:not(:last-child), .mds-partners { display: none; }
-    .mds-foot-menu { display: block; }
-    .mds-foot-menu > div { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem 1.5rem; }
-    .mds-foot-menu h2 { display: none; }
+    #menu, .mds-head .head-actions, .foot-brand, .mds-partners { display: none; }
+    .mds-foot-menu {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: .65rem 1.5rem;
+        > div, h2, a { display: none; }
+        .foot-community, .foot-about { display: contents; }
+        a[href="/community-guidelines/"], a[href="/legal-notices/"], a[href^="https://climate.stripe.com/"] { display: block; }
+    }
     main { min-height: 0; }
 }

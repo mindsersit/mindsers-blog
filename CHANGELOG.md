@@ -11,17 +11,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 -   Browser checks for mobile navigation, consent, subscription pricing, responsive layouts and code highlighting.
 -   Regression tests for redirects, homepage links and member welcome pages.
+-   Member space at `/membership/` with sign-in, plan details, recent articles and bonuses for paid subscribers.
+-   Bookmarks and reading progress, saved in the reader's browser.
+-   Reading preferences for text size, spacing, column width and colors.
+-   Article archives grouped by year, with topic, reading time and year filters.
+-   Tutorial, coffee review, essay, series and landing templates.
+-   Reading picker on the homepage, related articles ranked by shared topics and a link to the next chapter of a series.
 
 ### Fixed
 
 -   Prioritize explicit redirects over broad post and topic patterns.
 -   Restore mobile navigation, require opt-in for marked scripts and handle free accounts on the premium welcome page.
+-   List members-only and paid posts on author pages.
+-   Send `/topic/tech/`, `/email/`, `/emails/` and `/fr/readings/` to existing pages.
+-   Follow the publication language on error pages and empty topics.
+-   Let crawlers read the `noindex` tag on member pages.
 -   Use a frozen pnpm lockfile and deploy the exact ZIP validated in CI.
 
 ### Changed
 
 -   Refresh the Ghost 6 theme with a new homepage, responsive article layouts, self-hosted fonts and a simplified pricing grid.
 -   Load syntax highlighting locally on demand. Remove obsolete account styles and production source maps.
+-   Redesign the support page, the end of articles and the footer.
+-   Update the build tools to versions without known vulnerabilities.
+-   Remove the Web Monetization tag, whose payment provider is gone.
 
 -   Update footer link with up-to-date data
 -   Fix events when someone click on Cookie Consent after he already gave a consent

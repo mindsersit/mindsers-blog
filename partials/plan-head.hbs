@@ -1,11 +1,5 @@
-{{!--
-Carte d'une formule, rendue dans une boucle {{#foreach tiers}}.
-
-Tout vient du tier configuré dans l'admin Ghost : nom, description, prix,
-avantages. Le nombre d'avantages varie d'une formule à l'autre, la carte ne
-fige aucune hauteur.
---}}
-<div class='plan-container {{#if monthly_price}}highlighted{{/if}}'>
+<div class="plan-container{{#if personal}} highlighted{{else unless monthly_price}} free-plan{{/if}}"
+    {{#if monthly_price}}data-monthly="{{monthly_price}}" data-yearly="{{yearly_price}}" data-currency="{{currency}}"{{/if}}>
     <header>
         <div class="plan-title">
             <h3>{{name}}</h3>
@@ -19,58 +13,39 @@ fige aucune hauteur.
         </div>
 
         {{#if monthly_price}}
-            <span class='monthly-plan-data'>
-                {{price monthly_price currency=currency}}
-                <span class='period'>/ mois</span>
-            </span>
-            <span class='yearly-plan-data'>
-                {{price yearly_price currency=currency}}
-                <span class='period'>/ an</span>
-            </span>
+            <span class="monthly-plan-data">{{price monthly_price currency=currency}} <span class="period">/ mois</span></span>
+            {{#if yearly_price}}
+                <span class="yearly-plan-data">{{price yearly_price currency=currency}} <span class="period">/ an</span></span>
+                <span class="yearly-plan-data plan-saving" hidden></span>
+            {{/if}}
         {{else}}
-            <span class='monthly-plan-data'>Gratuit</span>
-            <span class='yearly-plan-data'>Gratuit</span>
+            <span class="free-price">0 €</span>
         {{/if}}
-
-        {{#if description}}
-        <p class='plan-description'>{{description}}</p>
-        {{/if}}
+        {{#if description}}<p class="plan-description">{{description}}</p>{{/if}}
     </header>
 
-    <section class='plan-body'>
-        <ul>
-            {{#foreach benefits as |benefit|}}
-            <li><span class='icon'>✓</span> {{benefit}}</li>
-            {{/foreach}}
-        </ul>
-    </section>
+    <div class="plan-body">
+        {{#if benefits}}
+            <ul>
+                {{#foreach benefits as |benefit|}}
+                    <li><span class="icon" aria-hidden="true">✓</span> {{benefit}}</li>
+                {{/foreach}}
+            </ul>
+        {{/if}}
+    </div>
 
     {{#unless @member.paid}}
-        <section class='plan-price'>
+        <div class="plan-price">
             {{#if monthly_price}}
-                <a
-                    class='button highlighted monthly-plan-data'
-                    href='#/portal/signup/{{id}}/monthly'
-                    data-portal='signup/{{id}}/monthly'
-                    aria-label="Soutenir le blog avec la formule {{name}}"
-                >Soutenir le blog</a>
-                <a
-                    class='button highlighted yearly-plan-data'
-                    href='#/portal/signup/{{id}}/yearly'
-                    data-portal='signup/{{id}}/yearly'
-                    aria-label="Soutenir le blog avec la formule {{name}}"
-                >Soutenir le blog</a>
-                <p class='notices'>Tu peux arrêter en un clic à tout moment.</p>
+                {{> "plan-action" period="monthly" cadence="par mois"}}
+                {{#if yearly_price}}{{> "plan-action" period="yearly" cadence="par an"}}{{/if}}
+                <p class="notices">Résiliable à tout moment.</p>
             {{else if @member}}
-                <a class='button' href='#/portal/account'>Mon compte</a>
+                <a class="button" href="#/portal/account">Mon compte</a>
             {{else}}
-                <a
-                    class='button'
-                    href='#/portal/signup/free'
-                    data-portal='signup/free'
-                >Créer un compte gratuit</a>
-                <p class='notices'>Aucun spam. Tu te désinscris en un clic.</p>
+                <a class="button" href="#/portal/signup/free" data-portal="signup/free">Créer mon compte</a>
+                <p class="notices">Désinscription en un clic.</p>
             {{/if}}
-        </section>
+        </div>
     {{/unless}}
 </div>

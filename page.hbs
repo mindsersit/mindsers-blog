@@ -1,7 +1,5 @@
 {{!< default}}
 
-{{#contentFor 'htmlLang'}}{{@site.locale}}{{/contentFor}}
-
 {{#contentFor 'styles'}}
     <link rel='stylesheet' type='text/css' href='{{asset 'css/pages.css'}}' />
 {{/contentFor}}
@@ -9,7 +7,8 @@
 {{#contentFor 'title'}}{{meta_title}} - {{@site.title}}{{/contentFor}}
 
 {{#post}}
-<article class="mds-page {{post_class}}" {{#has tag="#lang-fr"}}lang="fr"{{/has}}>
+{{#contentFor 'htmlLang'}}{{#has tag="#lang-fr"}}fr{{else has tag="#lang-en"}}en{{else}}{{@site.locale}}{{/has}}{{/contentFor}}
+<article class="mds-page {{post_class}}">
 
     {{> "page-header"}}
 

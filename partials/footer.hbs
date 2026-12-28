@@ -1,53 +1,72 @@
-<footer class="mds-foot" lang="{{@site.locale}}">
+<footer class="mds-foot" lang="{{language}}">
     <div class="mds-container">
-        <nav class="mds-foot-menu" aria-label="{{t 'Footer'}}">
+        <div class="foot-brand">
+            {{> "brand"}}
+            <div class="foot-byline">
+                <strong>{{#if english}}Code, business and coffee.{{else}}Code, business et café.{{/if}}</strong>
+                {{#if english}}A blog by{{else}}Un blog de{{/if}}
+                <a href="{{> "service-base"}}/">Nathanaël Cherrier</a>
+            </div>
+            {{> "footer-social"}}
+            <div class="foot-feeds">
+                <span aria-hidden="true">{{> "icons/rss"}}</span>
+                <a href="/fr/posts/rss/" lang="fr" hreflang="fr" type="application/rss+xml">RSS français</a>
+                <a href="/en/posts/rss/" lang="en" hreflang="en" type="application/rss+xml">RSS English</a>
+            </div>
+        </div>
+        <nav class="mds-foot-menu" aria-label="{{#if english}}Footer{{else}}Pied de page{{/if}}">
             <div>
-                <h2>{{t "The blog"}}</h2>
-                <a href="/about/">{{t "About"}}</a>
-                <a href="/fr/posts/" lang="fr">Articles en français</a>
-                <a href="/en/posts/" lang="en">Articles in English</a>
-                <a href="/readings/">{{t "Reading list"}}</a>
-                <a href="/uses/">{{t "My setup"}}</a>
-                <a href="/fr/posts/rss/">{{t "RSS feed"}} {{> "icons/rss"}}</a>
-                {{#if @site.recommendations_enabled}}
-                    <a href="#/portal/recommendations" data-portal="recommendations">{{t "My recommendations"}}</a>
+                <h2>{{#if english}}Explore{{else}}Explorer{{/if}}</h2>
+                {{#if english}}
+                    <a href="/en/posts/">All articles</a>
+                    <a href="/fr/posts/" lang="fr" hreflang="fr">Articles en français</a>
+                    <a href="/en/readings/">My favourite books</a>
+                    <a href="/en/uses/">My setup</a>
+                {{else}}
+                    <a href="/fr/posts/">Tous les articles</a>
+                    <a href="/en/posts/" lang="en" hreflang="en">Articles in English</a>
+                    <a href="/readings/">Mes livres préférés</a>
+                    <a href="/uses/">Mon setup</a>
                 {{/if}}
             </div>
             <div>
-                <h2>{{t "Work with me"}}</h2>
-                <a href="{{@custom.courses_url}}">{{t "My courses"}}</a>
-                <a href="{{concat @custom.services_url 'fr/mentor/'}}">{{t "Mentoring"}}</a>
-                <a href="{{concat @custom.services_url 'fr/developer/'}}">{{t "Development"}}</a>
-                <a href="{{concat @custom.services_url 'fr/influencer/'}}">{{t "Sponsor the blog"}}</a>
+                <h2>{{#if english}}Work with me{{else}}Travailler avec moi{{/if}}</h2>
+                <a href="{{@custom.courses_url}}" hreflang="fr">{{#if english}}My courses (FR){{else}}Mes formations{{/if}}</a>
+                <a href="{{> "service-base"}}/mentor/">{{#if english}}Mentoring{{else}}Mentorat{{/if}}</a>
+                <a href="{{> "service-base"}}/developer/">{{#if english}}Freelance development{{else}}Développement freelance{{/if}}</a>
+                <a href="{{> "service-base"}}/influencer/">{{#if english}}Sponsor the blog{{else}}Sponsoriser le blog{{/if}}</a>
             </div>
-            <div>
-                <h2>{{t "Community"}}</h2>
-                <a href="/soutenir/">{{t "Support the blog"}}</a>
+            <div class="foot-community">
+                <h2>{{#if english}}Community{{else}}Communauté{{/if}}</h2>
+                {{#if @member}}
+                    <a href="/membership/" hreflang="{{@site.locale}}">{{#if english}}My space{{else}}Mon espace{{/if}}</a>
+                {{else if @site.members_enabled}}
+                    <a href="/membership/" hreflang="{{@site.locale}}">{{#if english}}Sign in{{else}}Se connecter{{/if}}</a>
+                {{/if}}
+                <a href="/bonus/" hreflang="fr">{{#if english}}Bonus articles (FR){{else}}Articles avec bonus{{/if}}</a>
+                <a href="/soutenir/" hreflang="fr">{{#if english}}Support the blog (FR){{else}}Soutenir le blog{{/if}}</a>
                 {{#if @site.members_enabled}}
                     {{#if @site.donations_enabled}}
-                        <a href="#/portal/support">{{t "Make a one-time donation"}}</a>
+                        <a href="#/portal/support">{{#if english}}Make a donation{{else}}Faire un don{{/if}}</a>
                     {{/if}}
                 {{/if}}
-                <a href="/bonus/">{{t "Bonus posts"}}</a>
-                {{#if @member}}
-                    <a href="/membership/">{{t "My space"}}</a>
-                {{else if @site.members_enabled}}
-                    <a href="/membership/">{{t "Sign in"}}</a>
-                {{/if}}
+                <a href="/community-guidelines/" hreflang="en">{{#if english}}Community guidelines{{else}}Charte de la communauté (EN){{/if}}</a>
             </div>
-            <div>
-                <h2>{{t "Information"}}</h2>
-                <a href="/community-guidelines/">{{t "Community guidelines"}}</a>
-                <a href="/legal-notices/">{{t "Legal notice"}}</a>
-                <a href="https://climate.stripe.com/DbPcGa">{{t "My climate commitment"}}</a>
-                {{#if @custom.cookie_consent}}<button type="button" class="cookie-settings">{{t "Cookie settings"}}</button>{{/if}}
+            <div class="foot-about">
+                <h2>{{#if english}}About{{else}}À propos{{/if}}</h2>
+                <a href="/about/" hreflang="fr">{{#if english}}The blog (FR){{else}}Le blog{{/if}}</a>
+                {{#if @site.recommendations_enabled}}
+                    <a href="#/portal/recommendations" data-portal="recommendations">{{#if english}}Recommended blogs{{else}}Blogs recommandés{{/if}}</a>
+                {{/if}}
+                <a href="https://climate.stripe.com/DbPcGa">{{#if english}}Climate commitment{{else}}Engagement climatique{{/if}}</a>
+                <a href="/legal-notices/" hreflang="fr">{{#if english}}Legal notice (FR){{else}}Mentions légales{{/if}}</a>
+                {{#if @custom.cookie_consent}}<button type="button" class="cookie-settings">{{#if english}}Cookie settings{{else}}Gestion des cookies{{/if}}</button>{{/if}}
             </div>
         </nav>
         {{> "partners"}}
         <div class="mds-foot-meta">
-            <span>{{t "A blog by"}} <a href="{{concat @custom.services_url 'en/'}}">Nathanaël Cherrier</a></span>
-            {{> "social-links" source=@site}}
             <span>© 2011–{{date format="YYYY"}} <a href="https://mindsers.it/">MindsersIT</a></span>
+            <a class="text-link" href="#site-top">{{#if english}}Back to top{{else}}Retour en haut{{/if}} {{> "icons/arrow"}}</a>
         </div>
     </div>
 </footer>

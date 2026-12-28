@@ -14,10 +14,17 @@
                         </summary>
                         <ol>
                             {{#foreach posts}}
-                                <li>{{#match id ../../../id}}<strong aria-current="page">{{title}}</strong>{{else}}<a href="{{url}}">{{title}}</a>{{/match}}</li>
+                                <li>{{#match id ../../../id}}<strong aria-current="page">{{title}}</strong>{{else}}<a href="{{url}}" data-chapter="{{id}}"{{#if access}} data-readable{{/if}}>{{title}}</a>{{/match}}</li>
                             {{/foreach}}
                         </ol>
                     </details>
+                    <template>
+                        <a class="next-chapter mds-canvas" rel="next">
+                            <span class="chapter-label">{{#if ../../french}}Chapitre suivant{{else}}Next chapter{{/if}} <span></span></span>
+                            <strong></strong>
+                            {{> "icons/arrow"}}
+                        </a>
+                    </template>
                 </nav>
             {{/match}}
         {{/get}}

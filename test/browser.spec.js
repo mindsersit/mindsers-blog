@@ -70,16 +70,59 @@ test('optional scripts require acceptance, run once per page and stop on revocat
   expect(errors).toEqual([])
 })
 
-test('the pricing switch updates the visible price and Portal link together', async ({ page }) => {
+test('billing choices are idempotent and update the displayed prices and Portal links together', async ({ page }) => {
   await open(page, 'page-soutenir')
   const tier = page.locator('.plan-container.highlighted')
   await expect(tier.locator('header')).toContainText('5 €')
   await expect(tier.getByRole('link')).toHaveAttribute('href', '#/portal/signup/coffee/monthly')
-  await page.locator('#plan-period').focus()
-  await page.keyboard.press('Space')
+  const monthly = page.getByRole('radio', { name: 'Mensuel' })
+  const yearly = page.getByRole('radio', { name: /Annuel/ })
+  await expect(yearly).toHaveAccessibleName('Annuel 2 mois offerts')
+  await page.getByText('Mensuel', { exact: true }).click()
+  await expect(monthly).toBeChecked()
+  await monthly.focus()
+  await page.keyboard.press('ArrowRight')
+  await page.locator('.mds-plan-switch label').filter({ hasText: 'Annuel' }).click()
+  await expect(yearly).toBeChecked()
   await expect(tier.locator('header .monthly-plan-data')).toBeHidden()
-  await expect(tier.locator('header .yearly-plan-data')).toBeVisible()
+  await expect(tier.locator('.plan-saving')).toHaveText('10 € d’économie')
+  await expect(tier.locator('.plan-saving')).toBeVisible()
+  await expect(tier.getByRole('link')).toHaveAccessibleName(/Offrir un café.*50\s*€ par an/)
   await expect(tier.getByRole('link')).toHaveAttribute('href', '#/portal/signup/coffee/yearly')
+  await page.getByText('Mensuel', { exact: true }).click()
+  await expect(tier.locator('.plan-saving')).toBeHidden()
+  await expect(tier.getByRole('link')).toHaveAttribute('href', '#/portal/signup/coffee/monthly')
+})
+
+test('different annual discounts only show the per-tier savings', async ({ page }) => {
+  const tiers = [
+    { id: 'a', name: 'Un café', currency: 'eur', monthly_price: 550, yearly_price: 5500 },
+    { id: 'b', name: 'Partenaire', currency: 'eur', monthly_price: 4900, yearly_price: 58800 },
+  ]
+  await open(page, 'page-soutenir', { tiers })
+  await expect(page.getByRole('radio', { name: 'Annuel', exact: true })).toHaveCount(1)
+  await page.locator('.mds-plan-switch label').filter({ hasText: 'Annuel' }).click()
+  await expect(page.locator('.plan-saving:visible')).toHaveText('11 € d’économie')
+  await expect(page.getByRole('link', { name: /Devenir partenaire/ })).toHaveAttribute('data-portal', 'signup/b/yearly')
+})
+
+test('support FAQ follows the native Ghost state and keeps closed links out of the tab order', async ({ page }) => {
+  const html = '<div class="kg-toggle-card" data-kg-toggle-state="close">' +
+    '<h4 class="kg-toggle-heading-text">Une question ?</h4>' +
+    '<button class="kg-toggle-card-icon" aria-label="Expand toggle to read content"></button>' +
+    '<div class="kg-toggle-content"><a href="mailto:hello@example.org">Écris-moi</a></div></div>' +
+    '<a href="/next/">Lien suivant</a>'
+  await open(page, 'page-soutenir', { post: { ...sample, html } })
+  const button = page.getByRole('button', { name: 'Une question ?' })
+  await expect(button).toHaveAttribute('aria-expanded', 'false')
+  await button.focus()
+  await page.keyboard.press('Tab')
+  await expect(page.getByText('Lien suivant')).toBeFocused()
+  await page.locator('.kg-toggle-card').evaluate(el => { el.dataset.kgToggleState = 'open' })
+  await expect(button).toHaveAttribute('aria-expanded', 'true')
+  await button.focus()
+  await page.keyboard.press('Tab')
+  await expect(page.getByText('Écris-moi')).toBeFocused()
 })
 
 test('a language without a grammar does not interrupt later code blocks', async ({ page }) => {
@@ -110,7 +153,7 @@ test('short articles skip the contents list', async ({ page }) => {
 test('navigation fits above the mobile breakpoint and the home links fit a phone', async ({ page }) => {
   await open(page, 'home', { custom: { global_cta_text: 'Découvre mes formations !', global_cta_url: '/cours/' } })
   await page.setViewportSize({ width: 961, height: 840 })
-  for (const selector of ['.brand', '#menu a[href="/about/"]']) {
+  for (const selector of ['.mds-head .brand', '#menu a[href="/about/"]']) {
     const box = await page.locator(selector).boundingBox()
     expect(box.height).toBeLessThan(40)
   }
@@ -207,8 +250,8 @@ test.describe('without JavaScript', () => {
 test('the support shortcut reaches aligned plans with different amounts of copy', async ({ page }) => {
   const tiers = [
     { id: 'free', name: 'Free', description: 'Un compte', benefits: ['Newsletter'] },
-    { id: 'personal', name: 'Un café', monthly_price: 5, yearly_price: 50, benefits: ['Bonus', 'Newsletter'] },
-    { id: 'pro', name: 'Partenaire', monthly_price: 49, yearly_price: 490,
+    { id: 'personal', name: 'Un café', currency: 'EUR', monthly_price: 500, yearly_price: 5000, benefits: ['Bonus', 'Newsletter'] },
+    { id: 'pro', name: 'Partenaire', currency: 'EUR', monthly_price: 4900, yearly_price: 49000,
       description: 'Une offre pour les entreprises qui souhaitent soutenir le blog',
       benefits: ['Newsletter', 'Bonus', 'Un lien vers ton site', 'Une mention sur le blog'] },
   ]
@@ -220,6 +263,12 @@ test('the support shortcut reaches aligned plans with different amounts of copy'
     expect(tops).toHaveLength(3)
     expect(new Set(tops).size).toBe(1)
   }
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.getByRole('link', { name: 'Voir les formules' }).click()
+  await expect(page.getByRole('link', { name: /Offrir un café/ })).toBeInViewport({ ratio: 1 })
+  await expect(page.locator('.plan-container.highlighted')).toHaveCount(1)
+  await page.locator('.mds-plan-switch label').filter({ hasText: 'Annuel' }).click()
+  await expect(page.locator('.plan-saving:visible')).toHaveText(['10 € d’économie', '98 € d’économie'])
 })
 
 for (const name of ['home', 'index', 'post', 'page-soutenir']) {
@@ -856,6 +905,29 @@ test('coffee review details, photos and recommendations fit a phone', async ({ p
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
 })
 
+test('the bilingual footer fits phones and desktops with the full set of links', async ({ page }) => {
+  const site = { recommendations_enabled: true, accounts: [
+    { type: 'x', href: 'https://x.com/example', name: 'X' },
+    { type: 'facebook', href: 'https://facebook.com/example', name: 'Facebook' },
+  ] }
+  for (const lang of ['fr', 'en']) {
+    const member = lang === 'en' ? reader : null
+    await open(page, 'post', { site, member, context: 'post', post: { ...sample, tags: ['#lang-' + lang] } })
+    const footer = page.locator('.mds-foot')
+    await expect(footer.locator('.foot-social a')).toHaveText(['GitHub', 'LinkedIn', 'X', 'Facebook'])
+    await expect(footer.locator('a[href="/membership/"]')).toHaveText(member ? 'My space' : 'Se connecter')
+    await expect(footer.locator('a[href="#/portal/support"]')).toBeVisible()
+    await expect(footer.locator('a[data-portal="recommendations"]')).toBeVisible()
+    await expect(footer.locator('a[type="application/rss+xml"]')).toHaveCount(2)
+    for (const width of [320, 390, 760, 761, 1024, 1190, 1191, 1366]) {
+      await page.setViewportSize({ width, height: 844 })
+      expect(await footer.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+      const positions = await footer.locator('h2').evaluateAll(headings => headings.map(h => h.offsetLeft))
+      expect(new Set(positions).size).toBe(width <= 760 ? 2 : 4)
+    }
+  }
+})
+
 test('landing pages keep the brand, legal links and cookie settings without competing menus', async ({ page }) => {
   const post = { ...sample, html: '<div class="kg-card kg-width-full">Hero</div>' }
   await open(page, 'custom-landing', { post, page: { show_title_and_feature_image: false }, custom: { cookie_consent: true } })
@@ -863,11 +935,131 @@ test('landing pages keep the brand, legal links and cookie settings without comp
   for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: 820 })
     await expect(page.locator('#menu, .mds-head .head-actions, .menu-toggle').filter({ visible: true })).toHaveCount(0)
-    await expect(page.locator('.brand')).toBeVisible()
+    await expect(page.locator('.mds-head .brand')).toBeVisible()
+    await expect(page.locator('.foot-brand')).toBeHidden()
+    await expect(page.locator('.mds-foot a[href="/fr/posts/"]')).toBeHidden()
+    await expect(page.locator('.mds-foot a[href="/community-guidelines/"]')).toBeVisible()
     await expect(page.locator('.mds-landing h1')).toHaveCount(0)
     await expect(page.locator('.cookie-settings')).toBeVisible()
     await expect(page.locator('a[href="/legal-notices/"]')).toBeVisible()
     expect((await page.locator('.kg-width-full').boundingBox()).width).toBe(width)
+  }
+})
+
+test('discussion and further reading sit side by side or stack, with the newsletter after both', async ({ page }) => {
+  const post = { ...sample, comments: true, tags: ['#lang-en', { name: 'JavaScript', slug: 'javascript' }] }
+  const posts = ['one', 'two', 'three'].map(id => ({
+    ...post, id, url: '/' + id + '/', title: 'What I learned from building my first dependency injector in TypeScript',
+    feature_image: id === 'two' ? null : '/assets/images/desk.webp',
+  }))
+  await open(page, 'post', { context: 'post', post, posts, site: { comments_enabled: true } })
+  await expect(page.locator('.mds-comments a')).toHaveText('Community guidelines')
+  await expect(page.locator('.mds-comments script[data-ghost-comments]')).toHaveAttribute('data-locale', 'en')
+  await expect(page.locator('.archive-link')).toHaveAttribute('href', '/en/posts/')
+  await expect(page.locator('.mds-foot')).toHaveAttribute('lang', 'en')
+  for (const width of [1366, 1101, 961, 960, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 })
+    // The menu's media query listener changes the header height at 960px.
+    await expect(page.locator('#menu')).toBeVisible({ visible: width > 960 })
+    const discussion = await page.locator('.mds-comments').boundingBox()
+    const related = await page.locator('.mds-readmore').boundingBox()
+    if (width > 960) {
+      expect(discussion.y).toBeCloseTo(related.y)
+      expect(related.x).toBeGreaterThan(discussion.x + discussion.width)
+    } else {
+      expect(related.y).toBeGreaterThanOrEqual(discussion.y + discussion.height)
+    }
+    expect((await page.locator('.post-newsletter').boundingBox()).y).toBeGreaterThan(related.y + related.height)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+  }
+  await page.locator('.mds-foot [href="#site-top"]').click()
+  await expect(page.locator('.mds-head')).toBeInViewport()
+})
+
+test('the Ghost comments wrapper tracks the device and manual reader colors', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await open(page, 'post', { post: { ...sample, comments: true }, context: 'post' })
+  const comments = page.locator('.mds-comments-container')
+  await comments.evaluate(el => el.append(document.createElement('iframe')))
+  await expect(comments).toHaveCSS('color-scheme', 'dark')
+  await expect(comments.locator('iframe')).toHaveCSS('color-scheme', 'normal')
+  await page.emulateMedia({ colorScheme: 'light' })
+  await expect(comments).toHaveCSS('color-scheme', 'light')
+  await page.locator('.preferences-button').click()
+  await page.locator('.preferences [value=dark]').check()
+  await expect(comments).toHaveCSS('color-scheme', 'dark')
+  await page.locator('.preferences-reset').click()
+  await expect(comments).toHaveCSS('color-scheme', 'light')
+})
+
+test('shared subjects outrank broad categories and each related card appears once', async ({ page }) => {
+  const swift = { name: 'Swift', slug: 'swift', accent_color: '#bf360c' }
+  const ios = { name: 'iOS', slug: 'ios' }
+  const post = { ...sample, tags: [...sample.tags, swift, ios] }
+  const other = (id, day, ...tags) => ({
+    ...sample, id, url: '/' + id + '/', tags: ['#lang-fr', ...tags], published_at: '2026-03-0' + day,
+    title: 'Une introduction à Swift et au développement sur iOS', feature_image: '/assets/images/desk.webp',
+  })
+  const coding = sample.tags[1]
+  const posts = [post, ...[9, 8, 7].map(day => other('recent' + day, day, coding)),
+    other('ios', 5, ios), other('swift', 4, swift), other('both', 1, coding, swift, ios)]
+  await open(page, 'post', { post, posts })
+  const cards = page.locator('.mds-readmore .mds-card-link')
+  await expect(cards).toHaveCount(3)
+  expect(await cards.evaluateAll(links => links.map(a => a.pathname))).toEqual(['/both/', '/ios/', '/swift/'])
+  await expect(cards.first().locator('.category')).toHaveText('Swift')
+  await expect(cards.first().locator('.category')).toHaveAttribute('style', /#bf360c/)
+  for (const width of [320, 390, 840, 841, 1280]) {
+    await page.setViewportSize({ width, height: 844 })
+    expect(await cards.evaluateAll(links => links.every(link => {
+      const bounds = selector => link.querySelector(selector).getBoundingClientRect()
+      return link.scrollWidth <= link.clientWidth && bounds('.card-meta').bottom <= bounds('h3').top + 1
+    }))).toBe(true)
+    if (width <= 840) {
+      expect((await cards.first().locator('h3').boundingBox()).width).toBeGreaterThan(width / 2)
+    }
+  }
+})
+
+test('mixed covers keep a consistent desktop row and available thumbnails on phones', async ({ page }) => {
+  const posts = ['one', 'two', 'three'].map(id => ({
+    ...sample, id, url: '/' + id + '/', feature_image: id === 'two' ? null : '/assets/images/desk.webp',
+  }))
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await open(page, 'post', { posts })
+  const feed = page.locator('.mds-readmore')
+  await expect(feed.locator('img:visible')).toHaveCount(0)
+  const tops = await feed.locator('.card-meta').evaluateAll(rows => rows.map(row => row.getBoundingClientRect().top))
+  expect(new Set(tops).size).toBe(1)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(feed.locator('img:visible')).toHaveCount(2)
+})
+
+test('recommendations use the current member’s bookmarks and resume only accessible articles', async ({ page }) => {
+  const posts = ['saved', 'started', 'locked'].map(id => ({
+    ...sample, id, url: '/' + id + '/', access: id !== 'locked', visibility: id === 'locked' ? 'paid' : 'public',
+  }))
+  const items = posts.map(({ id }) => ({ id, title: 'Old title', path: '/old-url/', saved: 1, progress: id === 'saved' ? 0 : 42 }))
+  await page.addInitScript(items => localStorage.setItem('mds:reading:v1:first', JSON.stringify({ items })), items)
+  await open(page, 'post', { member: reader, posts })
+  const links = page.locator('.mds-readmore .mds-card-link')
+  await expect(links.locator('.reading-status')).toHaveText(['Enregistré', 'Enregistré', 'Enregistré'])
+  await expect(links.nth(1)).toContainText('Reprendre à 42 %')
+  await expect(links.nth(1)).toHaveAttribute('href', '/started/#mds-resume')
+  await expect(links.last()).toContainText('Réservé aux soutiens')
+  await expect(links.last()).toHaveAttribute('href', '/locked/')
+  await expect(links.last()).not.toContainText('Reprendre')
+  await page.evaluate(() => {
+    localStorage.clear()
+    window.dispatchEvent(new StorageEvent('storage'))
+  })
+  await expect(links.locator('.reading-status')).toHaveText(['', '', ''])
+  await expect(links.nth(1)).toHaveAttribute('href', '/started/')
+  await expect(links.nth(1)).toContainText('Lire l’article')
+  for (const member of [null, { uuid: 'second' }]) {
+    await open(page, 'post', { member, posts })
+    await expect(links.nth(1)).toHaveAttribute('href', '/started/')
+    await expect(links.nth(1)).not.toContainText('Enregistré')
   }
 })
 
@@ -881,6 +1073,31 @@ test('series chapters expand with the keyboard and lead to the next chapter', as
   await expect(page.locator('.chapters [aria-current=page]')).toBeVisible()
   await expect(page.locator('.chapters summary')).toContainText('Chapter 1 of 2')
   await expect(page.locator('.next-chapter')).toHaveAttribute('href', '/next/')
+  await expect(page.locator('.next-chapter')).toContainText('Next chapter 2 / 2')
+  await expect(page.locator('.mds-readmore')).toBeHidden()
+  await open(page, 'custom-series', { post: next, posts: [next, post] })
+  await expect(page.locator('.next-chapter')).toHaveCount(0)
+})
+
+test('a series promotes the next chapter once and backfills its place in further reading', async ({ page }) => {
+  const tag = { name: '#series-web', slug: 'hash-series-web', visibility: 'internal' }
+  const post = { ...sample, tags: [...sample.tags, tag], published_at: '2025' }
+  const next = { ...post, id: 'next', url: '/next/', title: 'Les balises <script> & <style>', published_at: '2026' }
+  const posts = [next, post, ...['a', 'b', 'c'].map(id => ({ ...sample, id, url: '/' + id + '/' }))]
+  await page.addInitScript(() => localStorage.setItem('mds:reading:v1:first', JSON.stringify({
+    items: [{ id: 'next', title: 'Next', path: '/next/', saved: 1, progress: 55 }],
+  })))
+  await page.setViewportSize({ width: 320, height: 700 })
+  await open(page, 'custom-series', { post, posts, member: reader })
+  const chapter = page.locator('.next-chapter')
+  await expect(chapter).toHaveAttribute('rel', 'next')
+  await expect(chapter).toHaveAttribute('href', '/next/#mds-resume')
+  await expect(chapter.locator('strong')).toHaveText(next.title)
+  await expect(chapter).toContainText('Chapitre suivant 2 / 2')
+  await expect(chapter).toContainText('Enregistré · Reprendre à 55 %')
+  await expect(page.locator('.mds-readmore .mds-card-link')).toHaveCount(3)
+  await expect(page.locator('.mds-readmore a[href^="/next/"]')).toHaveCount(0)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
 })
 
 test('the current plan is grouped with its title and stays clear of the price', async ({ page }) => {
