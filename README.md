@@ -155,6 +155,15 @@ Finishing a read clears its position and keeps its bookmark. Opening an ordinary
 link preserves the requested anchor. Only a resume link jumps to the saved
 percentage, which can move slightly as the page layout changes.
 
+Open **Aa** in an article header to adjust text size, line spacing and column
+width. The color setting applies across the blog. **Auto** follows the device
+appearance. Members can open the same controls from **My space**.
+
+Display preferences use a separate browser storage key for guests and each
+signed-in member. They also work for the current page if storage is blocked.
+**Reset** restores the publication layout and automatic colors while keeping
+bookmarks and saved reading positions.
+
 Keep Portal enabled. To remove its floating launcher, turn off **Show Portal
 button** under **Settings → Membership → Signup portal → Customize**. The
 [theme links still open Portal](https://ghost.org/help/customize-portal/).

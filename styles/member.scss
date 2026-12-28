@@ -1,4 +1,5 @@
 @use 'card';
+@use 'preferences';
 
 .member-space {
     padding-block: clamp(2.5rem, 5vw, 5rem) clamp(4rem, 7vw, 6rem);
@@ -98,7 +99,9 @@
 }
 .member-links {
     margin-top: 1.15rem;
-    a {
+    a, .preferences-button {
+        width: 100%;
+        text-align: left;
         display: flex;
         align-items: center;
         gap: .7rem;

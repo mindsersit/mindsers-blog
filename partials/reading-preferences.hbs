@@ -1,0 +1,66 @@
+<dialog id="reading-preferences" class="preferences" lang="{{#if french}}fr{{else}}en{{/if}}" aria-labelledby="preferences-heading">
+    <form method="dialog">
+        <header>
+            <h2 id="preferences-heading">{{#if french}}Réglages de lecture{{else}}Reading preferences{{/if}}</h2>
+            <button type="submit" class="preferences-close" aria-label="{{#if french}}Fermer{{else}}Close{{/if}}">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+            </button>
+        </header>
+        <div class="preferences-sample" aria-hidden="true">
+            <p>{{#if french}}Une pause,<br>quelques lignes.{{else}}A quiet moment,<br>a good read.{{/if}}</p>
+        </div>
+        <fieldset>
+            <legend>{{#if french}}Thème{{else}}Theme{{/if}}</legend>
+            <div>
+                <label>
+                    <input type="radio" name="palette" value="auto" checked>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M12 18v3m-4 0h8"/></svg>
+                    Auto
+                </label>
+                <label>
+                    <input type="radio" name="palette" value="light">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+                    {{#if french}}Clair{{else}}Light{{/if}}
+                </label>
+                <label>
+                    <input type="radio" name="palette" value="dark">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/></svg>
+                    {{#if french}}Sombre{{else}}Dark{{/if}}
+                </label>
+            </div>
+        </fieldset>
+        <fieldset class="preferences-size">
+            <legend>{{#if french}}Taille du texte{{else}}Text size{{/if}}</legend>
+            <div>
+                <label><input type="radio" name="size" value="small" aria-label="{{#if french}}Petite{{else}}Small{{/if}}">A</label>
+                <label><input type="radio" name="size" value="standard" aria-label="{{#if french}}Normale{{else}}Normal{{/if}}" checked>A</label>
+                <label><input type="radio" name="size" value="large" aria-label="{{#if french}}Grande{{else}}Large{{/if}}">A</label>
+                <label><input type="radio" name="size" value="extra-large" aria-label="{{#if french}}Très grande{{else}}Extra large{{/if}}">A</label>
+            </div>
+        </fieldset>
+        <fieldset>
+            <legend>{{#if french}}Interligne{{else}}Line spacing{{/if}}</legend>
+            <div>
+                <label><input type="radio" name="spacing" value="tight">{{#if french}}Serré{{else}}Tight{{/if}}</label>
+                <label><input type="radio" name="spacing" value="normal" checked>Normal</label>
+                <label><input type="radio" name="spacing" value="loose">{{#if french}}Aéré{{else}}Loose{{/if}}</label>
+            </div>
+        </fieldset>
+        <fieldset>
+            <legend>{{#if french}}Largeur du texte{{else}}Text width{{/if}}</legend>
+            <div>
+                <label><input type="radio" name="measure" value="narrow">{{#if french}}Étroite{{else}}Narrow{{/if}}</label>
+                <label><input type="radio" name="measure" value="regular" checked>{{#if french}}Normale{{else}}Normal{{/if}}</label>
+                <label><input type="radio" name="measure" value="wide">{{#if french}}Large{{else}}Wide{{/if}}</label>
+            </div>
+        </fieldset>
+        <p class="preferences-info" role="status">
+            <span>{{#if french}}Réglages enregistrés dans ce navigateur.{{else}}Preferences saved in this browser.{{/if}}</span>
+            <span hidden>{{#if french}}Stockage indisponible. Réglages valables pour cette page uniquement.{{else}}Storage unavailable. Changes apply to this page only.{{/if}}</span>
+        </p>
+        <footer>
+            <button type="button" class="preferences-reset">{{#if french}}Réinitialiser{{else}}Reset{{/if}}</button>
+            <button type="submit" class="button">{{#if french}}Terminé{{else}}Done{{/if}}</button>
+        </footer>
+    </form>
+</dialog>

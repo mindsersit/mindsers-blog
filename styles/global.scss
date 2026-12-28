@@ -2,7 +2,7 @@
 @use 'buttons';
 
 :root {
-    color-scheme: light dark;
+    color-scheme: light;
     --ink: #141928;
     --muted: #545a68;
     --paper: #fcfbf7;
@@ -23,25 +23,27 @@
 
 :root, .category { --accent-ink: color-mix(in srgb, var(--accent) 42%, black); }
 
-@media (prefers-color-scheme: dark) {
-    :root, .category { --accent-ink: color-mix(in srgb, var(--accent) 40%, white); }
-    :root {
-        --ink: #f8f6f1;
-        --muted: #bac2d0;
-        --paper: #121621;
-        --line: #343c4b;
-        --wash: #1d2434;
-        --button: #f4f4fa;
-        --on-button: #141928;
-    }
-}
-
 // Preserve the hue of light accents on paper and dark accents in night mode.
 @supports (color: oklch(from red l c h)) {
     :root, .category { --accent-ink: oklch(from var(--accent) min(l, .50) min(c, .17) h); }
-    @media (prefers-color-scheme: dark) {
-        :root, .category { --accent-ink: oklch(from var(--accent) max(l, .78) min(c, .17) h); }
+}
+@mixin dark-palette {
+    color-scheme: dark;
+    --ink: #f8f6f1;
+    --muted: #bac2d0;
+    --paper: #121621;
+    --line: #343c4b;
+    --wash: #1d2434;
+    --button: #f4f4fa;
+    --on-button: #141928;
+    &, .category { --accent-ink: color-mix(in srgb, var(--accent) 40%, white); }
+    @supports (color: oklch(from red l c h)) {
+        &, .category { --accent-ink: oklch(from var(--accent) max(l, .78) min(c, .17) h); }
     }
+}
+:root[data-reading~="dark"] { @include dark-palette; }
+@media (prefers-color-scheme: dark) {
+    :root:not([data-reading~="light"]) { @include dark-palette; }
 }
 @supports (color: contrast-color(white)) {
     :root { --on-accent: contrast-color(var(--accent)); }

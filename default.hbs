@@ -1,8 +1,16 @@
 <!DOCTYPE html>
-<html lang="{{{block 'htmlLang'}}}">
+<html lang="{{{block 'htmlLang'}}}" data-preferences-key="mds:preferences:v1:{{#if @member.uuid}}{{@member.uuid}}{{else}}guest{{/if}}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    {{!-- Restore the palette and article layout before first paint and scroll restoration. --}}
+    <script>
+        try {
+            const root = document.documentElement
+            const reading = localStorage.getItem(root.dataset.preferencesKey)
+            if (reading) root.dataset.reading = reading
+        } catch {}
+    </script>
     <meta name="monetization" content="$ilp.uphold.com/Apm7DzrByBYN">
     {{{block 'meta'}}}
     <title>{{{block 'title'}}}</title>

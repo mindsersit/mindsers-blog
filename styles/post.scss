@@ -1,5 +1,6 @@
 @use 'content';
 @use 'card';
+@use 'preferences';
 
 .mds-article {
     .mds-header {
@@ -30,18 +31,36 @@
         a:hover { color: var(--accent-ink); text-decoration: underline; }
         .duration::before { content: '·'; margin-right: .7rem; }
     }
-    .reading-tools {
+    .article-actions {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 0 1.25rem;
-        margin-top: .55rem;
+        gap: 0 1.1rem;
+        &:has(> :not([hidden])) { margin-top: .55rem; }
         color: var(--accent-ink);
         font-weight: 650;
         font-size: .94rem;
         button { min-height: 44px; }
-        &[data-unavailable] button { display: none; }
         button:hover { text-decoration: underline; text-underline-offset: .22em; }
+        .reading-tools { display: contents; }
+        .reading-tools[data-unavailable] button { display: none; }
+        @media (max-width: 490px), (min-width: 761px) and (max-width: 940px) {
+            &:has(.reading-tools:not([hidden])) {
+                column-gap: clamp(.5rem, 15vw - 40px, 1.25rem);
+                font-size: clamp(.84rem, 4vw, .9rem);
+                .bookmark { gap: .25rem; }
+            }
+            &:has(.resume:not([hidden])) {
+                .preferences-button {
+                    justify-content: center;
+                    width: 44px;
+                    margin-left: auto;
+                    border-radius: 50%;
+                    background: var(--wash);
+                    span:last-child { display: none; }
+                }
+            }
+        }
         .bookmark { display: inline-flex; gap: .45rem; align-items: center; }
         svg { width: 1.2em; height: 1.2em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
         [aria-pressed=true] svg { fill: currentColor; }
@@ -171,7 +190,10 @@
     .mds-title { font-size: clamp(2.5rem, 5.3vw, 4.65rem); }
     .mds-cover { margin-top: 2rem; }
     .mds-feature-image { max-height: min(80vh, 800px); }
-    .mds-content { font-size: clamp(1.25rem, 1.7vw, 1.5rem); line-height: 1.78; }
+    &, & + .preferences {
+        --reading-base: clamp(1.25rem, 1.7vw, 1.5rem);
+        --reading-default-spacing: 1.78;
+    }
 }
 .mds-article[data-layout="coffee-review"] {
     .mds-excerpt { color: var(--ink); }

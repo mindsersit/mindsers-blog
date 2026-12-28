@@ -52,6 +52,10 @@
         </section>
 
         <nav class="member-links" aria-label="{{t 'Settings'}}">
+            <button type="button" class="preferences-button" aria-haspopup="dialog" aria-controls="reading-preferences" hidden>
+                <span aria-hidden="true">Aa</span>
+                {{t "Reading preferences"}} {{> "icons/arrow"}}
+            </button>
             <a href="#/portal/account/profile">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></svg>
                 {{t "Edit profile"}} {{> "icons/arrow"}}
@@ -71,3 +75,8 @@
         {{/match}}
     </div>
 </div>
+{{#match @site.locale "~^" "fr"}}
+    {{> "reading-preferences" french=true}}
+{{else}}
+    {{> "reading-preferences"}}
+{{/match}}

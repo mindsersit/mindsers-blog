@@ -1,3 +1,5 @@
+import './preferences.js'
+
 const menu = document.getElementById('menu')
 const toggle = document.querySelector('.menu-toggle')
 const topics = menu.querySelector('.topics')
