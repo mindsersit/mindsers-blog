@@ -1,0 +1,6 @@
+overrides:
+  readdir-glob>minimatch: ^11.0.28
+
+allowBuilds:
+  '@parcel/watcher': false
+  esbuild: true

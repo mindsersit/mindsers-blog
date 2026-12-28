@@ -34,6 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 -   Load syntax highlighting locally on demand. Remove obsolete account styles and production source maps.
 -   Redesign the support page, the end of articles and the footer.
 -   Update the build tools to versions without known vulnerabilities.
+-   Update every dependency, including Sass 2, Fontsource 6 and Highlight.js 11.13, and move to pnpm 12.
 -   Remove the Web Monetization tag, whose payment provider is gone.
 
 -   Update footer link with up-to-date data
