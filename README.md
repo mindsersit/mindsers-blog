@@ -17,11 +17,13 @@ the design without editing templates.
 | [Publication accent](https://docs.ghost.org/themes/helpers/data/site) | Primary actions, newsletter, focus outlines, active links and fallback logo. Link colors adapt to light and dark backgrounds. The illustration retains its original colors. |
 | Heading and body fonts | Headings use the heading font. Prose and controls use the body font. Local fonts fill in when either is unset. |
 | Homepage headline and intro | A blank headline keeps the styled title. A blank intro uses the publication description. |
+| Homepage picks | Enter up to three comma-separated French post slugs for **Pour commencer**. Clear the field to let the newest eligible posts fill the section. |
 | Use publication cover | Replaces the desk illustration when enabled and a cover exists. |
 | [Navigation](https://docs.ghost.org/themes/helpers/data/navigation) | The Articles menu includes primary links. Paid readers see secondary links when configured. The core bilingual routes and service links stay in the theme. |
 | [Tags](https://docs.ghost.org/themes/contexts/tag) | Each tag can have a cover, description and accent. The first public tag supplies the article label. |
 | [Page visibility](https://docs.ghost.org/themes/helpers/data/page) | The editor’s title and feature-image switch applies to pages and the support template. Page and post covers include alt text and captions. |
 | Membership and recommendations | Closed signups switch the home newsletter prompt to RSS. Paid plans and one-time donations follow their separate Ghost settings. Enabled recommendations open in Portal from the footer. |
+| Member space | `/membership/` shows sign-in for visitors and the reading dashboard for members. The page uses the publication language. |
 | Newsletters | The homepage uses the [Ghost signup form](https://docs.ghost.org/themes/members) for visitors, with available member newsletters and their default selections. Portal handles signup whenever terms, required consent or missing newsletter data prevent inline signup. |
 | Publication language | Shared navigation, footer and cookie controls use `locales/fr.json` or `locales/en.json`. Article and archive copy follows the article tag or route. |
 | Comments | When comments are enabled, readers see nonzero discussion counts on cards they can access. |
@@ -100,11 +102,47 @@ Archive entries use the first public tag, so language and access tags can come
 first. Keep display names for special slugs in `partials/tag-name.hbs`. The
 archive also works without a cover image.
 
-The homepage features the three most recent French posts followed by up to two
-featured posts. Set both `global_cta_url` and `global_cta_text` for the secondary
+### Homepage
+
+**Pour commencer** shows the selected posts newest first. The first gets the
+large image and a short introduction. Set its custom excerpt in Ghost to change
+the introduction. If none of the slugs match, the theme uses the latest three
+eligible articles. **Articles mis en avant** uses up to two posts marked
+**Featured** in Ghost. **Autres parutions** lists three recent French articles
+outside both groups. The homepage uses the existing routes.
+
+The coffee cup and `/#pause` open the reading picker. It uses Ghost reading
+times for the 30 latest public French articles. Espresso covers up to 5 minutes,
+Allongé covers 6–10 and Café filtre covers 11–15. Empty choices are disabled.
+The button stays hidden when no article fits or JavaScript is unavailable.
+Only the selected suggestion loads its thumbnail.
+
+Set both `global_cta_url` and `global_cta_text` for the secondary
 homepage link. Enable `show_menu_cta` to also include it in the Articles menu.
 The menu promotion defaults to off. A blank URL points the homepage action
 to the author’s introduction and hides the menu action.
+
+### Member space and Portal
+
+The [template route](https://docs.ghost.org/themes/routing) `/membership/: account`
+belongs under `routes:` in Ghost's `routes.yaml`. Upload the route file separately
+when installing this theme. The old welcome URLs still work. No new page is needed
+in the Ghost editor.
+
+The [Ghost sign-in form](https://docs.ghost.org/themes/members) sends a magic
+link and requests a one-time code. Portal handles code entry. Returning to the
+same page after sign-in opens the dashboard. Sign-in links on locked articles
+still open Portal in place so the reader can resume the article.
+
+The dashboard lists recent articles and bonus posts separately, using the
+reader's access to label each bonus. Ghost supplies subscription status and
+the next payment after discounts. Portal handles profile changes, newsletter
+languages, billing and cancellations. Free signup links open the free plan
+directly. The plan buttons on `/soutenir/` retain the selected billing period.
+
+Keep Portal enabled. To remove its floating launcher, turn off **Show Portal
+button** under **Settings → Membership → Signup portal → Customize**. The
+[theme links still open Portal](https://ghost.org/help/customize-portal/).
 
 When `cookie_consent` is enabled, mark optional scripts in Ghost code injection
 with `<script type="text/plain" cookie-consent>`. The theme activates these only
@@ -118,8 +156,9 @@ creates a GitHub release using the matching version in `CHANGELOG.md` and
 uploads the tested ZIP to Ghost. A manually published release or manual run of
 **CD Theme** also builds, tests and uploads the theme. The deployment job needs
 `GHOST_ADMIN_API_URL` and `GHOST_ADMIN_API_KEY`. It does not update the site's
-routing configuration. After syncing the YAML files, verify that `/bonus/`
-lists bonus articles and that `/fr/pricing/` and `/en/pricing/` redirect to
+routing configuration. After syncing the YAML files, verify both visitor and
+member views at `/membership/`, check that `/bonus/` lists bonus articles
+and that `/fr/pricing/` and `/en/pricing/` redirect to
 `/soutenir/`.
 
 ## What this theme expects from the Ghost admin

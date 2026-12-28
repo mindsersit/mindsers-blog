@@ -63,11 +63,22 @@ function render(name, { member = null, custom = {}, posts = [sample], tiers = pl
     contentFor(key, options) { blocks[key] = options.fn(this) },
     block: key => blocks[key] || '',
     concat: (...args) => args.slice(0, -1).join(''),
-    date({ hash }) {
+    date(...args) {
+      const { hash } = args.pop()
+      if (args.length) {
+        const date = new Date(args[0])
+        if (hash.format === 'YYYY-MM-DD') return date.toISOString().slice(0, 10)
+        return date.toLocaleDateString(data.site.locale, { dateStyle: 'long', timeZone: 'UTC' })
+      }
       if (hash.format === 'YYYY') return '2026'
       return hash.format === 'YYYY-MM-DD' ? '2026-02-19' : this.date || '19 févr. 2026'
     },
     reading_time() { return this.duration || '6 min' },
+    excerpt({ hash }) {
+      const text = this.custom_excerpt || this.excerpt || ''
+      return hash.words ? text.split(/\s+/).slice(0, hash.words).join(' ') : text
+    },
+    total_members: () => '300+',
     encode: encodeURIComponent,
     // Simulate Ghost's injected style and helper output independently.
     ghost_head() {
@@ -124,12 +135,19 @@ function render(name, { member = null, custom = {}, posts = [sample], tiers = pl
     },
     get(type, options) {
       if (type === 'tiers') return options.fn({ tiers })
-      const { filter, order, limit } = options.hash
+      const { order, limit } = options.hash
       if (type === 'newsletters') {
         return options.fn({ newsletters: newsletters.filter(item => item.visibility === 'members') })
       }
+      const filter = options.hash.filter
+        .replace('{{@custom.homepage_picks}}', () => data.custom.homepage_picks)
+        .replace('{{posts[*].id}}', () => this.posts.map(post => post.id).join(','))
       const items = posts.filter(item => filter.split('+').every(term => {
         if (term === 'featured:true') return item.featured
+        if (term === 'featured:false') return !item.featured
+        if (term === 'visibility:public') return item.visibility === 'public'
+        if (term.startsWith('slug:[')) return term.slice(6, -1).split(',').includes(item.slug)
+        if (term.startsWith('id:-[')) return !term.slice(5, -1).split(',').includes(String(item.id))
         if (term.startsWith('id:-')) return item.id !== term.slice(4)
         if (term.startsWith('tag:-')) {
           const excluded = term.slice(5).replace(/[\[\]]/g, '').split(',')
@@ -148,10 +166,14 @@ function render(name, { member = null, custom = {}, posts = [sample], tiers = pl
       }
       return new Handlebars.SafeString(this.html || '')
     },
-    price: amount => amount + ' €',
+    price(value) {
+      if (typeof value !== 'object') return value + ' €'
+      return new Intl.NumberFormat(data.site.locale, { style: 'currency', currency: value.currency })
+        .format(value.amount / 100)
+    },
     ghost_foot: () => new Handlebars.SafeString(injection),
   }
-  const model = { posts, post, tag, meta_title: 'Mindsers Blog', total_members: '300+' }
+  const model = { posts, post, tag, meta_title: 'Mindsers Blog' }
   const body = templates.compile(read(name + '.hbs'))(model, { data, helpers })
   return templates.compile(read('default.hbs'))({ ...model, body }, { data, helpers })
 }

@@ -9,7 +9,7 @@ test('a missing custom URL never renders an empty homepage link', () => {
     const html = render('home', { member })
     assert.doesNotMatch(html, /href=["']["']/)
     assert.match(html, /href="\/about\/"/)
-    assert.match(html, member ? /portal\/account/ : /portal\/signup/)
+    assert.match(html, member ? /href="\/membership\/">Mon espace/ : /portal\/signup\/free/)
   }
   const html = render('home', { custom: { global_cta_url: '/cours/', global_cta_text: 'Les cours' } })
   assert.match(html, /href="\/cours\/">Les cours/)
@@ -19,7 +19,7 @@ test('a missing custom URL never renders an empty homepage link', () => {
 
 test('only paid accounts see the premium welcome message', () => {
   for (const name of ['welcome', 'welcome-premium']) {
-    assert.match(render(name), /#\/portal\/signin/)
+    assert.match(render(name), /href="\/membership\/">Se connecter/)
   }
   const free = render('welcome-premium', { member: { paid: false } })
   assert.doesNotMatch(free, /Ton accès est actif/)
@@ -136,12 +136,91 @@ test('membership controls reflect disabled, invitation-only and free-only settin
     for (const name of ['home', 'post', 'page-soutenir', 'welcome', 'welcome-premium']) {
       const html = render(name, { site })
       assert.doesNotMatch(html, /portal\/(signup|support)|href="#formules"|plan-period/)
-      assert.equal(html.includes('#/portal/signin'), members_enabled)
+      assert.equal(html.includes('href="/membership/"'), members_enabled)
     }
   }
   const free = render('page-soutenir', { site: { paid_members_enabled: false } })
   assert.match(free, /portal\/signup\/free/)
   assert.doesNotMatch(free, /portal\/signup\/coffee|plan-period/)
+})
+
+test('one member route serves sign-in, invitation-only access and disabled memberships', () => {
+  const { routes } = yaml.parse(fs.readFileSync('routes.yaml', 'utf8'))
+  assert.equal(routes['/membership/'], 'account')
+  assert.equal(routes['/membership/welcome/'], 'welcome')
+  assert.equal(routes['/membership/welcome-premium/'], 'welcome-premium')
+  const visit = site => render('account', { site, context: 'membership' })
+  const guest = visit({})
+  assert.match(guest, /name="robots" content="noindex, nofollow"/)
+  assert.match(guest, /data-members-form="signin" data-members-otc="true"/)
+  assert.match(guest, /type="email" data-members-email autocomplete="email"/)
+  assert.match(guest, /href="#\/portal\/signup\/free">Créer un compte gratuit/)
+  assert.doesNotMatch(guest, /data-members-signout|member-greeting|portal\/account/)
+  const invite = visit({ allow_self_signup: false, locale: 'en' })
+  assert.match(invite, /data-members-form="signin"/)
+  assert.match(invite, /Send me a sign-in link/)
+  assert.doesNotMatch(invite, /portal\/signup/)
+  const closed = visit({ allow_self_signup: false, members_enabled: false })
+  assert.match(closed, /indisponible/)
+  assert.doesNotMatch(closed, /data-members-form|portal\/(signup|signin|account)/)
+})
+
+test('free calls to action skip plan selection and locked posts retain in-place sign-in', () => {
+  for (const language of ['fr', 'en']) {
+    const post = { ...sample, tags: ['#lang-' + language] }
+    for (const options of [{ post }, { post: { ...post, access: false, visibility: 'members' } }]) {
+      const html = render('post', options)
+      assert.doesNotMatch(html, /#\/portal\/signup['"]/)
+      assert.match(html.split('<main id="main">')[1].split('</main>')[0], /#\/portal\/signup\/free/)
+      if (!options.post.access) assert.match(html, /#\/portal\/signin/)
+    }
+  }
+  assert.match(render('home'), /class="signin-link" href="\/membership\/"/)
+})
+
+test('member space shows localized articles, locked bonuses and native account controls', () => {
+  const member = { firstname: '<Léa>', email: 'lea@example.test', paid: false }
+  const posts = [story('fr', '#lang-fr'), story('en', '#lang-en'),
+    { ...story('bonus', '#lang-fr', '#additional-content'), access: false },
+    ...['partner', 'email', 'coffeeshop-review', 'newsletter-issue'].map(t => story(t, '#lang-fr', internalTag(t)))]
+  const html = render('account', { member, posts, context: 'membership' })
+  assert.match(html, /Bonjour <em>&lt;Léa&gt;<\/em>/)
+  assert.match(html, /Compte gratuit/)
+  assert.match(html, /href="\/soutenir\/#formules"/)
+  assert.match(html, /href="#\/portal\/account\/newsletters"/)
+  assert.match(html, /href="#\/portal\/account\/profile"/)
+  assert.match(html, /data-members-signout/)
+  assert.doesNotMatch(html, /portal\/signup|data-members-form|Prochain paiement/)
+  const main = html.split('</main>')[0]
+  assert.match(main, /locked-bonus/)
+  assert.deepEqual([...main.matchAll(/href="\/story\/([^/]+)/g)].map(m => m[1]), ['fr', 'bonus'])
+  const en = render('account', { member, posts, site: { locale: 'en', paid_members_enabled: false } })
+  assert.match(en, /Latest articles/)
+  assert.match(en, /href="\/story\/en\//)
+  assert.doesNotMatch(en, /href="\/story\/fr\/|\/soutenir\/#formules|locked-bonus/)
+})
+
+test('member billing uses Ghost’s next payment and suppresses canceled or uncertain amounts', () => {
+  const subscription = { tier: { name: 'Un café' }, status: 'active', current_period_end: '2027-01-19',
+    next_payment: { amount: 350, original_amount: 500, currency: 'EUR' } }
+  const dashboard = (changes, status = 'paid') => render('account', { member: {
+    paid: true, status, subscriptions: [{ ...subscription, ...changes }, { status: 'canceled', tier: { name: 'Ancien' } }],
+  } })
+  const active = dashboard({})
+  assert.match(active, /Un café/)
+  assert.match(active, /Prochain paiement[\s\S]+3,50[\s\S]+19 janvier 2027/)
+  assert.doesNotMatch(active, /Ancien|5,00|\/soutenir\/#formules|portal\/signup/)
+  assert.match(dashboard({ status: 'trialing' }), /Essai en cours/)
+  const ending = dashboard({ cancel_at_period_end: true })
+  assert.match(ending, /Accès jusqu’au/)
+  assert.doesNotMatch(ending, /Prochain paiement|3,50/)
+  for (const status of ['past_due', 'unpaid']) {
+    assert.match(dashboard({ status }), /Vérifie ton moyen de paiement/)
+    assert.doesNotMatch(dashboard({ status }), /Prochain paiement/)
+  }
+  assert.doesNotMatch(dashboard({ next_payment: null }), /Prochain paiement/)
+  assert.match(dashboard({}, 'comped'), /Accès offert/)
+  assert.doesNotMatch(dashboard({}, 'comped'), /Prochain paiement/)
 })
 
 test('all topic templates honor the tag image, accent and description', () => {
@@ -171,8 +250,88 @@ test('the access gate respects closed enrolment without exposing an unavailable 
 const internalTag = slug => ({ slug: 'hash-' + slug, visibility: 'internal', name: '#' + slug })
 const coding = { slug: 'coding', name: 'Code' }
 function story(id, ...tags) {
-  return { ...sample, id, url: '/story/' + id + '/', tags }
+  return { ...sample, id, slug: String(id), url: '/story/' + id + '/', tags }
 }
+
+test('homepage separates the picks, featured articles and recent French publications', () => {
+  const posts = [
+    story('english', '#lang-en'), story('both', '#lang-fr', '#lang-en'),
+    ...['email', 'newsletter-issue', 'partner', 'coffeeshop-review'].map(tag => story(tag, '#lang-fr', internalTag(tag))),
+    { ...story('hidden', '#lang-fr', internalTag('partner')), featured: true },
+    ...['one', 'two', 'three', 'four', 'five', 'six', 'seven'].map(slug => story(slug, '#lang-fr', coding)),
+    { ...story('featured', '#lang-fr', coding), featured: true },
+    { ...story('second', '#lang-en'), featured: true },
+  ]
+  const home = homepage_picks => render('home', {
+    posts, custom: { homepage_picks }, site: { portal_signup_checkbox_required: true },
+  }).split('<dialog')[0]
+  const paths = html => [...html.matchAll(/href="\/story\/([^/]+)/g)].map(m => m[1])
+  const html = home('two,four,seven')
+  assert.deepEqual(paths(html), ['two', 'four', 'seven', 'featured', 'second', 'one', 'three', 'five'])
+  assert.deepEqual([...html.matchAll(/<h2 class="section-title"[^>]*>([^<]+)/g)].map(m => m[1]), [
+    'Pour commencer', 'Le prochain article par mail', 'Articles mis en avant', 'Autres parutions', 'Les mots des lecteurs',
+  ])
+  assert.equal(html.match(/class="testimonial"/g).length, 4)
+  assert.match(html, /300\+ lecteurs/)
+  assert.match(html, /href="#\/portal\/signup\/free"/)
+  assert.doesNotMatch(html, /Derniers articles|À la une/)
+  for (const empty of ['', 'unpublished']) {
+    assert.deepEqual(paths(home(empty)), ['one', 'two', 'three', 'featured', 'second', 'four', 'five', 'six'])
+  }
+  assert.deepEqual(paths(home('featured,three')), ['three', 'featured', 'second', 'one', 'two', 'four'])
+})
+
+test('the coffee picker only includes public French articles and handles empty archives', () => {
+  const posts = [
+    story('public', '#lang-fr'), story('english', '#lang-en'),
+    { ...story('private', '#lang-fr'), visibility: 'members' },
+    story('issue', '#lang-fr', internalTag('newsletter-issue')),
+    story('partner', '#lang-fr', internalTag('partner')),
+    story('review', '#lang-fr', internalTag('coffeeshop-review')),
+  ]
+  const html = render('home', { posts })
+  assert.deepEqual([...html.matchAll(/data-url="([^"]+)"/g)].map(m => m[1]), ['/story/public/'])
+  assert.doesNotMatch(html, /Autres parutions|Articles mis en avant/)
+  const empty = render('home', { posts: [] })
+  assert.match(empty, /Aucun article pour le moment/)
+  assert.doesNotMatch(empty, /<dialog|class="story"|Autres parutions|Articles mis en avant/)
+  assert.match(empty, /Les mots des lecteurs/)
+})
+
+test('starter copy respects a custom excerpt and the original tag color', () => {
+  const [lead, career, coffee] = require('../package.json').config.custom.homepage_picks.default.split(',')
+  const posts = [
+    story('recent', '#lang-fr', coding),
+    story(lead, '#lang-fr', { slug: 'javascript', name: 'JavaScript', accent_color: '#327AA0' }),
+    story(career, '#lang-fr', { slug: 'business', name: 'business' }),
+    story(coffee, '#lang-fr', { slug: 'coffee', name: 'coffee' }),
+  ]
+  const starter = render('home', { posts }).split('id="articles"')[1].split('</section>')[0]
+  assert.match(starter, /Construis ton propre injecteur/)
+  assert.match(starter, /--accent: #327AA0">Code &amp; tech/)
+  assert.match(starter, /Business &amp; carrière/)
+  assert.match(starter, /Café/)
+  assert.doesNotMatch(starter, /\/story\/recent\//)
+  posts[1].custom_excerpt = 'Mon nouveau résumé'
+  const edited = render('home', { posts })
+  assert.match(edited, /Mon nouveau résumé/)
+  assert.doesNotMatch(edited, /Construis ton propre injecteur/)
+})
+
+test('homepage rows retain access, sponsor and discussion information', () => {
+  const posts = [
+    { ...story('locked', '#lang-fr'), access: false, visibility: 'members' },
+    story('sponsored', '#lang-fr', '#sponsored-post'),
+    story('open', '#lang-fr'),
+    { ...story('bonus', '#lang-fr', '#additional-content'), access: false },
+  ]
+  const html = render('home', { posts, site: { comments_enabled: true } })
+  assert.match(html, /Réservé aux membres/)
+  assert.match(html, /Sponsorisé/)
+  assert.match(html, /data-ghost-comment-count="open"/)
+  assert.doesNotMatch(html, /data-ghost-comment-count="(locked|bonus)"/)
+  assert.match(html, /Autres parutions[\s\S]+locked-bonus/)
+})
 
 test('related reading fills three slots by topic then language, excluding special collections', () => {
   const post = story('current', '#lang-fr', coding)

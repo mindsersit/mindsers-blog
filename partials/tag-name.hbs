@@ -1,5 +1,7 @@
 {{#match slug "javascript"~}}
-    JavaScript
+    {{#if starter}}Code &amp; tech{{else}}JavaScript{{/if}}
+{{~else match slug "business"~}}
+    {{#if starter}}Business &amp; carrière{{else}}{{name}}{{/if}}
 {{~else match slug "coding"~}}
     Code &amp; tech
 {{~else match slug "best-practices"~}}

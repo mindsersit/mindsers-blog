@@ -1,0 +1,45 @@
+{{!-- Keep the thumbnails inert until a suggestion is shown. --}}
+{{#get "posts" filter="tag:hash-fr+tag:-[hash-en,hash-email,hash-newsletter-issue,hash-partner,hash-coffeeshop-review]+visibility:public" include="tags" limit="30"}}
+    {{#if posts}}
+        <template id="coffee-stories">
+            {{#foreach posts}}
+                <div data-url="{{url}}">
+                    {{#if feature_image}}
+                        <img src="{{img_url feature_image size='s'}}" width="300" height="300" alt="">
+                    {{/if}}
+                    <div>
+                        {{> "category" french=true}}
+                        <span class="duration">{{reading_time minute="1 min" minutes="% min"}}</span>
+                        <h3>{{title}}</h3>
+                    </div>
+                </div>
+            {{/foreach}}
+        </template>
+
+        <dialog id="breaktime" aria-labelledby="pause-heading">
+            <div class="dialog-body">
+                <button aria-label="Fermer" class="close" type="button">×</button>
+                <div class="eyebrow">
+                    <svg aria-hidden="true" viewBox="0 0 32 32" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 13h19v5a9.5 9.5 0 0 1-19 0zm19 1h2a4 4 0 0 1 0 8h-2.8M3 28h23M9 9c3-3-3-3 0-6m5 6c3-3-3-3 0-6m5 6c3-3-3-3 0-6"/>
+                    </svg>
+                    Pause café
+                </div>
+                <h2 class="section-title" id="pause-heading">Tu as combien de temps ?</h2>
+                <div class="choices" role="group" aria-label="Durée de ta pause">
+                    <button type="button" value="5"><strong>Espresso</strong><span>5 min</span></button>
+                    <button type="button" value="10"><strong>Allongé</strong><span>10 min</span></button>
+                    <button type="button" value="15"><strong>Café filtre</strong><span>15 min</span></button>
+                </div>
+                <div class="suggestion" aria-live="polite" aria-atomic="true"></div>
+                <div class="dialog-actions">
+                    <a class="button primary">Lire l’article {{> "icons/arrow"}}</a>
+                    <button type="button" class="shuffle text-link">
+                        <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v5h-5m5 0a8 8 0 1 0-1 7"/></svg>
+                        Un autre
+                    </button>
+                </div>
+            </div>
+        </dialog>
+    {{/if}}
+{{/get}}

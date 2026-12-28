@@ -1,4 +1,4 @@
 {{!-- The first tag can be internal (for example #lang-fr). --}}
 {{#foreach tags visibility="public" limit="1"}}
-    <span class="category"{{#if accent_color}} style="--accent: {{accent_color}}"{{/if}}>{{> "tag-name" french=../french}}</span>
+    <span class="category"{{#if accent_color}} style="--accent: {{accent_color}}"{{/if}}>{{> "tag-name" french=../french starter=../starter}}</span>
 {{/foreach}}

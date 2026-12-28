@@ -1,0 +1,33 @@
+<div class="member-signin">
+    <div>
+        <span class="category">{{t "My space"}}</span>
+        <h1 id="signin-title">{{t "Sign in"}}</h1>
+        <p>{{t "Enter your email to receive a sign-in link and a one-time code."}}</p>
+        <form data-members-form="signin" data-members-otc="true" method="post" aria-labelledby="signin-title">
+            <div class="signin-fields">
+                <label for="member-email">{{t "Email address"}}</label>
+                <input id="member-email" type="email" data-members-email autocomplete="email" placeholder="{{t 'you@example.com'}}" required>
+                <button class="button primary" type="submit">
+                    <span>{{t "Send me a sign-in link"}}</span> {{> "icons/arrow"}}
+                </button>
+            </div>
+            <div role="status">
+                <p class="sending">{{t "Sending…"}}</p>
+                <div class="sent">
+                    <h2>{{t "Check your inbox"}}</h2>
+                    <p>{{t "Open the link in your email or enter the code in the verification window."}}</p>
+                    <a class="text-link" href="/membership/">{{t "Use another email"}}</a>
+                </div>
+            </div>
+            <p class="signin-error" role="alert">
+                <span data-members-error></span>
+                <a href="#/portal/signin">{{t "Try another way to sign in"}}</a>
+            </p>
+            <noscript>{{t "Enable JavaScript to sign in."}}</noscript>
+        </form>
+        {{#if @site.allow_self_signup}}
+            <p class="join">{{t "New here?"}} <a class="text-link" href="#/portal/signup/free">{{t "Create a free account"}} {{> "icons/arrow"}}</a></p>
+        {{/if}}
+    </div>
+    <img class="signin-art" src="{{asset 'images/desk.webp'}}" alt="" width="1120" height="747">
+</div>

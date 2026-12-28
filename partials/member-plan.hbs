@@ -1,0 +1,19 @@
+<h3>{{#if tier.name}}{{tier.name}}{{else}}{{t "Supporter"}}{{/if}}</h3>
+{{#if paymentIssue}}
+    <p>{{t "Please check your payment method."}}</p>
+{{else if cancel_at_period_end}}
+    <p>
+        {{#if current_period_end}}
+            {{t "Access ends on"}} <time datetime="{{date current_period_end format='YYYY-MM-DD'}}">{{date current_period_end format="LL"}}</time>
+        {{else}}
+            {{t "Renewal turned off"}}
+        {{/if}}
+    </p>
+{{else}}
+    {{#if trial}}<p>{{t "Trial in progress"}}</p>{{/if}}
+    {{#if next_payment}}
+        <p>{{t "Next payment"}}<br>
+            <strong>{{price next_payment}}</strong>{{#if current_period_end}} {{t "on"}} <time datetime="{{date current_period_end format='YYYY-MM-DD'}}">{{date current_period_end format="LL"}}</time>{{/if}}
+        </p>
+    {{/if}}
+{{/if}}

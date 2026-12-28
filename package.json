@@ -69,6 +69,12 @@
                 "default": "Je suis Nathanaël, développeur, CTO et fondateur. J’écris sur mes projets, la vie d’entrepreneur, les finances perso et mes cafés préférés.",
                 "description": "Laisser vide pour utiliser la description de la publication."
             },
+            "homepage_picks": {
+                "type": "text",
+                "group": "homepage",
+                "default": "ecrire-injecteur-dependance-javascript,quelle-evolution-de-carriere-pour-un-developpeur,lart-cafe-chez-developpeurs",
+                "description": "Pour commencer · 3 slugs séparés par des virgules. Laisser vide pour les articles récents."
+            },
             "use_publication_cover": {
                 "type": "boolean",
                 "group": "homepage",

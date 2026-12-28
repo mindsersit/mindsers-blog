@@ -1,0 +1,168 @@
+@use 'card';
+
+.member-space {
+    padding-block: clamp(2.5rem, 5vw, 5rem) clamp(4rem, 7vw, 6rem);
+    overflow-wrap: anywhere;
+    h1 { margin: .85rem 0 .6rem; }
+    h1 em { font-weight: 480; color: var(--accent-ink); }
+    p { margin: 0; color: var(--muted); }
+    .category { font-size: .79rem; }
+    .button, .text-link { min-height: 44px; }
+}
+
+// The same address shows the form before sign-in and the dashboard afterwards.
+.member-signin {
+    display: grid;
+    grid-template-columns: minmax(0, 29rem) minmax(0, 31rem);
+    align-items: center;
+    justify-content: space-around;
+    gap: 7%;
+    min-height: 50vh;
+    > div > p { font-size: 1.1rem; text-wrap: pretty; }
+    form { margin-top: 1.75rem; }
+    label { display: block; font-size: .95rem; font-weight: 650; margin-bottom: .45rem; }
+    input {
+        width: 100%;
+        padding: .8rem 1rem;
+        border: 1px solid color-mix(in srgb, var(--muted) 55%, var(--paper));
+        border-radius: .55rem;
+        color: inherit;
+        background: var(--paper);
+        font: inherit;
+        &::placeholder { color: var(--muted); }
+    }
+    .button { width: 100%; margin-top: 1rem; }
+    .sending, .sent, .signin-error, .success .signin-fields, &:has(.success) .join { display: none; }
+    .loading .sending, .success .sent, .error .signin-error { display: block; margin-top: 1rem; }
+    .loading .button { pointer-events: none; opacity: .7; }
+    .sent {
+        padding: 1.5rem;
+        color: var(--ink);
+        background: var(--wash);
+        border-radius: .75rem;
+        h2 { font-size: 1.35rem; margin-bottom: .6rem; }
+        a { margin-top: .5rem; }
+    }
+    .signin-error a { display: block; }
+    > div > .join { font-size: .98rem; margin-top: 1.15rem; }
+    .join .text-link { margin-left: .35rem; }
+}
+.member-greeting {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: clamp(1.75rem, 3.5vw, 3rem);
+    border-bottom: 1px solid var(--line);
+    p { font-size: 1.05rem; }
+}
+.member-signout {
+    flex: none;
+    .text-link { color: var(--muted); }
+    .text-link:hover { color: var(--accent-ink); }
+    .loading { pointer-events: none; opacity: .7; }
+    p { display: none; font-size: .9rem; }
+    .error + p { display: block; }
+}
+.member-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(18rem, 30vw, 23rem);
+    align-items: start;
+    gap: clamp(2rem, 6vw, 5.5rem);
+    margin-top: clamp(2rem, 4vw, 3.5rem);
+}
+.member-settings {
+    grid-area: 1 / 2;
+    padding: clamp(1.25rem, 2.5vw, 2rem);
+    border-radius: 1rem;
+    background: var(--wash);
+    svg {
+        height: 1.35rem;
+        width: 1.35rem;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.75;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        flex-shrink: 0;
+    }
+}
+.member-plan {
+    .plan-heading { display: flex; align-items: center; gap: .55rem; color: var(--accent-ink); }
+    .plan-heading svg { height: 1.6rem; width: 1.6rem; }
+    h2 { font: 720 .8rem/1.3 var(--body-font); letter-spacing: .08em; text-transform: uppercase; }
+    h3 { font: 550 2.1rem/1.1 var(--display); margin: 1.1rem 0 .4rem; }
+    p { font-size: .95rem; }
+    strong { color: var(--ink); }
+    .text-link { margin-top: .25rem; }
+}
+.member-links {
+    margin-top: 1.15rem;
+    a {
+        display: flex;
+        align-items: center;
+        gap: .7rem;
+        padding-block: 1rem;
+        border-top: 1px solid var(--line);
+        font-size: .98rem;
+        text-decoration: none;
+        color: inherit;
+        font-weight: 600;
+        &:last-child { padding-bottom: .15rem; }
+        &:hover { color: var(--accent-ink); }
+    }
+    .arrow { color: var(--accent-ink); margin-left: auto; }
+}
+.member-reading {
+    section + section { margin-top: 2.8rem; }
+    .reading-head { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: .4rem; margin-bottom: .5rem; }
+    .section-title { font-size: clamp(1.9rem, 3vw, 2.5rem); }
+    .mds-card + .mds-card { border-top: 1px solid var(--line); }
+    .mds-card-link {
+        flex-direction: row-reverse;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.5rem;
+        padding-block: 1.35rem;
+    }
+    .card-copy { flex: 1; min-width: 0; }
+    .card-image { width: 6rem; flex-shrink: 0; aspect-ratio: 1; margin: 0; }
+    .card-meta { margin-bottom: .45rem; }
+    .mds-card-title { font-size: clamp(1.25rem, 2vw, 1.6rem); }
+}
+@media (max-width: 800px) {
+    .member-layout { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
+    .member-settings { grid-area: auto; }
+    .member-signin {
+        grid-template-columns: minmax(0, 1fr);
+        position: relative;
+        max-width: 30rem;
+        min-height: auto;
+        margin: 0 auto;
+        h1 { width: 70%; font-size: clamp(2.15rem, 9.5vw, 3.5rem); }
+        .signin-art { position: absolute; top: .25rem; right: 0; width: 27%; }
+        > div > p { margin-top: 1.5rem; }
+    }
+}
+@media (max-width: 560px) {
+    .member-greeting { display: block; padding-bottom: 1rem; }
+    .member-signout { margin-top: .5rem; }
+    .member-layout { margin-top: 1.5rem; gap: 2rem; }
+    .member-plan h3 { margin-top: .65rem; font-size: 1.75rem; }
+    .member-links { margin-top: .65rem; }
+    .member-reading {
+        .section-title { font-size: clamp(1.5rem, 6.4vw, 1.85rem); }
+        .text-link { font-size: .81rem; gap: .35rem; }
+        .mds-card-link { gap: .85rem; padding-block: 1.1rem; }
+        .mds-card-title { font-size: 1.15rem; }
+        .card-image { width: 4.25rem; border-radius: .5rem; }
+        .card-meta { font-size: .74rem; column-gap: .45rem; }
+        .category { font-size: .67rem; }
+        section + section { margin-top: 2rem; }
+    }
+    .member-signin .join .text-link { margin-left: 0; }
+}
+@media (max-width: 370px) {
+    .member-reading .mds-card-link:has(img) time { display: none; }
+    .member-signin .button { font-size: .88rem; padding-inline: .65rem; }
+}

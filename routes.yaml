@@ -3,6 +3,7 @@ routes:
         controller: channel
         template: home
         filter: tag:-[hash-email,hash-newsletter-issue,hash-partner]
+    /membership/: account
     /membership/welcome/: welcome
     /membership/welcome-premium/: welcome-premium
     /en/readings/:

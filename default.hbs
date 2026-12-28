@@ -52,7 +52,9 @@
                 <div class="mobile-links">
                     <a href="{{@custom.booking_url}}">{{t "Mentoring"}}</a>
                     {{#if @site.allow_self_signup}}
-                        {{#unless @member}}<a href="#/portal/signin">{{t "Sign in"}}</a>{{/unless}}
+                        {{^is "membership"}}
+                            {{#unless @member}}<a href="/membership/">{{t "Sign in"}}</a>{{/unless}}
+                        {{/is}}
                     {{/if}}
                 </div>
             </nav>
@@ -61,14 +63,24 @@
                     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
                 </button>
                 {{#if @member}}
-                    <a class="button" href="#/portal/account">{{t "My account"}}</a>
+                    {{#is "membership"}}
+                        <a class="button" href="#/portal/account">{{t "My account"}}</a>
+                    {{else}}
+                        <a class="button" href="/membership/">{{t "My space"}}</a>
+                    {{/is}}
                 {{else if @site.allow_self_signup}}
-                    <a class="button" href="#/portal/signup">
+                    {{^is "membership"}}
+                        <a class="signin-link" href="/membership/" aria-label="{{t 'Sign in'}}" title="{{t 'Sign in'}}">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></svg>
+                            <span>{{t "Sign in"}}</span>
+                        </a>
+                    {{/is}}
+                    <a class="button" href="#/portal/signup/free">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4.5" width="20" height="15" rx="2"/><path d="m3 6 9 7 9-7"/></svg>
                         {{t "Newsletter"}}
                     </a>
                 {{else if @site.members_enabled}}
-                    <a class="button" href="#/portal/signin">{{t "Sign in"}}</a>
+                    {{^is "membership"}}<a class="button" href="/membership/">{{t "Sign in"}}</a>{{/is}}
                 {{/if}}
                 <button type="button" class="menu-toggle" aria-label="{{t 'Menu'}}" aria-expanded="false" aria-controls="menu" hidden>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path class="menu-bars" d="M2 5h20M2 12h20M2 19h20"/><path class="menu-close" d="M4 4 20 20M4 20 20 4"/></svg>

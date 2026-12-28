@@ -1,0 +1,26 @@
+<section>
+    <div class="reading-head">
+        <h2 class="section-title">{{t "Latest articles"}}</h2>
+        <a class="text-link" href="{{archive}}">{{t "All articles"}} {{> "icons/arrow"}}</a>
+    </div>
+    {{#get "posts" filter=(concat "tag:" language "+tag:-[" exclude ",hash-additional-content,hash-email,hash-newsletter-issue,hash-partner,hash-coffeeshop-review]") include="tags" limit="3"}}
+        {{#foreach posts}}
+            {{> "card" compact=true row=true}}
+        {{else}}
+            <p>{{t "No articles yet."}}</p>
+        {{/foreach}}
+    {{/get}}
+</section>
+{{#get "posts" filter=(concat "tag:" language "+tag:hash-additional-content+tag:-[" exclude ",hash-email,hash-newsletter-issue,hash-partner,hash-coffeeshop-review]") include="tags" limit="2"}}
+    {{#if posts}}
+        <section>
+            <div class="reading-head">
+                <h2 class="section-title">{{t "Bonus posts"}}</h2>
+                <a class="text-link" href="/bonus/">{{t "All bonuses"}} {{> "icons/arrow"}}</a>
+            </div>
+            {{#foreach posts}}
+                {{> "card" compact=true row=true}}
+            {{/foreach}}
+        </section>
+    {{/if}}
+{{/get}}

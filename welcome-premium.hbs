@@ -54,8 +54,8 @@
                     <a class='button highlighted' href='/bonus/'>
                         Accéder aux bonus
                     </a>
-                    <a class='button' href='#/portal/account'>
-                        Gérer mon compte
+                    <a class='button' href='/membership/'>
+                        Mon espace
                     </a>
                 </p>
 
@@ -67,12 +67,12 @@
                 <p>Pour accéder aux bonus, choisis une formule de soutien.</p>
                 <a class="button primary" href="/soutenir/#formules">Voir les formules</a>
             {{else}}
-                <a class="button primary" href="#/portal/account">Mon compte</a>
+                <a class="button primary" href="/membership/">Mon espace</a>
             {{/if}}
         {{else if @site.members_enabled}}
             <h1>Accède à ton compte</h1>
             <p>Connecte-toi pour retrouver ton abonnement.</p>
-            <a class="button primary" href="#/portal/signin">Se connecter</a>
+            <a class="button primary" href="/membership/">Se connecter</a>
         {{else}}
             <h1>Bienvenue !</h1>
             <a class="button primary" href="/fr/posts/">Découvrir les articles</a>

@@ -121,6 +121,74 @@ test('navigation fits above the mobile breakpoint and the home links fit a phone
   expect(secondary.y).toBeLessThan(primary.y + primary.height)
 })
 
+test('the coffee picker suggests articles in each time range and loads only the chosen thumbnail', async ({ page }) => {
+  const posts = [5, 1, 6, 10, 11, 15, 16].map(minutes => ({
+    ...sample, id: String(minutes), title: 'Article ' + minutes, duration: minutes + ' min',
+    url: '/fr/post/' + minutes + '/', feature_image: '/assets/images/desk.webp?story=' + minutes,
+  }))
+  const thumbnails = []
+  page.on('request', request => {
+    const url = new URL(request.url())
+    if (url.searchParams.has('story')) thumbnails.push(url.searchParams.get('story'))
+  })
+  await open(page, 'home', { posts })
+  const trigger = page.getByRole('button', { name: 'Une pause café ?' })
+  const dialog = page.getByRole('dialog')
+  const link = dialog.getByRole('link')
+  const another = dialog.getByRole('button', { name: 'Un autre' })
+  expect(thumbnails).not.toContain('15')
+  await trigger.focus()
+  await page.keyboard.press('Enter')
+  await expect(dialog.getByRole('button', { name: /Espresso/ })).toBeFocused()
+  for (const [label, first, second] of [['Espresso', 5, 1], ['Allongé', 6, 10], ['Café filtre', 11, 15]]) {
+    const choice = dialog.getByRole('button', { name: new RegExp(label) })
+    await choice.click()
+    await expect(choice).toHaveAttribute('aria-pressed', 'true')
+    await expect(link).toHaveAttribute('href', '/fr/post/' + first + '/')
+    await another.click()
+    await expect(dialog.locator('h3')).toHaveText('Article ' + second)
+    await expect(link).toHaveAttribute('href', '/fr/post/' + second + '/')
+    await expect.poll(() => dialog.locator('img').evaluate(img => img.naturalWidth)).toBeGreaterThan(0)
+    await another.click()
+    await expect(link).toHaveAttribute('href', '/fr/post/' + first + '/')
+  }
+  expect(thumbnails).toContain('15')
+  expect(thumbnails).not.toContain('16')
+  await page.keyboard.press('Escape')
+  await expect(trigger).toBeFocused()
+  await page.setViewportSize({ width: 320, height: 740 })
+  await page.getByRole('button', { name: 'Pause café' }).click()
+  await expect(dialog).toBeVisible()
+  expect(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+  await dialog.getByRole('button', { name: 'Fermer' }).click()
+  await expect(dialog).toBeHidden()
+})
+
+test('the picker skips empty time ranges and disappears when no article fits', async ({ page }) => {
+  await open(page, 'home')
+  await page.goto('https://theme.test/#pause')
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByRole('button', { name: /Allongé/ })).toBeFocused()
+  await expect(dialog.getByRole('button', { name: /Espresso/ })).toBeDisabled()
+  await expect(dialog.getByRole('button', { name: 'Un autre' })).toBeHidden()
+  await expect(dialog.locator('img')).toHaveCount(0)
+  await page.mouse.click(10, 10)
+  await expect(dialog).toBeHidden()
+  await open(page, 'home', { posts: [{ ...sample, duration: '25 min' }] })
+  await expect(page.locator('.coffee-trigger')).toBeHidden()
+})
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false })
+  test('the homepage still links to articles and hides the coffee trigger', async ({ page }) => {
+    await open(page, 'home')
+    await expect(page.locator('.coffee-trigger')).toBeHidden()
+    await page.getByRole('link', { name: 'Lire les articles' }).click()
+    await expect(page.locator('#articles')).toBeInViewport()
+    await expect(page.locator('.story a')).toHaveAttribute('href', sample.url)
+  })
+})
+
 test('the support shortcut reaches aligned plans with different amounts of copy', async ({ page }) => {
   const tiers = [
     { id: 'free', name: 'Free', description: 'Un compte', benefits: ['Newsletter'] },
@@ -305,10 +373,68 @@ test('the newsletter validates a choice and reflects native Ghost form states', 
     el.querySelector('[data-members-error]').textContent = 'Délai dépassé'
   })
   await expect(form.getByRole('alert')).toContainText('Délai dépassé')
-  await expect(form.getByRole('link')).toHaveAttribute('href', '#/portal/signup')
+  await expect(form.getByRole('link')).toHaveAttribute('href', '#/portal/signup/free')
   await form.evaluate(el => el.classList.replace('error', 'success'))
   await expect(form.locator('.sent')).toBeVisible()
   await expect(form.getByRole('button')).toHaveCount(0)
+})
+
+test('sign-in validates email and responds to Ghost loading, error and success states', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 780 })
+  await open(page, 'account', { context: 'membership' })
+  const form = page.locator('form[data-members-form="signin"]')
+  const email = form.getByLabel('Ton adresse e-mail')
+  await email.fill('invalid')
+  expect(await form.evaluate(el => el.checkValidity())).toBe(false)
+  await email.fill('camille@example.test')
+  expect(await form.evaluate(el => el.checkValidity())).toBe(true)
+  await form.evaluate(el => el.classList.add('loading'))
+  await expect(form.getByRole('status')).toContainText('Envoi en cours')
+  await expect(form.locator('.sending')).toBeVisible()
+  await form.evaluate(el => {
+    el.classList.replace('loading', 'error')
+    el.querySelector('[data-members-error]').textContent = 'Réessaie plus tard'
+  })
+  await expect(form.getByRole('alert')).toContainText('Réessaie plus tard')
+  await expect(form.getByRole('link')).toHaveAttribute('href', '#/portal/signin')
+  await form.evaluate(el => el.classList.replace('error', 'success'))
+  await expect(email).toBeHidden()
+  await expect(form.locator('.sent')).toBeVisible()
+  await expect(form.getByRole('link')).toHaveAttribute('href', '/membership/')
+  await expect(page.locator('.join')).toBeHidden()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+})
+
+test('the header always provides a path to the member space', async ({ page }) => {
+  await open(page, 'home')
+  for (const width of [1440, 1200, 1081, 961, 390]) {
+    await page.setViewportSize({ width, height: 844 })
+    if (width <= 960) await page.locator('.menu-toggle').click()
+    const signIn = page.locator('.mds-head').getByRole('link', { name: 'Se connecter' })
+    await expect(signIn).toBeVisible()
+    await expect(signIn).toHaveAttribute('href', '/membership/')
+    await expect(page.locator('.head-actions .button')).toHaveAttribute('href', '#/portal/signup/free')
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+  }
+})
+
+test('the dashboard handles long names, missing images, plan details and sign-out errors', async ({ page }) => {
+  const member = { firstname: 'Alexandra-Marie', email: 'alexandra-marie-with-a-long-address@example.test', paid: true,
+    subscriptions: [{ tier: { name: 'Un café' }, status: 'active', next_payment: { amount: 500, currency: 'EUR' } }] }
+  const posts = [{ ...sample, feature_image: '/assets/images/desk.webp' }, { ...sample, id: 'other' }]
+  await open(page, 'account', { context: 'membership', member, posts })
+  await expect(page.locator('.head-actions .button')).toHaveAttribute('href', '#/portal/account')
+  await expect(page.locator('.member-plan')).toContainText('Un café')
+  await expect(page.locator('.member-plan a')).toHaveAttribute('href', '#/portal/account')
+  for (const width of [320, 390, 801, 1440]) {
+    await page.setViewportSize({ width, height: 844 })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+    const left = await page.locator('.member-reading h3').evaluateAll(titles => titles.map(title => title.getBoundingClientRect().left))
+    expect(left).toHaveLength(2)
+    expect(left[0]).toBeCloseTo(left[1])
+  }
+  await page.getByRole('button', { name: 'Se déconnecter' }).evaluate(el => el.classList.add('error'))
+  await expect(page.locator('.member-signout [role="alert"]')).toBeVisible()
 })
 
 test('coffee review details, photos and recommendations fit a phone', async ({ page }) => {
@@ -358,9 +484,12 @@ test('the current plan is grouped with its title and stays clear of the price', 
   await expect(tier.locator('a[href*="signup"]')).toHaveCount(0)
   for (const width of [320, 1280]) {
     await page.setViewportSize({ width, height: 820 })
-    const badge = await tier.locator('.current-plan-label').boundingBox()
-    const price = await tier.locator('.monthly-plan-data').boundingBox()
-    expect(badge.y + badge.height).toBeLessThan(price.y)
+    // Measure both boxes in the same frame while the grid changes at the breakpoint.
+    const [badge, price] = await tier.evaluate(plan => [
+      plan.querySelector('.current-plan-label').getBoundingClientRect().bottom,
+      plan.querySelector('.monthly-plan-data').getBoundingClientRect().top,
+    ])
+    expect(badge).toBeLessThan(price)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
   }
 })

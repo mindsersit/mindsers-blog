@@ -164,6 +164,25 @@ img, video { max-width: 100%; height: auto; }
 }
 .head-actions { gap: 1.15rem; }
 .head-actions .button { padding: .68rem 1.1rem; font-size: .93rem; }
+.signin-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    color: var(--ink);
+    text-decoration: none;
+    white-space: nowrap;
+    font-weight: 600;
+    font-size: .93rem;
+    &:hover { color: var(--accent-ink); }
+    svg { display: none; }
+    @media (max-width: 1199px) {
+        width: 36px;
+        svg { display: block; width: 22px; height: 22px; }
+        span { display: none; }
+    }
+    @media (max-width: 960px) { display: none; }
+}
 .search-button, .menu-toggle { width: 40px; height: 44px; }
 .search-button:hover, .menu-toggle:hover { color: var(--accent-ink); }
 .head-actions svg, .topics svg, .arrow {

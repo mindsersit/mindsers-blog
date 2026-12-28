@@ -21,7 +21,7 @@ const path = require('path')
 
 const PARTIALS = path.join(__dirname, '..', 'partials')
 
-for (const name of ['icons/arrow', 'category', 'tag-name', 'published']) {
+for (const name of ['icons/arrow', 'category', 'tag-name', 'published', 'card-details']) {
   Handlebars.registerPartial(name, fs.readFileSync(path.join(PARTIALS, name + '.hbs'), 'utf8'))
 }
 Handlebars.registerHelper('foreach', Handlebars.helpers.each)
@@ -165,7 +165,7 @@ for (const lang of ['french', 'english']) {
         if (content.freeAccountUnlocks) {
           /* Le compte gratuit débloque : il doit être proposé. */
           check(
-            links.some((l) => l.includes('/portal/signup')),
+            links.some((l) => l === '#/portal/signup/free'),
             `${where} : n'offre pas la création de compte gratuit alors ` +
               `qu'un compte gratuit débloque ce contenu`
           )
