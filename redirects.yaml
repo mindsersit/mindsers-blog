@@ -21,14 +21,15 @@
     ^/email(s)?/$: /fr/issues/
 
     # pages
-    /membership/exclusive-content/: /soutenir/
+    /soutenir/: /support/
+    /membership/exclusive-content/: /support/
     /topic/c/: /topic/c-language/
     /topic/encvid/: /topic/portfolio/
     /reviews/test-le-kitchen-cafe-lyon/: /review/test-le-kitchen-cafe-lyon/
-    /en/pricing/: /soutenir/
-    /fr/pricing/: /soutenir/
-    /fr/membership/: /soutenir/
-    /en/membership/: /soutenir/
+    /en/pricing/: /support/
+    /fr/pricing/: /support/
+    /fr/membership/: /support/
+    /en/membership/: /support/
     /to-be-read/: /readings/
     /fr/uses/: /uses/
     /fr/readings/: /readings/

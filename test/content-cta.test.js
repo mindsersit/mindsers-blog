@@ -177,8 +177,8 @@ for (const lang of ['french', 'english']) {
             `${where} : propose un compte gratuit alors qu'il ne débloque rien`
           )
           check(
-            links.includes('/soutenir/'),
-            `${where} : ne renvoie pas vers /soutenir/`
+            links.includes('/support/'),
+            `${where} : ne renvoie pas vers /support/`
           )
         }
 
@@ -215,8 +215,8 @@ for (const lang of ['french', 'english']) {
 
     if (post.label === 'normal') {
       check(
-        links.includes('/soutenir/'),
-        `${where} : ne renvoie pas vers /soutenir/`
+        links.includes('/support/'),
+        `${where} : ne renvoie pas vers /support/`
       )
     } else {
       check(

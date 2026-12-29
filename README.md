@@ -172,7 +172,7 @@ Accessible articles show **Bonus unlocked** for paid subscribers and **Bonus**
 for everyone else. Ghost supplies subscription status and
 the next payment after discounts. Portal handles profile changes, newsletter
 languages, billing and cancellations. Free signup links open the free plan
-directly. The plan buttons on `/soutenir/` retain the selected billing period.
+directly. The plan buttons on `/support/` retain the selected billing period.
 
 Signed-in readers can bookmark articles and resume unfinished reads from
 **My reading** in the dashboard. The list uses browser local storage, scoped
@@ -215,14 +215,14 @@ uploads the tested ZIP to Ghost. A manually published release or manual run of
 `GHOST_ADMIN_API_URL` and `GHOST_ADMIN_API_KEY`. It does not update the site's
 routing configuration. After syncing the YAML files, verify both visitor and
 member views at `/membership/`, check that `/bonus/` lists bonus articles
-and that `/fr/pricing/` and `/en/pricing/` redirect to
-`/soutenir/`.
+and that `/soutenir/`, `/fr/pricing/` and `/en/pricing/` redirect to
+`/support/`.
 
 ## What this theme expects from the Ghost admin
 
 The theme reads a few things it cannot create by itself.
 
--   **A page with the `soutenir` slug.** The excerpt introduces the offer. A cover
+-   **A page with the `support` slug.** The excerpt introduces the offer. A cover
     replaces the coffee illustration. The page body follows the plans. Keep the
     supporter thanks in the first paragraph and use Ghost toggle cards for the FAQ.
     `partials/support-bonuses.hbs` links to the three featured examples while they
@@ -245,7 +245,7 @@ The theme reads a few things it cannot create by itself.
 
 ## Partner entries
 
-Partner logos appear once in the shared footer, including on `/soutenir/`.
+Partner logos appear once in the shared footer, including on `/support/`.
 The block disappears when no partner exists.
 
 Publish a **post** with the internal tag `#partner`. Leave it unfeatured.

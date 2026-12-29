@@ -33,7 +33,7 @@
     align-items: center;
     gap: .6rem 1.4rem;
     a { min-height: 44px; }
-    [href="#formules"] .arrow { transform: rotate(90deg); }
+    [href="#plans"] .arrow { transform: rotate(90deg); }
     &:not(:has(a)) { display: none; }
 }
 .support-hero :is(h1, .mds-excerpt, .mds-current-plan) + .support-actions { margin-top: 1.5rem; }

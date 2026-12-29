@@ -2,7 +2,7 @@
 
 {{#contentFor 'htmlLang'}}fr{{/contentFor}}
 {{#contentFor 'styles'}}
-    <link rel="stylesheet" href="{{asset 'css/soutenir.css'}}">
+    <link rel="stylesheet" href="{{asset 'css/support.css'}}">
 {{/contentFor}}
 {{#contentFor 'title'}}{{meta_title}} - {{@site.title}}{{/contentFor}}
 
@@ -28,7 +28,7 @@
                 {{#if @member.paid}}
                     <a class="button primary" href="#/portal/account">Gérer mon compte {{> "icons/arrow"}}</a>
                 {{else if @site.allow_self_signup}}
-                    <a class="button primary" href="#formules">Voir les formules {{> "icons/arrow"}}</a>
+                    <a class="button primary" href="#plans">Voir les formules {{> "icons/arrow"}}</a>
                 {{/if}}
                 {{#if @site.members_enabled}}
                     {{#if @site.donations_enabled}}
@@ -49,7 +49,7 @@
     {{#if @site.paid_members_enabled}}{{> "support-bonuses"}}{{/if}}
 
     {{#if @site.allow_self_signup}}
-        <section class="mds-plans mds-container" id="formules" aria-labelledby="plans-title">
+        <section class="mds-plans mds-container" id="plans" aria-labelledby="plans-title">
             <h2 class="section-title" id="plans-title">Les formules</h2>
             {{#if @site.paid_members_enabled}}
                 <fieldset class="mds-plan-switch">

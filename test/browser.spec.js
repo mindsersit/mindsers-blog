@@ -71,7 +71,7 @@ test('optional scripts require acceptance, run once per page and stop on revocat
 })
 
 test('billing choices are idempotent and update the displayed prices and Portal links together', async ({ page }) => {
-  await open(page, 'page-soutenir')
+  await open(page, 'page-support')
   const tier = page.locator('.plan-container.highlighted')
   await expect(tier.locator('header')).toContainText('5 €')
   await expect(tier.getByRole('link')).toHaveAttribute('href', '#/portal/signup/coffee/monthly')
@@ -99,7 +99,7 @@ test('different annual discounts only show the per-tier savings', async ({ page 
     { id: 'a', name: 'Un café', currency: 'eur', monthly_price: 550, yearly_price: 5500 },
     { id: 'b', name: 'Partenaire', currency: 'eur', monthly_price: 4900, yearly_price: 58800 },
   ]
-  await open(page, 'page-soutenir', { tiers })
+  await open(page, 'page-support', { tiers })
   await expect(page.getByRole('radio', { name: 'Annuel', exact: true })).toHaveCount(1)
   await page.locator('.mds-plan-switch label').filter({ hasText: 'Annuel' }).click()
   await expect(page.locator('.plan-saving:visible')).toHaveText('11 € d’économie')
@@ -112,7 +112,7 @@ test('support FAQ follows the native Ghost state and keeps closed links out of t
     '<button class="kg-toggle-card-icon" aria-label="Expand toggle to read content"></button>' +
     '<div class="kg-toggle-content"><a href="mailto:hello@example.org">Écris-moi</a></div></div>' +
     '<a href="/next/">Lien suivant</a>'
-  await open(page, 'page-soutenir', { post: { ...sample, html } })
+  await open(page, 'page-support', { post: { ...sample, html } })
   const button = page.getByRole('button', { name: 'Une question ?' })
   await expect(button).toHaveAttribute('aria-expanded', 'false')
   await button.focus()
@@ -255,9 +255,9 @@ test('the support shortcut reaches aligned plans with different amounts of copy'
       description: 'Une offre pour les entreprises qui souhaitent soutenir le blog',
       benefits: ['Newsletter', 'Bonus', 'Un lien vers ton site', 'Une mention sur le blog'] },
   ]
-  await open(page, 'page-soutenir', { tiers, post: { ...sample, html: '<p>FAQ</p>'.repeat(30) } })
+  await open(page, 'page-support', { tiers, post: { ...sample, html: '<p>FAQ</p>'.repeat(30) } })
   await page.getByRole('link', { name: 'Voir les formules' }).click()
-  await expect(page.locator('#formules')).toBeInViewport()
+  await expect(page.locator('#plans')).toBeInViewport()
   for (const selector of ['.plan-body', '.plan-price a:visible']) {
     const tops = await page.locator(selector).evaluateAll(items => items.map(e => e.offsetTop))
     expect(tops).toHaveLength(3)
@@ -271,7 +271,7 @@ test('the support shortcut reaches aligned plans with different amounts of copy'
   await expect(page.locator('.plan-saving:visible')).toHaveText(['10 € d’économie', '98 € d’économie'])
 })
 
-for (const name of ['home', 'index', 'post', 'page-soutenir']) {
+for (const name of ['home', 'index', 'post', 'page-support']) {
   test(name + ' fits narrow and wide screens', async ({ page }) => {
     const post = { ...sample, title: 'Écrire son propre injecteur de dépendances en TypeScript' }
     const illustrated = { ...post, feature_image: '/assets/images/desk.webp' }
@@ -1102,7 +1102,7 @@ test('a series promotes the next chapter once and backfills its place in further
 
 test('the current plan is grouped with its title and stays clear of the price', async ({ page }) => {
   const member = { paid: true, subscriptions: [{ tier: { id: 'coffee', name: 'Un café' }, status: 'active' }] }
-  await open(page, 'page-soutenir', { member })
+  await open(page, 'page-support', { member })
   const tier = page.locator('.plan-container.highlighted')
   await expect(tier.locator('a[href*="signup"]')).toHaveCount(0)
   for (const width of [320, 1280]) {
