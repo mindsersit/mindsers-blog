@@ -1,0 +1,6 @@
+.desk-art {
+    position: relative;
+    // The accent shapes sit behind the drawing and show through its transparent areas.
+    svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--accent); }
+    img { position: relative; display: block; width: 100%; height: auto; }
+}
