@@ -14,7 +14,7 @@ the design without editing templates.
 
 | Control | Where it appears |
 | --- | --- |
-| [Publication accent](https://docs.ghost.org/themes/helpers/data/site) | Primary actions, newsletter, focus outlines, active links and fallback logo. Link colors adapt to light and dark backgrounds. The illustration retains its original colors. |
+| [Publication accent](https://docs.ghost.org/themes/helpers/data/site) | Primary actions, newsletter, focus outlines, active links, fallback logo and the desk illustration. Link colors adapt to light and dark backgrounds. |
 | Heading and body fonts | Headings use the heading font. Prose and controls use the body font. Local fonts fill in when either is unset. |
 | Homepage headline and intro | A blank headline keeps the styled title. A blank intro uses the publication description. |
 | Homepage picks | Enter up to three comma-separated French post slugs for **Pour commencer**. Clear the field to let the newest eligible posts fill the section. |

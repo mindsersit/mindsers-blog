@@ -1,5 +1,5 @@
 {{#if heroImage}}
     {{> "responsive-image" image=heroImage imageClass="illustration publication-cover" sizes="(max-width: 740px) 75vw, 550px" alt=""}}
 {{else}}
-    <img class="illustration" src="{{asset 'images/desk.webp'}}" alt="" width="1120" height="747" fetchpriority="high">
+    {{> "desk-art" artClass="illustration" priority=true}}
 {{/if}}

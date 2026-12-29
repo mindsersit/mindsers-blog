@@ -484,6 +484,38 @@ test('long custom settings and tag-specific colors work on small screens', async
   expect(await category.evaluate(el => getComputedStyle(el).getPropertyValue('--accent').trim())).toBe('#A10445')
 })
 
+test('the desk illustration follows the publication accent', async ({ page }) => {
+  // Average a small patch, given as fractions of the drawing.
+  async function patch(x, y) {
+    const box = await page.locator('.desk-art').boundingBox()
+    const png = await page.screenshot({
+      clip: { x: box.x + box.width * x - 4, y: box.y + box.height * y - 4, width: 8, height: 8 },
+    })
+    return page.evaluate(async data => {
+      const image = new Image()
+      image.src = 'data:image/png;base64,' + data
+      await image.decode()
+      const context = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d')
+      context.drawImage(image, 0, 0, 1, 1)
+      return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3)
+    }, png.toString('base64'))
+  }
+  const near = (color, target) => color.every((value, i) => Math.abs(value - target[i]) < 16)
+  await page.setViewportSize({ width: 1280, height: 820 })
+  for (const [template, options] of [['home', {}], ['account', { member: null }]]) {
+    for (const [accent, rgb] of [['#2779B0', [39, 121, 176]], ['#D64628', [214, 70, 40]]]) {
+      await open(page, template, { ...options, site: { accent_color: accent } })
+      await page.locator('.desk-art img').evaluate(image => image.decode())
+      for (const [x, y] of [[.4, .28], [.81, .62]]) {
+        const color = await patch(x, y)
+        expect(near(color, rgb), template + ' ' + accent + ' ' + color).toBe(true)
+      }
+      const palmRest = await patch(.44, .725)
+      expect(near(palmRest, [252, 239, 216]), template + ' ' + palmRest).toBe(true)
+    }
+  }
+})
+
 test('tutorials offer a short outline, safe deduplicated resources and keyboard code copying', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: async text => { window.copied = text } } })

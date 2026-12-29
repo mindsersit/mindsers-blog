@@ -1,5 +1,6 @@
 @use 'card';
 @use 'preferences';
+@use 'desk-art';
 
 .member-space {
     padding-block: clamp(2.5rem, 5vw, 5rem) clamp(4rem, 7vw, 6rem);
